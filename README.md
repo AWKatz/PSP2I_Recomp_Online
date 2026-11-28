@@ -25,10 +25,6 @@ Online features at a glance:
 - **Player limits as on the original servers**: Internet Multi Mode lobby rooms hold 12 players and Multi Mode parties hold 4, 1:1 with the original game servers. The server runs several lobby rooms side by side to reach its total.
 - **Your own server**: stands in for the original PSN and SEGA services for up to 12 players, with server-side loot, SQLite persistence and a simple web admin panel.
 
-Recent updates:
-
-- **One menu, three tabs.** The F1 and F2 menus are now one window with SETTINGS, PARTY and CHARACTER tabs. F1 (R3 or Guide) opens it on Settings, F2 (L3) on Party, and L / R (Q / W) switch tabs. On Android, MENU and the cyan button do the same. See [The menu](#the-menu) below.
-- **Weapon models in the lobby.** With weapons in the lobby on, your weapons now show with their models, not just the stance and motions: in the Multi Mode lobby and in Internet Multi Mode's party lobby (Clad 6). In Internet Multi Mode's first lobby, before you form a party, the weapon palette fills but the models only appear once the party reaches Clad 6.
 
 
 ## Quick Start
@@ -241,7 +237,7 @@ Config files:
 - **`terms_of_use.txt`** (with your game files): plain UTF-8 text shown in the game's Terms of Use window when a player connects in Internet Multi Mode. Edit it to set your server's rules; the window wraps long lines on its own. Without the file a one-line placeholder is shown.
 - **`notices.txt`** (with your game files): the same, for the Notices window that follows the Terms of Use (server news).
 
-<a id="the-menu"></a>**The menu.** One window with three tabs, opened anywhere in the game, Story Mode included:
+**The menu.** F1 and F2 open the same window, with three tabs, anywhere in the game, Story Mode included. F1 opens it on the Settings tab and F2 on the Party tab:
 
 - **SETTINGS:** graphics, sound, controls and the rest (F1, R3 or Guide; MENU on Android).
 - **PARTY:** the party finder, warping the party between the lobby's rooms, and lobby weapons (F2, L3; the cyan button on Android).
