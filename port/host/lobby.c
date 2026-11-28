@@ -11,6 +11,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define AREA_MANAGER   0x08ED4DD0u   /* *: the area manager; current area (type u32, zone s16) at +40 / +44 */
 #define GAME_MODE      0x08ED2958u   /* *: the game mode object */
@@ -189,6 +190,35 @@ static void hook_town_type(void (*original)(void)) {
         }
 }
 
+/* Research (PSP2I_WEAPON_TRACE=1): the equip path in a lobby, read-only (nothing of the game's
+ * is called): the session's equipment-message gate (0x0882E6E0: flags +864 bit 1, set = the
+ * message is dropped; caller $s1 = the message), the equip step (0x08ABC5E4(equip object): 1 =
+ * ready to equip) and "can the player take it" (0x08A4B43C(player, item reference)). */
+static int g_weapon_trace_quiet;   /* PSP2I_WEAPON_TRACE=2: the hooks set, nothing logged */
+static void weapon_log(const char *what, uint32_t a0, uint32_t a1, uint32_t ra, uint32_t result, uint32_t extra) {
+    if (g_weapon_trace_quiet) return;
+    const uint32_t m = psp_read32(AREA_MANAGER);
+    psp_net_log("weapons: %s(%08X, %08X) from %08X -> %08X [%08X]  (weapons %s, zone %d, %s)", what, a0, a1, ra, result, extra,
+                g_weapons ? "on" : "off", m ? (int16_t)psp_read16(m + 44) : -1, psp_net_mmo_np2_in_room() ? "Internet" : "Multi");
+}
+static void hook_trace_equip_gate(void (*original)(void)) {
+    const uint32_t ra = psp_cpu.r[31], session = psp_cpu.r[4], msg = psp_cpu.r[17];
+    original();
+    if (ra == 0x08828E34u || ra == 0x08828E04u)
+        weapon_log(ra == 0x08828E34u ? "equip message gate (equip)" : "equip message gate", session, msg, ra, psp_cpu.r[2],
+                   psp_read8(msg + 37) | (uint32_t)psp_read8(msg + 39) << 8);
+}
+static void hook_trace_equip_step(void (*original)(void)) {
+    const uint32_t ra = psp_cpu.r[31], obj = psp_cpu.r[4];
+    original();
+    weapon_log("equip step", obj, psp_read32(obj + 40), ra, psp_cpu.r[2], psp_read8(obj + 33));
+}
+static void hook_trace_can_take(void (*original)(void)) {
+    const uint32_t ra = psp_cpu.r[31], player = psp_cpu.r[4], ref = psp_cpu.r[5];
+    original();
+    weapon_log("can take", player, ref, ra, psp_cpu.r[2], 0);
+}
+
 /* Research (PSP2I_QUEST_TRACE=1): quest tables asked for by id, and the
  * client's quest-table requests. */
 static void hook_quest_table(void (*original)(void)) {
@@ -210,6 +240,12 @@ void lobby_init(void) {
     }
     psp_hook_set(FN_AREA_UPDATE, hook_area_update);
     psp_hook_set(FN_TOWN_TYPE, hook_town_type);
+    if (getenv("PSP2I_WEAPON_TRACE")) {
+        g_weapon_trace_quiet = !strcmp(getenv("PSP2I_WEAPON_TRACE"), "2");
+        psp_hook_set(0x0882E6E0u, hook_trace_equip_gate);
+        psp_hook_set(0x08ABC5E4u, hook_trace_equip_step);
+        psp_hook_set(0x08A4B43Cu, hook_trace_can_take);
+    }
     psp_hook_set(FN_IS_TOWN, hook_is_town);
     psp_hook_set(FN_IS_TOWN2, hook_is_town);
     psp_hook_set(FN_NO_FIELD, hook_no_field);

@@ -64,3 +64,6 @@
 0x08A2B940   # lobby: a check 0x08A2594C makes before sending (logged on change)
 0x08CB687C   # TPspNpMatching2: send a lobby packet to one member, 0 = all (logged on change)
 0x089F9A14   # area type is a town (category 2)? -- decides whether entering an area starts the item system (weapon models); passed with WEAPONS IN THE LOBBY (host/lobby.c)
+0x0882E6E0   # session server: flags +864 bit 1 (an equipment message is dropped when set); logged with PSP2I_WEAPON_TRACE=1 (host/lobby.c)
+0x08ABC5E4   # equip object: the equip step (1 = ready to equip); logged with PSP2I_WEAPON_TRACE=1 (host/lobby.c)
+0x08A4B43C   # player: can it take this item (player, item reference); logged with PSP2I_WEAPON_TRACE=1 (host/lobby.c)
