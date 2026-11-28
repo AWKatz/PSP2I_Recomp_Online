@@ -116,7 +116,11 @@ static void format(char *out, size_t cap, uint32_t fmt_addr) {
     out[n] = '\0';
 }
 
+/* game_log.txt is written only after gamelog_init: gamelog_fixes_init alone installs the
+ * hooks that carry fixes, without the log. */
+static int g_log_on;
 static void emit(const char *line, unsigned repeat) {
+    if (!g_log_on) return;
     if (!g_file) {
         char p[700];
         log_path(p, sizeof p, g_dir, "game_log.txt");
@@ -887,8 +891,28 @@ static void hook_alloc(void (*original)(void)) {
 static void ms_line(const char *line) { logf_line("[file] %s", line); }
 static void atrac_line(const char *line) { logf_line("[atrac] %s", line); }
 
+/* The hooks that carry fixes, not just logging: packets kept until the scene can take them
+ * (the character's items 0x0A08; session info 0x1005 / 0x1006 / 0x1023), a pure virtual call
+ * skipped instead of aborting, and the game's hang loops parked instead of overflowing the
+ * host stack. Without the first, Internet Multi Mode loses the character's items: an empty
+ * inventory and weapon palette. Every build needs these; gamelog_init installs them too. */
+void gamelog_fixes_init(void) {
+    psp_hook_set(0x08ABB4A8u, hook_items_packet);
+    psp_hook_set(0x08ABB3A4u, hook_items_owner_new);
+    psp_hook_set(0x08ABBD6Cu, hook_items_owner_del);
+    psp_hook_set(0x08A67960u, hook_dispatch_packet);
+    psp_hook_set(0x08DD8524u, hook_pure_virtual);
+    psp_hook_set(0x08D3F470u, hook_hang_fatal);
+    psp_hook_set(0x08D4C604u, hook_hang_pattern);
+    psp_hook_set(0x08B8D840u, hook_hang_break);
+    psp_hook_set(0x08A6D41Cu, hook_session_info_new);
+    psp_hook_set(0x08A6D490u, hook_session_info_del);
+}
+
 void gamelog_init(const char *exe_dir) {
     snprintf(g_dir, sizeof g_dir, "%s", exe_dir);
+    g_log_on = 1;
+    gamelog_fixes_init();
     psp_hook_set(FN_GAME_PRINTF, hook_printf);
     psp_hook_set(FN_QUEST_TABLE, hook_quest_table);
     psp_hook_set(FN_ARC_FIND, hook_arc_find);
@@ -903,19 +927,9 @@ void gamelog_init(const char *exe_dir) {
     psp_hook_set(0x08A2C0E4u, hook_lobby_gate2);
     psp_hook_set(0x08A2B940u, hook_lobby_gate3);
     psp_hook_set(0x08CB687Cu, hook_lobby_p2p);
-    psp_hook_set(0x08ABB4A8u, hook_items_packet);
-    psp_hook_set(0x08ABB3A4u, hook_items_owner_new);
-    psp_hook_set(0x08ABBD6Cu, hook_items_owner_del);
-    psp_hook_set(0x08A67960u, hook_dispatch_packet);
     psp_hook_set(0x08D3F3B4u, hook_game_report);
     psp_hook_set(0x08D3F418u, hook_game_fatal);
     psp_hook_set(0x08D4C5C0u, hook_pattern_key);
-    psp_hook_set(0x08DD8524u, hook_pure_virtual);
-    psp_hook_set(0x08D3F470u, hook_hang_fatal);
-    psp_hook_set(0x08D4C604u, hook_hang_pattern);
-    psp_hook_set(0x08B8D840u, hook_hang_break);
-    psp_hook_set(0x08A6D41Cu, hook_session_info_new);
-    psp_hook_set(0x08A6D490u, hook_session_info_del);
     psp_hook_set(0x08CB25E0u, hook_charainfo_req);
     psp_hook_set(0x08CB2B5Cu, hook_member_info);
     psp_hook_set(0x08CB54E8u, hook_issue_netid);

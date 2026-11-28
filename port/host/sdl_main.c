@@ -1259,9 +1259,10 @@ int main(int argc, char **argv) {
     psp_net_set_log(net_line);
     psp_net_set_forced_off(1);                               /* no online play: the WLAN switch reads off */
     /* PSP2I_GAMELOG=1: the game's own debug output and the diagnostic hooks (gamelog.c, as the
-     * Windows build always has) to logs/game_log.txt. Off by default here: several hooks also
-     * carry fixes that have not been checked on this host yet. */
+     * Windows build always has) to logs/game_log.txt. Without it, only the hooks that carry
+     * fixes (gamelog_fixes_init): Internet Multi Mode loses the character's items without them. */
     if (getenv("PSP2I_GAMELOG")) gamelog_init(g_base);
+    else gamelog_fixes_init();
 #ifdef PSPRECOMP_MMO_NET
     mmo_client_init(g_base);                                 /* MMO build: the network back on, through the server */
 #endif

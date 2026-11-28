@@ -73,6 +73,8 @@ add_library(main SHARED
     ${PORT}/host/charswap.c
     ${PORT}/host/lobby.c
     ${PORT}/host/infra.c
+    ${PORT}/host/gamelog.c
+    ${PORT}/host/logfile.c
     ${GAME_SOURCES})
 target_include_directories(main PRIVATE ${PORT}/host ${PSP2I_GEN_DIR} ${CMAKE_BINARY_DIR}/gen_split
     ${PORT}/third_party/xxhash ${PORT}/third_party/stb)
