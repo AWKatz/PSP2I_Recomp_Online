@@ -20,10 +20,15 @@ Online features at a glance:
 
 - **Party finder**: pick a party being hosted on the server, or start your own, from the Matching Counter.
 - **Lobby warps**: the party leader takes the whole party to any of ten rooms of the Multi Mode lobby (Bridge, Cafe, Battle Shop, Style Shop, Little Wing and more).
-- **Weapons in the lobby**: the party leader can let everyone draw their weapons in the lobby to show off their gear, or keep the original game's look.
+- **Weapons in the lobby**: draw your weapons in the lobby to show off your gear, models and all, or keep the original game's look. In Multi Mode it's the party leader's choice for the party; in Internet Multi Mode each player's own.
 - **Character looks**: wear the look of any of the game's 87 partner characters (Emilia, Ethan, Nagisa and the other story characters, and the GH-series presets), and switch back to your own at any time. In the menu's Character tab, anywhere in the game.
 - **Player limits as on the original servers**: Internet Multi Mode lobby rooms hold 12 players and Multi Mode parties hold 4, 1:1 with the original game servers. The server runs several lobby rooms side by side to reach its total.
 - **Your own server**: stands in for the original PSN and SEGA services for up to 12 players, with server-side loot, SQLite persistence and a simple web admin panel.
+
+Recent updates:
+
+- **One menu, three tabs.** The F1 and F2 menus are now one window with SETTINGS, PARTY and CHARACTER tabs. F1 (R3 or Guide) opens it on Settings, F2 (L3) on Party, and L / R (Q / W) switch tabs. On Android, MENU and the cyan button do the same. See [The menu](#the-menu) below.
+- **Weapon models in the lobby.** With weapons in the lobby on, your weapons now show with their models, not just the stance and motions: in the Multi Mode lobby and in Internet Multi Mode's party lobby (Clad 6). In Internet Multi Mode's first lobby, before you form a party, the weapon palette fills but the models only appear once the party reaches Clad 6.
 
 
 ## Quick Start
@@ -236,7 +241,7 @@ Config files:
 - **`terms_of_use.txt`** (with your game files): plain UTF-8 text shown in the game's Terms of Use window when a player connects in Internet Multi Mode. Edit it to set your server's rules; the window wraps long lines on its own. Without the file a one-line placeholder is shown.
 - **`notices.txt`** (with your game files): the same, for the Notices window that follows the Terms of Use (server news).
 
-**The menu.** One window with three tabs, opened anywhere in the game, Story Mode included:
+<a id="the-menu"></a>**The menu.** One window with three tabs, opened anywhere in the game, Story Mode included:
 
 - **SETTINGS:** graphics, sound, controls and the rest (F1, R3 or Guide; MENU on Android).
 - **PARTY:** the party finder, warping the party between the lobby's rooms, and lobby weapons (F2, L3; the cyan button on Android).
@@ -253,6 +258,8 @@ L and R (Q and W on the keyboard) move between the tabs, wrapping round; on a to
 | Close | Z (Cross), or the key that opened it | A / Cross (south) | the button that opened it |
 
 While the menu is open the game gets no input.
+
+The screenshot below shows the earlier two-column menu; the tabbed window has the same rows.
 
 <img width="1072" height="684" alt="Screenshot 2026-11-27 at 10 00 34 PM" src="https://github.com/user-attachments/assets/ef0f893c-40b0-4b7a-9059-aff177592bd1" />
 
@@ -282,9 +289,9 @@ While the menu is open the game gets no input.
   | Style Shop: Salon | the Style Shop's salon |
   | Little Wing | the Little Wing office |
 
-- **Weapons in the lobby** (off by default; the party leader's choice for the whole party): show off your gear. With it on, the lobby gets the weapon palette (hold Cross / Z and pick a weapon set as in a mission), and everyone in the party sees the weapons you draw. Switching it re-enters the room you are in, so it applies at once; off puts every weapon away and hides the palette, as in the original game. Attacks do nothing there: the lobby has no enemies.
+- **Weapons in the lobby** (off by default; the party leader's choice for the whole party): show off your gear. With it on, the lobby gets the weapon palette (hold Cross / Z and pick a weapon set as in a mission), your weapons show with their models, and everyone in the party sees the weapons you draw. Switching it re-enters the room you are in, so it applies at once; off puts every weapon away and hides the palette, as in the original game. Attacks do nothing there: the lobby has no enemies.
 
-  In **Internet Multi Mode** (its lobby, and the party lobby you go to after forming a party) it is **each player's own setting**, in the same row of the Party tab: switching it enters your area again so it applies at once. Whether the others see your drawn weapons there is still being tested.
+  In **Internet Multi Mode** (its lobby, and the party lobby you go to after forming a party) it is **each player's own setting**, in the same row of the Party tab: switching it enters your area again so it applies at once. In the party lobby (Clad 6) the weapons show with their models. In the first lobby, before you form a party, the palette fills but the models don't show yet; they appear once the party reaches Clad 6. Whether the others see your drawn weapons in Internet Multi Mode is still being tested.
 
 **Test switches (any SDL build).** `PSP2I_TEST_INPUT=1` makes the client read button presses from `<data>/logs/input.cmd` (`start`, `circle`, `cross`, `up`, `down`, …, `wait500`, `f2`, `shot`, which saves the window's picture to `logs/shot_<n>.png`, `stick<u|d|l|r><ms>`, `hold<button>` / `release`, `watch<hex address>`, `dump`, `warp<dest>,<area index>,<zone>,<entry>` and `lobbyweapons<0|1>`), so test scripts can drive several clients at once without window focus. `PSP2I_NETTRACE=1` logs every ad hoc socket call; `PSP2I_RAMDUMP=1` makes F7 save the game's memory to `logs/`.
 
