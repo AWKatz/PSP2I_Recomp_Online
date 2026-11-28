@@ -237,7 +237,9 @@ Config files:
 - **`terms_of_use.txt`** (with your game files): plain UTF-8 text shown in the game's Terms of Use window when a player connects in Internet Multi Mode. Edit it to set your server's rules; the window wraps long lines on its own. Without the file a one-line placeholder is shown.
 - **`notices.txt`** (with your game files): the same, for the Notices window that follows the Terms of Use (server news).
 
+
 **The menu.** F1 and F2 open the same window, with three tabs, anywhere in the game, Story Mode included. F1 opens it on the Settings tab and F2 on the Party tab:
+<img width="1072" height="684" alt="Screenshot 2026-11-28 at 4 36 32 PM" src="https://github.com/user-attachments/assets/119ffef5-d87c-4be9-a852-8c60395beb7a" />
 
 - **SETTINGS:** graphics, sound, controls and the rest (F1, R3 or Guide; MENU on Android).
 - **PARTY:** the party finder, warping the party between the lobby's rooms, and lobby weapons (F2, L3; the cyan button on Android).
@@ -254,10 +256,6 @@ L and R (Q and W on the keyboard) move between the tabs, wrapping round; on a to
 | Close | Z (Cross), or the key that opened it | A / Cross (south) | the button that opened it |
 
 While the menu is open the game gets no input.
-
-The screenshot below shows the earlier two-column menu; the tabbed window has the same rows.
-
-<img width="1072" height="684" alt="Screenshot 2026-11-27 at 10 00 34 PM" src="https://github.com/user-attachments/assets/ef0f893c-40b0-4b7a-9059-aff177592bd1" />
 
 **Character looks.** Pick a character in the CHARACTER tab to wear their look: their race, body and outfit. Your class, levels, weapons, colours and everything else stay yours. The game builds your model when an area loads, so the look shows then: **in a lobby, the menu enters the area again for you** at once. In a mission, it shows from the next area you enter (the menu won't reload a mission, which would start it over). Changing armour doesn't redraw you. A notice says which after each choice. The current look is marked `*` in the list.
 
@@ -299,14 +297,6 @@ More detail: [server/README.md](server/README.md), [port/linux/README.md](port/l
 This project makes **heavy use of AI-assisted development, primarily Claude**, for code analysis, reverse engineering assistance, debugging.
 
 AI-generated code and suggestions are reviewed, tested, and integrated as part of the development process.
-
-## About
-
-**PSP2I_Recomp** is a recompilation project for *Phantasy Star Portable 2 Infinity*.
-
-The current goal is to produce a native PC build of the game while maintaining compatibility with the original game logic and improving the experience with modern PC features.
-
-This project is based on the output of the PSP recompilation toolchain and ongoing community reverse-engineering efforts.
 
 
 ## Building
