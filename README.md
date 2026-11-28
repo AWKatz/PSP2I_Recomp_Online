@@ -2,10 +2,9 @@
 
 <p align="center">
    <img src="asset/Logo.png" alt="Icon">
-<img width="1072" height="684" alt="Screenshot 2026-11-22 at 6 17 27 PM" src="https://github.com/user-attachments/assets/5928fb23-a0ef-4985-99ac-99bd553b3e49" />
-<img width="1072" height="684" alt="Screenshot 2026-11-22 at 6 15 17 PM" src="https://github.com/user-attachments/assets/c2309d21-c338-4c73-890c-2ac3cc5242ef" />
-<img width="1072" height="684" alt="Screenshot 2026-11-22 at 6 14 13 PM" src="https://github.com/user-attachments/assets/d6768855-1761-4723-90a3-284ba5190348" />
 
+<img width="1072" height="684" alt="Screenshot 2026-11-28 at 6 35 52 PM" src="https://github.com/user-attachments/assets/b2e15d2d-170f-43a0-8d7d-833036a8fc9b" />
+<img width="1072" height="684" alt="Screenshot 2026-11-28 at 6 32 44 PM" src="https://github.com/user-attachments/assets/e397def9-ad5c-4e67-842d-f2298ef6d7ad" />
 
 
 </p>
@@ -180,7 +179,8 @@ To run the server persistently in a container (a Synology NAS's Container Manage
 
 
 Web admin panel:
-<img width="1201" height="892" alt="Screenshot 2026-11-24 at 9 34 53 PM" src="https://github.com/user-attachments/assets/811d34bb-8437-45c8-8c14-cbd6d84361de" />
+<img width="1046" height="720" alt="Screenshot 2026-11-28 183646" src="https://github.com/user-attachments/assets/fba2f707-ffc5-4a59-b071-0d43bf9e81a4" />
+
 - Run `psp2i_server --add-admin NAME PASSWORD` once, then start the server with `--web-port 8080` and open http://127.0.0.1:8080/.
 - From the panel you can:
   - watch live telemetry and the player list;
