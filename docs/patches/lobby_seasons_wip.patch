@@ -1,0 +1,148 @@
+diff --git a/port/host/lobby.c b/port/host/lobby.c
+index 02a7002..c9422c4 100644
+--- a/port/host/lobby.c
++++ b/port/host/lobby.c
+@@ -11,6 +11,7 @@
+ 
+ #include <stdio.h>
+ #include <stdlib.h>
++#include <string.h>
+ 
+ #define AREA_MANAGER   0x08ED4DD0u   /* *: the area manager; current area (type u32, zone s16) at +40 / +44 */
+ #define GAME_MODE      0x08ED2958u   /* *: the game mode object */
+@@ -189,6 +190,51 @@ static void hook_town_type(void (*original)(void)) {
+         }
+ }
+ 
++/* Lobby seasons: the server's events (MSG_S2C_SERVER_EVENTS) pick the lobby's music from the
++ * game's own seasonal city music. The sound script asks 0x089536AC(key: a*1000 + b) for a
++ * music file name (a table of 167 (key, name) pairs at 0x08E1E80C); in a lobby, with a season
++ * on, the answer is that season's track. Several on: the first in the list below.
++ * PSP2I_LOBBY_SEASON=<event> forces one (testing); PSP2I_SEASON_TRACE=1 logs every lookup. */
++#define FN_MUSIC_NAME 0x089536ACu
++static const struct { int event; uint32_t name; const char *label; } k_seasons[] = {
++    { PSP_NET_MMO_EVENT_CHRISTMAS,   0x08E1DE0Cu, "christmas" },    /* xa_CITY_CHRISTMAS.adx */
++    { PSP_NET_MMO_EVENT_HALLOWEEN,   0x08E1DDF4u, "halloween" },    /* xa_CITY_HALLOWEEN.adx */
++    { PSP_NET_MMO_EVENT_NEW_YEAR,    0x08E1DDB4u, "new_year" },     /* xa_CITY_NEWYEAR.adx */
++    { PSP_NET_MMO_EVENT_VALENTINE,   0x08E1DDC8u, "valentine" },    /* xa_CITY_VALENTINE.adx */
++    { PSP_NET_MMO_EVENT_SPRING,      0x08E1DDE0u, "spring" },       /* xa_CITY_BLOSSOM.adx */
++    { PSP_NET_MMO_EVENT_SUMMER,      0x08E1DD9Cu, "summer" },       /* xa_CITY_CARNIVAL.adx */
++    { PSP_NET_MMO_EVENT_WEDDING,     0x08E1DD84u, "wedding" },      /* xa_CITY_MARRIAGE.adx */
++    { PSP_NET_MMO_EVENT_ANNIVERSARY, 0x08E0A188u, "anniversary" },  /* xa_PSPiTHEME_LOOP.adx */
++};
++#define N_SEASONS (sizeof k_seasons / sizeof k_seasons[0])
++static int g_season_forced = -1, g_season_trace, g_season_cycle, g_season_next;
++
++/* The season the lobby plays now: an index into k_seasons, or -1. */
++static int lobby_season(void) {
++    if (g_season_forced >= 0) return g_season_forced;
++    const uint32_t ev = psp_net_mmo_events();
++    for (size_t i = 0; i < N_SEASONS; i++) if (ev & (1u << k_seasons[i].event)) return (int)i;
++    return -1;
++}
++
++static void hook_music_name(void (*original)(void)) {
++    const uint32_t key = psp_cpu.r[4], ra = psp_cpu.r[31];
++    original();
++    const uint32_t was = psp_cpu.r[2];
++    int season = weapons_area() ? lobby_season() : -1;
++    if (g_season_cycle && weapons_area() && was) season = g_season_next++ % (int)N_SEASONS;   /* testing: each lookup the next one */
++    if (season >= 0 && was) psp_cpu.r[2] = k_seasons[season].name;
++    if (g_season_trace) {
++        char a[48] = "", b[48] = "";
++        for (int i = 0; was && i < 47 && (a[i] = (char)psp_read8(was + (uint32_t)i)); i++) {}
++        for (int i = 0; psp_cpu.r[2] && i < 47 && (b[i] = (char)psp_read8(psp_cpu.r[2] + (uint32_t)i)); i++) {}
++        const uint32_t m = psp_read32(AREA_MANAGER);
++        psp_net_log("season: music %u -> %s%s%s (from %08X; area type %u zone %d)", key, was ? a : "(none)",
++                    psp_cpu.r[2] != was ? " -> " : "", psp_cpu.r[2] != was ? b : "", ra, m ? psp_read32(m + 40) : 0,
++                    m ? (int16_t)psp_read16(m + 44) : -1);
++    }
++}
++
+ /* Research (PSP2I_QUEST_TRACE=1): quest tables asked for by id, and the
+  * client's quest-table requests. */
+ static void hook_quest_table(void (*original)(void)) {
+@@ -210,6 +256,13 @@ void lobby_init(void) {
+     }
+     psp_hook_set(FN_AREA_UPDATE, hook_area_update);
+     psp_hook_set(FN_TOWN_TYPE, hook_town_type);
++    psp_hook_set(FN_MUSIC_NAME, hook_music_name);
++    g_season_trace = getenv("PSP2I_SEASON_TRACE") != NULL;
++    {   const char *e = getenv("PSP2I_LOBBY_SEASON");
++        for (size_t i = 0; e && i < N_SEASONS; i++) if (!strcmp(e, k_seasons[i].label)) g_season_forced = (int)i;
++        if (e && !strcmp(e, "cycle")) g_season_cycle = g_season_trace = 1;
++        if (e) psp_net_log("season: PSP2I_LOBBY_SEASON=%s: %s", e, g_season_forced >= 0 ? "forced for this run" : g_season_cycle ? "each lobby music the next season (testing)" : "unknown, ignored");
++    }
+     psp_hook_set(FN_IS_TOWN, hook_is_town);
+     psp_hook_set(FN_IS_TOWN2, hook_is_town);
+     psp_hook_set(FN_NO_FIELD, hook_no_field);
+diff --git a/psprecomp/include/psprecomp/net.h b/psprecomp/include/psprecomp/net.h
+index 955f011..be70c8e 100644
+--- a/psprecomp/include/psprecomp/net.h
++++ b/psprecomp/include/psprecomp/net.h
+@@ -124,6 +124,13 @@ int  psp_net_mmo_take_warp(psp_net_mmo_warp *out);
+ enum { PSP_NET_MMO_RATE_EXP, PSP_NET_MMO_RATE_DROP, PSP_NET_MMO_RATE_RARE, PSP_NET_MMO_RATE_MESETA,
+        PSP_NET_MMO_RATE_TYPE_POINTS, PSP_NET_MMO_RATE_COUNT };
+ double psp_net_mmo_rate(int which);
++
++/* The server's active events (MSG_S2C_SERVER_EVENTS; 0 until it sends them), bit i = event i:
++ * spring, summer, halloween, christmas, new_year, anniversary, valentine, wedding. */
++enum { PSP_NET_MMO_EVENT_SPRING, PSP_NET_MMO_EVENT_SUMMER, PSP_NET_MMO_EVENT_HALLOWEEN, PSP_NET_MMO_EVENT_CHRISTMAS,
++       PSP_NET_MMO_EVENT_NEW_YEAR, PSP_NET_MMO_EVENT_ANNIVERSARY, PSP_NET_MMO_EVENT_VALENTINE, PSP_NET_MMO_EVENT_WEDDING,
++       PSP_NET_MMO_EVENT_COUNT };
++uint32_t psp_net_mmo_events(void);
+ int  psp_net_mmo_join_target(uint8_t mac[6]);      /* 1 when one is set */
+ /* This client's role in the game's party (PSP_MMO_PARTY_*: 0 none, 1 leader, 2 member). */
+ int  psp_net_mmo_party_role(void);
+diff --git a/psprecomp/src/net/adhoc_mmo.c b/psprecomp/src/net/adhoc_mmo.c
+index 8b8ba6d..92b3777 100644
+--- a/psprecomp/src/net/adhoc_mmo.c
++++ b/psprecomp/src/net/adhoc_mmo.c
+@@ -232,6 +232,10 @@ void psp_net_mmo_party_warp(const psp_net_mmo_warp *w) {
+     mmo_ctrl_send(m, sizeof m);
+ }
+ 
++/* The server's active events (MSG_S2C_SERVER_EVENTS): bit i = its event i. */
++static uint32_t g_server_events;
++uint32_t psp_net_mmo_events(void) { return g_server_events; }
++
+ /* The server's reward multipliers (MSG_S2C_RATES), in thousandths; 1.0 each until it sends them. */
+ static uint32_t g_rates[PSP_NET_MMO_RATE_COUNT] = { PSP_MMO_RATE_ONE, PSP_MMO_RATE_ONE, PSP_MMO_RATE_ONE, PSP_MMO_RATE_ONE, PSP_MMO_RATE_ONE };
+ double psp_net_mmo_rate(int which) {
+@@ -430,6 +434,9 @@ static void on_packet(const psp_net_packet *p, void *user) {
+             psp_net_log("mmo: the server refused the newer handshake: it's an older server; connecting again with the older one "
+                         "(players behind the same router may not reach each other until the server is updated)");
+         }
++    } else if (type == MSG_S2C_SERVER_EVENTS && p->len >= PSP_MMO_EVENTS_LEN) {
++        g_server_events = psp_mmo_get_u32(p->data + 8);
++        psp_net_log("mmo: the server's events: 0x%X", g_server_events);
+     } else if (type == MSG_S2C_RATES && p->len >= PSP_MMO_RATES_LEN) {
+         for (int i = 0; i < PSP_NET_MMO_RATE_COUNT; i++) g_rates[i] = psp_mmo_get_u32(p->data + 8 + 4 * i);
+         psp_net_log("mmo: the server's rates: experience %.2f, drops %.2f, rare drops %.2f, meseta %.2f, type points %.2f",
+diff --git a/server/src/server.c b/server/src/server.c
+index 2468633..1116215 100644
+--- a/server/src/server.c
++++ b/server/src/server.c
+@@ -1059,7 +1059,8 @@ uint16_t srv_lan_port(const srv *s) { return s->lan ? psp_mmo_lan_responder_port
+ 
+ /* ---- admin ---------------------------------------------------------------------------- */
+ 
+-static const char *const EVENTS[SRV_EVENT_COUNT] = { "spring", "summer", "halloween", "christmas", "new_year", "anniversary" };
++/* Each a lobby season in the game (host/lobby.c: its music); new ones go at the end (the bits are the protocol). */
++static const char *const EVENTS[SRV_EVENT_COUNT] = { "spring", "summer", "halloween", "christmas", "new_year", "anniversary", "valentine", "wedding" };
+ const char *srv_event_name(int i) { return i >= 0 && i < SRV_EVENT_COUNT ? EVENTS[i] : NULL; }
+ uint32_t srv_events(const srv *s) { return s->events; }
+ db *srv_db(const srv *s) { return s->cfg.database; }
+diff --git a/server/src/server.h b/server/src/server.h
+index 901bd01..8660acd 100644
+--- a/server/src/server.h
++++ b/server/src/server.h
+@@ -110,7 +110,7 @@ int  srv_kick_ip(srv *s, const char *ip, uint32_t reason);
+ int  srv_announce(srv *s, const char *text, uint32_t rgb);
+ /* Seasonal events / lobby themes: a fixed list; changes reach every player
+  * (MSG_S2C_SERVER_EVENTS), and new players on join. */
+-#define SRV_EVENT_COUNT 6
++#define SRV_EVENT_COUNT 8
+ const char *srv_event_name(int i);     /* NULL past the end */
+ int  srv_set_event(srv *s, const char *name, int on);   /* -1 unknown */
+ uint32_t srv_events(const srv *s);

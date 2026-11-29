@@ -65,6 +65,7 @@ The REST API is under `/api/v1/` and every call needs `Authorization: Bearer <to
 - `status` (`GET`); `stream` (`GET`, a Server-Sent Events feed of the status every second);
 - `kick`, `ban`, `unban`, `admin`, `announce`, `reload` (`POST`);
 - `rates` (`GET` / `POST`); `events` (`POST`); `drop_tables` (`GET` / `POST`, validated before it's saved);
+- `spawn` (`POST` `{session, item, count}`: drop an item where a player is; `GET`: the game's last answer);
 - `rcon` (`POST`, any console command);
 - `audit?q=&limit=&offset=`, `accounts?q=`, `bans` (`GET`).
 

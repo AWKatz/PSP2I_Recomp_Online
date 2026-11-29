@@ -185,8 +185,9 @@ Web admin panel:
 - From the panel you can:
   - watch live telemetry and the player list;
   - kick, ban and unban players, IPs and accounts, and promote or demote admins;
-  - change rates and turn events on or off;
-  - edit the drop tables;
+  - change rates (Type points and the event switches are shown but off for now: they don't reach the game yet);
+  - see and edit the game's drop tables, by area, with the enemies in the area and every item's English name;
+  - drop any item where a player stands (Item Spawner): every item the game names, by category, with the Visiphone password items marked;
   - send announcements;
   - search the audit log;
   - use a console.
@@ -206,8 +207,9 @@ curl -H "Authorization: Bearer $TOKEN" -d '{"command":"/status"}' http://127.0.0
 | `/admin <account id> on\|off` | promote or demote an admin |
 | `/announce [colour] <text>` | announce to every player (colours: white, yellow, red, green, blue, cyan, magenta, orange, or #RRGGBB) |
 | `/setrate <name> <value>`, `/rates` | change or show the rate multipliers |
+| `/spawn <session> <code> [n]` | drop an item (8 hex digits, as in the panel's Item Spawner) where a player is, in a field or mission |
 | `/reload drops\|rates\|all` | re-read the config files |
-| `/event <name> on\|off`, `/events` | toggle an event or lobby theme (spring, summer, halloween, christmas, new_year, anniversary) |
+| `/event <name> on\|off`, `/events` | toggle an event or lobby theme (spring, summer, halloween, christmas, new_year, anniversary); the game doesn't act on them yet, see [docs/lobby_seasons_research.md](docs/lobby_seasons_research.md) |
 | `/audit [text]` | the last 15 audit entries |
 | `/shutdown`, `/help` | |
 
@@ -220,13 +222,13 @@ Signals:
 
 Config files:
 
-- **`server/config/rates.toml`:** `exp_rate`, `drop_rate`, `rare_drop_rate`, `meseta_rate`, `type_points_rate` (each 0–100, default 1.0). The server sends them to every player when they connect and again whenever they change (the file, the console or the web panel). In the game so far: **`exp_rate`** scales the experience every kill gives the party, and **`meseta_rate`** the meseta picked up (the pickup's popup still shows the drop's own amount; shop prices and sales are not scaled). `drop_rate`, `rare_drop_rate` and `type_points_rate` don't reach the game yet, and neither do the drop tables, whose data is a placeholder.
-- **`server/config/drop_tables.json`:**
-  - `enemies[]`: `id`, `name`, `exp`, `type_points`, `drop_chance` (0–1), `meseta` `[min, max]`, `items[]`, `rares[]`.
-    - each `items[]` entry is either `{id, name, weight}` or `{meseta: true, weight}`;
-    - each `rares[]` entry is `{id, name, chance}`.
-  - `missions[]`: `id`, `name`, `meseta`, `rewards[] {id, name, weight}`.
-  - The shipped values are placeholders.
+- **`server/config/rates.toml`:** `exp_rate`, `drop_rate`, `rare_drop_rate`, `meseta_rate`, `type_points_rate` (each 0–100, default 1.0). The server sends them to every player when they connect and again whenever they change (the file, the console or the web panel). In the game: **`exp_rate`** scales the experience every kill gives the party; **`drop_rate`** how often enemies drop an item; **`rare_drop_rate`** how often they drop their own rare items; **`meseta_rate`** the meseta in meseta drops (shop prices and sales are not scaled). `type_points_rate` doesn't reach the game yet.
+- **`server/config/drop_tables.json`:** the game's own drop tables, by area. A game sends an area's tables the first time it rolls a drop there; the server adds them here, and every game then uses the values here for that area (an area already here is kept as it is). Edit them in the panel's Drop Tables tab or here; edit the values, not the number of enemies or list entries. For each area (`areas[]`: `key`, `name`):
+  - `enemies[]`: `id`, `name`, `kinds` (the chances of an item of the enemy's group, one from the area's list, and meseta), `own` (the chances of its five own items, its rare drops by grade), `items` (those five item codes), `meseta` `[min, max]`;
+  - `area_list[]`: `item` and `cumulative` chances by level band;
+  - chances are out of 50000, as in the game; item codes are 8 hex digits (server/data/item_names.tsv names them all);
+  - `present`: the enemies the area uses, as the games report them.
+  The file ships empty. The older format (`enemies[]` / `missions[]` of the server's own loot) is still read.
 - **`client_config.toml`** (with your game files):
   - `server_ip`: leave it out to find a LAN server;
   - `server_port` (29001);

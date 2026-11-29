@@ -1,0 +1,243 @@
+diff --git a/server/web/app.css b/server/web/app.css
+index fcb8732..9f21c93 100644
+--- a/server/web/app.css
++++ b/server/web/app.css
+@@ -119,3 +119,165 @@ dialog::backdrop { background: rgba(0,0,0,.6); }
+ .grid tr.area td { background: var(--panel2); padding-top: 10px; }
+ label.check { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+ tr.pick { cursor: pointer; } tr.pick:hover td { background: var(--panel2); }
++
++/* ---- the style picker (sidebar bottom) ---- */
++label.theme-pick { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; padding: 0 10px; font-size: 12px; white-space: nowrap; }
++label.theme-pick select { padding: 4px 6px; font-size: 12px; }
++body.nav-collapsed label.theme-pick { display: none; }
++
++/* =====================================================================================
++ * Style experiment 2: Metro, after the Windows Phone 8 UX guidelines:
++ *   - a 12/24 px grid: 24 px page margins, every gap a multiple of 12;
++ *   - press feedback is a tilt, never a colour change; list items have no selected state;
++ *   - headings are plain (no backgrounds, borders or underlines): titles lowercase,
++ *     section titles UPPERCASE; hierarchy by size and colour; accent on the text;
++ *   - square, flat, one-colour tiles (no rounding, no 3D, no pure black or white);
++ *   - a fixed dark theme with one accent; Segoe; targets at least 36 px;
++ *   - a slide transition between pages; 96 px clear at the end of scrolling content;
++ *   - the message box is a full-width band.
++ * ===================================================================================== */
++.pivot { display: none; }
++body[data-theme="metro"] {
++  --bg: #1d1d1d; --panel: #262626; --panel2: #333; --line: #3d3d3d; --text: #f2f2f2; --muted: #9a9a9a;
++  --accent: #1ba1e2; --accent2: #1590cc; --danger: #e51400; --ok: #60a917; --warn: #f0a30a;
++  --radius: 0;
++  font: 15px/1.5 "Segoe WP", "Segoe UI", "Segoe UI Variable", "Selawik", "Open Sans", system-ui, sans-serif;
++}
++body[data-theme="metro"] * { border-radius: 0 !important; }
++body[data-theme="metro"] main { padding: 24px 24px 96px; max-width: none; }
++
++/* the pivot header: app title in caps, the page in large lowercase, the others dimmed */
++body[data-theme="metro"] .pivot { display: block; margin: -12px 0 24px; overflow: hidden; white-space: nowrap; }
++body[data-theme="metro"] .pivot-app { font-size: 15px; font-weight: 600; letter-spacing: .02em; margin-bottom: 0; }
++body[data-theme="metro"] .pivot-items { display: flex; gap: 24px; }
++body[data-theme="metro"] .pivot-item { border: none; background: transparent; padding: 0; min-height: 0; font-size: 56px; font-weight: 200; line-height: 1.25;
++  color: #5c5c5c; letter-spacing: -.01em; }
++body[data-theme="metro"] .pivot-item.now { color: var(--text); }
++body[data-theme="metro"] .pivot-item:hover { color: #8a8a8a; background: transparent; }
++body[data-theme="metro"] .pivot-item.now:hover { color: var(--text); }
++
++/* type: titles lowercase, section titles uppercase, hierarchy by size */
++body[data-theme="metro"] h1 { font-size: 56px; font-weight: 200; text-transform: lowercase; line-height: 1.1; margin-bottom: 12px; }
++body[data-theme="metro"] h2 { font-size: 32px; font-weight: 300; text-transform: lowercase; margin: 0 0 12px; background: none; border: none; }
++body[data-theme="metro"] h3 { font-size: 15px; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; color: var(--muted); }
++body[data-theme="metro"] .muted { color: var(--muted); }
++body[data-theme="metro"] .card { background: transparent; border: none; padding: 0; margin: 0 0 48px; }
++body[data-theme="metro"] .cols { gap: 24px 48px; }
++body[data-theme="metro"] .row { gap: 12px; }
++body[data-theme="metro"] label { color: var(--muted); font-size: 13px; gap: 6px; margin-bottom: 12px; }
++
++/* a slide in when a page opens */
++@keyframes metro-in { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: none; } }
++body[data-theme="metro"] .tab:not([hidden]) { animation: metro-in .28s cubic-bezier(.1, .9, .2, 1); }
++
++/* sign-in: a lowercase title on the accent */
++body[data-theme="metro"] .login-card { background: var(--accent); border: none; padding: 24px; max-width: 432px; }
++body[data-theme="metro"] .login-card .muted, body[data-theme="metro"] .login-card label { color: rgba(255, 255, 255, .85); }
++body[data-theme="metro"] .login-card button.primary { background: transparent; border-color: #f2f2f2; color: #f2f2f2; }
++body[data-theme="metro"] .login-card .error { color: #fff; }
++
++/* live tiles: square, flat, one colour each, numbers large and light, label bottom-left */
++body[data-theme="metro"] .stats { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; margin-bottom: 48px; }
++body[data-theme="metro"] .stat { border: none; aspect-ratio: 1 / 1; max-height: 210px; padding: 12px; justify-content: flex-end; color: #f2f2f2; }
++body[data-theme="metro"] .stat:nth-child(6n+1) { background: #1ba1e2; }
++body[data-theme="metro"] .stat:nth-child(6n+2) { background: #00aba9; }
++body[data-theme="metro"] .stat:nth-child(6n+3) { background: #339933; }
++body[data-theme="metro"] .stat:nth-child(6n+4) { background: #a200ff; }
++body[data-theme="metro"] .stat:nth-child(6n+5) { background: #f09609; }
++body[data-theme="metro"] .stat:nth-child(6n+6) { background: #d80073; }
++body[data-theme="metro"] .stat .v { font-size: 40px; font-weight: 200; order: -1; margin-bottom: auto; line-height: 1.1; }
++body[data-theme="metro"] .stat .k { font-size: 13px; color: #f2f2f2; }
++body[data-theme="metro"] .stat .sub { color: rgba(242, 242, 242, .8); font-size: 12px; }
++
++/* the menu: a plain list, the current page in the accent colour (no selected background) */
++body[data-theme="metro"] .side { background: #141414; border-right: none; }
++body[data-theme="metro"] .side-top { border: none; padding: 24px 12px 12px 24px; }
++body[data-theme="metro"] .side-top .brand strong { font-size: 24px; font-weight: 300; text-transform: lowercase; }
++body[data-theme="metro"] .pill { background: transparent; color: var(--accent); padding: 0; font-size: 12px; font-weight: 600; letter-spacing: .04em; }
++body[data-theme="metro"] .dot { background: #555; height: 4px; }
++body[data-theme="metro"] .dot.live { background: var(--accent); box-shadow: none; }
++body[data-theme="metro"] nav { padding: 0 0 12px; gap: 0; }
++body[data-theme="metro"] nav .sec { font-size: 12px; font-weight: 600; color: var(--muted); padding: 24px 24px 0; letter-spacing: .04em; }
++body[data-theme="metro"] nav button, body[data-theme="metro"] .side-bottom button {
++  border: none; background: transparent; padding: 6px 24px; min-height: 44px; font-size: 20px; font-weight: 300; color: var(--text); text-transform: lowercase; }
++body[data-theme="metro"] nav button:hover, body[data-theme="metro"] .side-bottom button:hover { background: transparent; color: var(--text); }
++body[data-theme="metro"] nav button.active { background: transparent; box-shadow: none; color: var(--accent); }
++body[data-theme="metro"] nav button svg { color: var(--muted); }
++body[data-theme="metro"] nav button.active svg { color: var(--accent); }
++body[data-theme="metro"] .side-bottom { border-color: transparent; padding: 12px 0 24px; }
++body[data-theme="metro"] .side-bottom .who, body[data-theme="metro"] label.theme-pick { padding: 0 24px; }
++body.nav-collapsed[data-theme="metro"] .side-top { padding: 24px 0 12px; }
++body.nav-collapsed[data-theme="metro"] nav button, body.nav-collapsed[data-theme="metro"] .side-bottom button { padding: 12px 0; }
++body.nav-collapsed[data-theme="metro"] nav .sec { margin: 12px 18px; }
++
++/* press feedback: the tilt (no colour change) */
++body[data-theme="metro"] button, body[data-theme="metro"] tr.pick, body[data-theme="metro"] .stat { transition: transform .1s ease-out; transform-origin: 50% 50%; }
++body[data-theme="metro"] button:active, body[data-theme="metro"] .stat:active { transform: perspective(600px) rotateX(6deg) scale(.96); }
++body[data-theme="metro"] nav button:active, body[data-theme="metro"] .side-bottom button:active, body[data-theme="metro"] .pivot-item:active { transform: perspective(600px) rotateY(8deg) scale(.97); transform-origin: 0 50%; }
++body[data-theme="metro"] tr.pick:active { transform: perspective(900px) rotateX(4deg) scale(.985); }
++
++/* buttons: thin outline, lowercase, 36+ px high; the main action in the accent */
++body[data-theme="metro"] button { border: 2px solid var(--text); background: transparent; color: var(--text); padding: 4px 18px; min-height: 36px;
++  font-size: 15px; font-weight: 400; text-transform: lowercase; }
++body[data-theme="metro"] button:hover { background: transparent; border-color: var(--text); }
++body[data-theme="metro"] button.primary { background: var(--accent); border-color: var(--accent); color: #f2f2f2; }
++body[data-theme="metro"] button.primary:hover { background: var(--accent); }
++body[data-theme="metro"] button.danger { background: transparent; border-color: var(--danger); color: #ff6a5c; }
++body[data-theme="metro"] button.danger:hover { background: transparent; color: #ff6a5c; }
++body[data-theme="metro"] button.ghost { border-color: transparent; color: var(--accent); padding-left: 0; padding-right: 0; }
++body[data-theme="metro"] button.icon { border: none; min-height: 0; padding: 6px; color: var(--muted); }
++body[data-theme="metro"] button.sm { min-height: 30px; padding: 2px 12px; font-size: 13px; }
++body[data-theme="metro"] .side-top button.icon:hover { background: transparent; color: var(--text); }
++
++/* text boxes: light grey, white with an accent border when focused */
++body[data-theme="metro"] input, body[data-theme="metro"] textarea, body[data-theme="metro"] select {
++  background: #d4d4d4; color: #1d1d1d; border: 2px solid #d4d4d4; min-height: 36px; padding: 4px 10px; font-size: 15px; }
++body[data-theme="metro"] input:focus, body[data-theme="metro"] textarea:focus, body[data-theme="metro"] select:focus { background: #f5f5f5; border-color: var(--accent); outline: none; }
++body[data-theme="metro"] label > input { color: #1d1d1d; }
++body[data-theme="metro"] input[type=color] { padding: 2px; }
++body[data-theme="metro"] textarea#drop-json, body[data-theme="metro"] pre.console { background: #121212; color: #e6e6e6; border: 2px solid var(--line); }
++body[data-theme="metro"] textarea#drop-json:focus { border-color: var(--accent); }
++body[data-theme="metro"] label.theme-pick select { min-height: 28px; font-size: 13px; }
++
++/* toggle switches: the Windows Phone shape */
++body[data-theme="metro"] .switch { width: 54px; height: 24px; min-height: 0; padding: 0; background: transparent; border: 2px solid var(--text); }
++body[data-theme="metro"] .switch::after { top: 2px; left: 2px; width: 12px; height: 16px; background: var(--text); transition: left .12s; }
++body[data-theme="metro"] .switch.on { background: var(--accent); border-color: var(--text); }
++body[data-theme="metro"] .switch.on::after { left: 36px; }
++body[data-theme="metro"] .switch:active { transform: none; }
++body[data-theme="metro"] .rate { grid-template-columns: 168px 1fr 84px; gap: 12px; margin-bottom: 12px; }
++body[data-theme="metro"] .rate input[type=range] { accent-color: var(--accent); background: transparent; border: none; }
++body[data-theme="metro"] .toggle { border-bottom: none; padding: 12px 0; }
++
++/* lists and tables: no row lines or selected state; size and colour carry the hierarchy */
++body[data-theme="metro"] table.grid { margin-top: 12px; }
++body[data-theme="metro"] table.grid th { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; border: none; padding: 6px 12px 6px 0; }
++body[data-theme="metro"] table.grid td { border: none; padding: 6px 12px 6px 0; font-size: 15px; }
++body[data-theme="metro"] table.grid.small td { font-size: 13px; }
++body[data-theme="metro"] table.grid tbody tr td:first-child { font-size: inherit; }
++body[data-theme="metro"] .grid tr.area td { background: transparent; padding-top: 24px; font-size: 20px; font-weight: 300; }
++body[data-theme="metro"] .grid tr.area td b { font-weight: 300; color: var(--accent); }
++body[data-theme="metro"] tr.pick:hover td { background: transparent; }
++body[data-theme="metro"] td.details, body[data-theme="metro"] td.mono, body[data-theme="metro"] .mono { color: var(--muted); }
++body[data-theme="metro"] .badge { background: transparent; padding: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--muted); }
++body[data-theme="metro"] .badge.good { color: var(--ok); } body[data-theme="metro"] .badge.bad { color: #ff6a5c; }
++body[data-theme="metro"] code { background: transparent; color: var(--accent); padding: 0; }
++body[data-theme="metro"] .empty { color: var(--muted); font-size: 20px; font-weight: 300; }
++
++/* the message box: a full-width band at the top; its buttons share the width */
++body[data-theme="metro"] dialog { width: 100vw; max-width: 100vw; margin: 0; top: 0; inset-inline: 0; border: none; background: #2b2b2b; padding: 24px max(24px, calc(50vw - 336px)); }
++body[data-theme="metro"] dialog::backdrop { background: rgba(0, 0, 0, .65); }
++body[data-theme="metro"] dialog h2 { font-size: 24px; font-weight: 600; text-transform: none; }
++body[data-theme="metro"] dialog .row.end { justify-content: stretch; }
++body[data-theme="metro"] dialog .row.end button { flex: 1; border: 2px solid var(--text); color: var(--text); }
++body[data-theme="metro"] dialog .row.end button.danger { border-color: var(--danger); background: var(--danger); color: #f2f2f2; }
++
++/* notices: a plain band in the accent */
++body[data-theme="metro"] .toast { background: var(--accent); border: none; color: #f2f2f2; left: 0; right: 0; bottom: 0; transform: none; max-width: none; padding: 12px 24px; }
++body[data-theme="metro"] .toast.bad { background: var(--danger); color: #f2f2f2; }
++body[data-theme="metro"] .note.ok { color: var(--ok); }
++body[data-theme="metro"] .side-bottom button.ghost { padding: 6px 24px; color: var(--text); }
++/* the pivot header names the page: its card titles that only repeat it are dropped */
++body[data-theme="metro"] #tab-items > .card:first-child > h2:first-child,
++body[data-theme="metro"] #tab-console > .card:first-child > h2:first-child,
++body[data-theme="metro"] #tab-drops > .card:first-child > .row:first-child > h2 { display: none; }
+diff --git a/server/web/app.js b/server/web/app.js
+index 1e168c0..150724e 100644
+--- a/server/web/app.js
++++ b/server/web/app.js
+@@ -13,6 +13,18 @@ let stream = null;
+ let last = null;
+ let dropTables = '';
+ 
++// The panel's look (current or metro), kept in this browser.
++const THEMES = ['current', 'metro'];
++function applyTheme(t) {
++  if (!THEMES.includes(t)) t = 'current';
++  document.body.dataset.theme = t;
++  localStorage.setItem('psp2i_theme', t);
++  const s = $('theme');
++  if (s) s.value = t;
++}
++applyTheme(localStorage.getItem('psp2i_theme'));
++$('theme').addEventListener('change', (e) => applyTheme(e.target.value));
++
+ // ---- helpers --------------------------------------------------------------
+ function el(tag, attrs = {}, ...kids) {
+   const e = document.createElement(tag);
+@@ -125,7 +137,18 @@ $('tabs').addEventListener('click', (e) => {
+   for (const x of document.querySelectorAll('#tabs button')) x.classList.toggle('active', x === b);
+   for (const s of document.querySelectorAll('.tab')) s.hidden = s.id !== 'tab-' + b.dataset.tab;
+   (loaders[b.dataset.tab] || (() => {}))();
++  renderPivot();
+ });
++// The Metro style's pivot header: the page's name, then the pages after it (wrapping), dimmed; each opens its page.
++function renderPivot() {
++  const btns = [...document.querySelectorAll('#tabs button[data-tab]')];
++  const i = Math.max(0, btns.findIndex((b) => b.classList.contains('active')));
++  const order = [...btns.slice(i), ...btns.slice(0, i)];
++  $('pivot-items').replaceChildren(...order.map((b, k) => el('button', { type: 'button', class: k ? 'pivot-item' : 'pivot-item now',
++    onclick: () => b.click() }, b.title.toLowerCase())));
++  $('pivot-app').textContent = ($('srv-name').textContent || 'PSP2i Server').toUpperCase();
++}
++renderPivot();
+ 
+ // ---- live telemetry -----------------------------------------------------------
+ function start() {
+@@ -141,7 +164,7 @@ function start() {
+ function render(s) {
+   last = s;
+   renderSpawnPlayers(s);
+-  $('srv-name').textContent = s.name;
++  $('srv-name').textContent = s.name; $('pivot-app').textContent = (s.name || '').toUpperCase();
+   $('srv-mode').textContent = s.mode === 'online' ? 'Online' : 'LAN';
+   $('s-players').textContent = `${s.players.length} / ${s.max_players}`;
+   $('s-hz').textContent = s.tick_hz.toFixed(1) + ' Hz';
+diff --git a/server/web/index.html b/server/web/index.html
+index 8aab842..77bf031 100644
+--- a/server/web/index.html
++++ b/server/web/index.html
+@@ -47,12 +47,17 @@
+       <button data-tab="console" title="Console"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 10l3 2-3 2m5 1h4"/></svg><span class="label">Console</span></button>
+     </nav>
+     <div class="side-bottom">
++      <label class="label theme-pick" title="Try a look for the panel (saved in this browser)">Style
++        <select id="theme"><option value="current">Current</option><option value="metro">Metro</option></select>
++      </label>
+       <div class="who label"><span id="who"></span></div>
+       <button id="logout" class="ghost" title="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span class="label">Sign out</span></button>
+     </div>
+   </aside>
+ 
+   <main>
++    <!-- Metro style only: the pivot header (app title, the page, the other pages) -->
++    <header class="pivot" id="pivot" aria-hidden="true"><div class="pivot-app" id="pivot-app">PSP2I SERVER</div><div class="pivot-items" id="pivot-items"></div></header>
+     <!-- Dashboard -->
+     <section id="tab-dash" class="tab">
+       <div class="stats">

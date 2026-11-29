@@ -1,0 +1,3262 @@
+# The game's item names by item code, read from its own item text (General.bin, Other.bin, Weapon.bin in ga_tbl.nbl).
+# Weapons: 01 class index maker (0 GRM, 1 Yohmei, 2 Tenora, 3 Kubara and rares). Armour: 02 01 index maker. Others: type group index 00.
+code	type	group	name
+01010000	01	1	Sword
+01010100	01	1	Gigush
+01010200	01	1	Breaker
+01010300	01	1	Claymore
+01010400	01	1	Calibur
+01010500	01	1	Ascalon
+01010600	01	1	Hanzo
+01010700	01	1	Jogiri
+01010800	01	1	Caliburn
+01010900	01	1	Huge Cutter
+01010A00	01	1	Kan Yu
+01010B00	01	1	De Ragan Slayer
+01010C00	01	1	Creasword
+01010D00	01	1	Lightning Espada
+01010E00	01	1	Gran Orca
+01020000	01	2	Knuckles
+01020100	01	2	Fists
+01020200	01	2	Brass Knuckles
+01020300	01	2	Wire Gloves
+01020400	01	2	Rivet Gloves
+01020500	01	2	Graters
+01030000	01	3	Spear
+01030100	01	3	Pike
+01030200	01	3	Lance
+01030300	01	3	Partizan
+01030400	01	3	Halbert
+01030500	01	3	Bardiche
+01040600	01	4	Double Saber
+01040700	01	4	Bone Dance
+01040800	01	4	Nightwalker
+01040900	01	4	Sweet Death
+01040A00	01	4	Double Agito
+01040B00	01	4	Ragan-Ragan
+01040C00	01	4	Ancient Quartz
+01060000	01	6	Twin Saber
+01060100	01	6	Twin Brand
+01060200	01	6	Twin Buster
+01060300	01	6	Dual Pallasch
+01060400	01	6	Dual Slasher
+01060500	01	6	Dual Durandal
+01060600	01	6	Death Dancer
+01060700	01	6	Sharp Twins
+01060800	01	6	Heavy Twins
+01060900	01	6	Two-headed Ragnus
+01060A00	01	6	Grand Cross
+01060B00	01	6	Tyrant Spada
+01060C00	01	6	Twin Crea Saber
+01060D00	01	6	Tiga de Ragan
+01060E00	01	6	Celestial Blaze
+01070000	01	7	Twin Dagger
+01070100	01	7	Twin Knife
+01070200	01	7	Twin Stinger
+01070300	01	7	Twin Sucker
+01070400	01	7	Twin Ripper
+01070500	01	7	Last Survivor
+01070600	01	7	Twin Crea Dagger
+01070700	01	7	Dual Stream
+01070800	01	7	Dark Strauss
+01070900	01	7	Lumiess Blau
+01090000	01	9	Saber
+01090100	01	9	Brand
+01090200	01	9	Buster
+01090300	01	9	Pallasch
+01090400	01	9	Durandal
+01090500	01	9	Falchion
+01090600	01	9	Jitseen
+01090700	01	9	Rapier
+01090800	01	9	Buccaneer
+01090900	01	9	Crimson
+01090A00	01	9	Blackheart
+01090B00	01	9	Apocalypse
+01090C00	01	9	Crea Saber
+01090D00	01	9	Tiga Ragan
+01090E00	01	9	Lucifer
+010A0000	01	10	Dagger
+010A0100	01	10	Knife
+010A0200	01	10	Stinger
+010A0300	01	10	Sucker
+010A0400	01	10	Ripper
+010A0500	01	10	Survivor
+010A0600	01	10	Crea Dagger
+010A0700	01	10	Rapid Stream
+010A0800	01	10	Dark Straal
+010A0900	01	10	Blumier
+010C0600	01	12	Splasher
+010C0700	01	12	Peace Breaker
+010C0800	01	12	Bloody Shower
+010C0900	01	12	Sonic Splendor
+010C0A00	01	12	Bal Whip
+010C0B00	01	12	Power Whip
+010C0C00	01	12	Dylas Whip
+010E0000	01	14	Rifle
+010E0100	01	14	Sniper
+010E0200	01	14	Blaster
+010E0300	01	14	Shooter
+010E0400	01	14	Vullseye
+010E0500	01	14	Falcon
+010E0600	01	14	Assassin
+010E0700	01	14	Burst
+010E0800	01	14	Phantom
+010E0900	01	14	Blackbull
+010E0A00	01	14	Rattlesnake
+010E0B00	01	14	Killer Elite
+010E0C00	01	14	Infinite Corundum
+010F0000	01	15	Liese Garland
+010F0100	01	15	Garland
+010F0200	01	15	Heimdall
+010F0300	01	15	Curse Answerer
+01100000	01	16	Longbow
+01100100	01	16	Arrowshooter
+01100200	01	16	Tillarc
+01100300	01	16	Bowgency
+01100400	01	16	Lumars
+01100500	01	16	Izooka
+01110600	01	17	Blanc Grenade
+01110700	01	17	Bomber Noir
+01110800	01	17	Azul Fire
+01120600	01	18	Laser Cannon
+01120700	01	18	Maser Cannon
+01120800	01	18	Thunder Cannon
+01120900	01	18	Meteor Cannon
+01120A00	01	18	Needle Cannon
+01120B00	01	18	Love Inferno
+01120C00	01	18	Annihilator
+01130000	01	19	Twin Handgun
+01130100	01	19	Twin Powergun
+01130200	01	19	Twin Autogun
+01130300	01	19	Twin Lockgun
+01130400	01	19	Dual Beatgun
+01130500	01	19	Dual Railgun
+01130600	01	19	Bulletmaster
+01130700	01	19	Evil Twins
+01130800	01	19	Deathmaker
+01130900	01	19	Hyper Viper
+01130A00	01	19	Twin Tornado
+01130B00	01	19	Battlestopper
+01130C00	01	19	Obsidian
+01140000	01	20	Handgun
+01140100	01	20	Powergun
+01140200	01	20	Autogun
+01140300	01	20	Lockgun
+01140400	01	20	Beatgun
+01140500	01	20	Railgun
+01140600	01	20	Beamgun
+01140700	01	20	Raygun
+01140800	01	20	Python
+01140900	01	20	Viper
+01140A00	01	20	Storm
+01140B00	01	20	De Ragun
+01140C00	01	20	Serpentes
+01160600	01	22	Card Fante
+01160700	01	22	Card Regina
+01160800	01	22	Card Regas
+01170000	01	23	Machinegun
+01170100	01	23	Assault
+01170200	01	23	Greasegun
+01170300	01	23	Repeater
+01170400	01	23	Gatling
+01170500	01	23	Vulcan
+01170600	01	23	Beam Vulcan
+01170700	01	23	Yasminakov 0002
+01170800	01	23	Drumline
+01170900	01	23	Muzzlefever
+01170A00	01	23	Bulletdance
+01170B00	01	23	Deathrain
+01170C00	01	23	Germinus Gun
+01170D00	01	23	Genesis
+01180000	01	24	Rod
+01180100	01	24	Helixen
+01180200	01	24	Luciel
+01180300	01	24	Strega
+01180400	01	24	Malgisa
+01180500	01	24	Viedima
+01190000	01	25	Wand
+01190100	01	25	Staff
+01190200	01	25	Baton
+01190300	01	25	Scepter
+01190400	01	25	Cane
+01190500	01	25	Crozier
+01190600	01	25	Prest
+01190700	01	25	Geist
+01190800	01	25	Serdote
+011A0000	01	26	Pit
+011A0100	01	26	Gipit
+011A0200	01	26	Rapit
+011A0300	01	26	Girapit
+011A0400	01	26	Gorapit
+011A0500	01	26	Rogapit
+011A0600	01	26	Pegi
+011A0700	01	26	Pegita
+011A0800	01	26	Ranpegi
+011A0900	01	26	Dori
+011A0A00	01	26	Coni
+011A0B00	01	26	Delpi
+011A0C00	01	26	Enferna
+011B0000	01	27	Duke
+011B0100	01	27	Giduke
+011B0200	01	27	Raduke
+011B0300	01	27	Giraduke
+011B0400	01	27	Goraduke
+011B0500	01	27	Rogaduke
+011B0600	01	27	Yactdike
+011B0700	01	27	Galdike
+011B0800	01	27	Graldike
+011B0900	01	27	Ebrozike
+011B0A00	01	27	Frauduke
+011B0B00	01	27	Elsral
+011B0C00	01	27	Dilla Kahna
+011C0000	01	28	Shield
+011C0100	01	28	Soul Shield
+011C0200	01	28	Hero's Shield
+011C0300	01	28	Plasma Shield
+011C0400	01	28	Flame Shield
+011C0500	01	28	Ice Shield
+011C0600	01	28	Psychic Shield
+011C0700	01	28	Bulwark Shield
+011C0800	01	28	Divine Shield
+011C0900	01	28	Artemis
+011C0A00	01	28	Guardian Shield
+01010001	01	1	Saud
+01010101	01	1	Gigasaud
+01010201	01	1	Brekaud
+01010301	01	1	Claymaud
+01010401	01	1	Calaud
+01010501	01	1	Ascaud
+01010601	01	1	Cresaud
+01010701	01	1	Haktora
+01010801	01	1	Shuzak
+01010901	01	1	Aoryu
+01020001	01	2	Neacle
+01020101	01	2	Histacle
+01020201	01	2	Brassacle
+01020301	01	2	Wirecle
+01020401	01	2	Rivetacle
+01020501	01	2	Gratacle
+01020601	01	2	Brebacle
+01020701	01	2	Gotsdacle
+01020801	01	2	Grentacle
+01030001	01	3	Spinata
+01030101	01	3	Pikenata
+01030201	01	3	Lacanata
+01030301	01	3	Parzanata
+01030401	01	3	Halbenata
+01030501	01	3	Berdynata
+01030601	01	3	Gungnata
+01030701	01	3	Futsnata
+01030801	01	3	Gatranata
+01030901	01	3	Gekitsnata
+01040601	01	4	Ohsobra
+01040701	01	4	Hodrisobra
+01040801	01	4	Yoakisobra
+01040901	01	4	Raikasobra
+01050601	01	5	Matohonoh
+01050701	01	5	Hadernoh
+01050801	01	5	Bragnoh
+01050901	01	5	Okanoh
+01060001	01	6	Ryo-Sabra
+01060101	01	6	Ryo-Branera
+01060201	01	6	Ryo-Basta
+01060301	01	6	Ryo-Palasra
+01060401	01	6	Ryo-Deran
+01060501	01	6	Ryo-Slasha
+01060601	01	6	Ryo-Creasabra
+01060701	01	6	Ryo-Sabed
+01060801	01	6	Ryo-Surdoh
+01060901	01	6	Ryo-Juriba
+01070001	01	7	Ryo-Dagan
+01070101	01	7	Ryo-Nafli
+01070201	01	7	Ryo-Stizashi
+01070301	01	7	Ryo-Sagazashi
+01070401	01	7	Assino-zashi
+01070501	01	7	Tsisava-zashi
+01070601	01	7	Shintsuki-zashi
+01070701	01	7	Nokoku-zashi
+01070801	01	7	Katsuno-zashi
+01070901	01	7	Gizaha-zashi
+01070A01	01	7	Togeha-zashi
+01070B01	01	7	Tamagiri-zashi
+01070C01	01	7	Ryo-Crezashi
+01070D01	01	7	Musashiji-zashi
+01080601	01	8	Ryo-Misaki
+01080701	01	8	Mijin-Misaki
+01080801	01	8	Ran-Misaki
+01080901	01	8	Fuka-Misaki
+01080A01	01	8	Yamata-Misaki
+01080B01	01	8	Shide-Misaki
+01080C01	01	8	Soryuji-Misaki
+01090001	01	9	Sabra
+01090101	01	9	Branera
+01090201	01	9	Bastara
+01090301	01	9	Palasra
+01090401	01	9	Derdira
+01090501	01	9	Falchiora
+01090601	01	9	Creasabra
+01090701	01	9	Murasamera
+01090801	01	9	Masamunera
+01090901	01	9	Kusanagira
+01090A01	01	9	SP
+010A0001	01	10	Dagan-zashi
+010A0101	01	10	Nafli-zashi
+010A0201	01	10	Stina-zashi
+010A0301	01	10	Sakano-zashi
+010A0401	01	10	Ripa-zashi
+010A0501	01	10	Sava-zashi
+010A0601	01	10	Asami-zashi
+010A0701	01	10	Mimimi-zashi
+010A0801	01	10	Shiratsuno-zashi
+010A0901	01	10	Deva-zashi
+010A0A01	01	10	Shiraha-zashi
+010A0B01	01	10	Deraga-zashi
+010A0C01	01	10	Crea-zashi
+010A0D01	01	10	Yamatoji-zashi
+010B0601	01	11	Misaki
+010B0701	01	11	Ga-Misaki
+010B0801	01	11	Giza-Misaki
+010B0901	01	11	Daiga-Misaki
+010B0A01	01	11	Zanshu-Misaki
+010B0B01	01	11	Ohga-Misaki
+010B0C01	01	11	Unryuji-Misaki
+010D0001	01	13	Beni-kunai
+010D0101	01	13	Ai-kunai
+010D0201	01	13	Hisu-kunai
+010D0301	01	13	Kou-kunai
+010D0401	01	13	Kara-kunai
+010D0501	01	13	Fuji-kunai
+010D0601	01	13	Hiken
+010D0701	01	13	Fuma-hiken
+010D0801	01	13	Kubiri-hiken
+010D0901	01	13	Shura-hiken
+010D0A01	01	13	Sanzu-hiken
+010D0B01	01	13	Asura-hiken
+010D0C01	01	13	Shidenji-hiken
+010E0001	01	14	Raihoh
+010E0101	01	14	Snihoh
+010E0201	01	14	Brahoh
+010E0301	01	14	Saiyuhoh
+010E0401	01	14	Burzaihoh
+010E0501	01	14	Falgohoh
+010E0601	01	14	Haktsurahoh
+010E0701	01	14	Kaurasuhoh
+010E0801	01	14	Kiujibahoh
+010E0901	01	14	Mizurakihoh
+010F0001	01	15	Sandanoh
+010F0101	01	15	Bradanoh
+010F0201	01	15	Ryokadanoh
+010F0301	01	15	Higredanoh
+010F0401	01	15	Anzadanoh
+010F0501	01	15	Suzakidanoh
+01100001	01	16	Alteri
+01100101	01	16	Dalteri
+01100201	01	16	Compadri
+01100301	01	16	Rikalbari
+01100401	01	16	Baybari
+01100501	01	16	Hikauri
+01100601	01	16	Hanmateri
+01100701	01	16	Roksari
+01100801	01	16	Ulteri
+01100901	01	16	Hirokteri
+01100A01	01	16	Rikauteri
+01100B01	01	16	Nasuyoteri
+01100C01	01	16	Hiryujiteri
+01120601	01	18	Kouhakanoh
+01120701	01	18	Shinhakanoh
+01120801	01	18	Raihakanoh
+01120901	01	18	Ryusaikanoh
+01130001	01	19	Ryo-Pistatore
+01130101	01	19	Ryo-Powertore
+01130201	01	19	Ryo-Ortotore
+01130301	01	19	Ryo-Louktore
+01130401	01	19	Ryo-Betatore
+01130501	01	19	Ryo-Rayratore
+01130601	01	19	Ryo-Bimtore
+01130701	01	19	Ryo-Komatore
+01130801	01	19	Ryo-Bisotore
+01140001	01	20	Pistatore
+01140101	01	20	Powertore
+01140201	01	20	Ortotore
+01140301	01	20	Louktore
+01140401	01	20	Betatore
+01140501	01	20	Rayratore
+01140601	01	20	Bimtore
+01140701	01	20	Komatore
+01140801	01	20	Bisotore
+01140901	01	20	SPGun
+01150601	01	21	Yurasogi
+01150701	01	21	Kokrosoki
+01150801	01	21	Aikasoki
+01160601	01	22	Kikami
+01160701	01	22	Ageha-kikami
+01160801	01	22	Mira-kikami
+01160901	01	22	Shi-kikami
+01160A01	01	22	Hoshi-kikami
+01160B01	01	22	Kaza-kikami
+01160C01	01	22	Shidenji-kikami
+01180001	01	24	Rodd
+01180101	01	24	Ulrod
+01180201	01	24	Rayharod
+01180301	01	24	Slyrod
+01180401	01	24	Hajirod
+01180501	01	24	Tomoirod
+01180601	01	24	Granarod
+01180701	01	24	Mayrod
+01180801	01	24	Howrod
+01180901	01	24	Halarod
+01180A01	01	24	Kazarod
+01180B01	01	24	Okarod
+01180C01	01	24	Ryuhojido
+01190001	01	25	Wandra
+01190101	01	25	Starra
+01190201	01	25	Batnara
+01190301	01	25	Septara
+01190401	01	25	Canara
+01190501	01	25	Crozara
+01190601	01	25	Cometara
+01190701	01	25	Lidra
+01190801	01	25	Majimra
+01190901	01	25	Uransara
+01190A01	01	25	Tesbra
+01190B01	01	25	Bajura
+01190C01	01	25	Granahodora
+011A0001	01	26	Nakon
+011A0101	01	26	Shibakon
+011A0201	01	26	Kusakon
+011A0301	01	26	Nahakon
+011A0401	01	26	Ryulikon
+011A0501	01	26	Ramlakon
+011A0601	01	26	Jinjin
+011A0701	01	26	Kabjinjin
+011A0801	01	26	Ogjinjin
+011A0901	01	26	Okikudohg
+01010002	01	1	Sodad
+01010102	01	1	Soda Gigassa
+01010202	01	1	Soda Brekka
+01010302	01	1	Soda Clayma
+01010402	01	1	Soda Caliba
+01010502	01	1	Soda Accas
+01010602	01	1	Soda Crea
+01010702	01	1	Soda Hazzo
+01010802	01	1	Soda Joggi
+01010902	01	1	Soda Riban
+01020002	01	2	Gudda Nukel
+01020102	01	2	Gudda Fest
+01020202	01	2	Gudda Brana
+01020302	01	2	Gudda Waya
+01020402	01	2	Gudda Ribat
+01020502	01	2	Gudda Greta
+01020602	01	2	Gudda Breba
+01020702	01	2	Gudda Godda
+01020802	01	2	Gudda Gant
+01020902	01	2	Gudda Skela
+01020A02	01	2	Gudda Hon
+01020B02	01	2	Gudda Igga
+01020C02	01	2	Gudda Las Leord
+01030002	01	3	Mukpear
+01030102	01	3	Mukuke
+01030202	01	3	Mukpat
+01030302	01	3	Mukalbe
+01030402	01	3	Mukrudi
+01030502	01	3	Mukarad
+01030602	01	3	Mugungri
+01030702	01	3	Mukfet
+01030802	01	3	Muktrand
+01030902	01	3	Mugunruk
+01030A02	01	3	Muktengek
+01030B02	01	3	Mugunburga
+01030C02	01	3	Muk Las Scorpio
+01050602	01	5	Ank Tomho
+01050702	01	5	Ank Barde
+01050802	01	5	Ank Pikor
+01050902	01	5	Ank Dedda
+01050A02	01	5	Ank Zagza
+01050B02	01	5	Ank Buti
+01050C02	01	5	Ank Las Dauras
+01050D02	01	5	Ank Foil
+01060002	01	6	Al Sevara
+01060102	01	6	Alseva Brada
+01060202	01	6	Alseva Bata
+01060302	01	6	Alseva Palassa
+01060402	01	6	Alseva Drada
+01060502	01	6	Alseva Falsan
+01060602	01	6	Alseva Cresa
+01060702	01	6	Alseva Bonga
+01060802	01	6	Alseva Borga
+01060902	01	6	Alseva Borega
+01070002	01	7	Al Daga
+01070102	01	7	Al Naf
+01070202	01	7	Aldaga Steg
+01070302	01	7	Aldaga Sank
+01070402	01	7	Aldaga Rippa
+01070502	01	7	Aldaga Sabba
+01070602	01	7	Aldaga Cresa
+01080602	01	8	Arza Breboa
+01080702	01	8	Arza Bogoda
+01080802	01	8	Arza Garbot
+01090002	01	9	Sevara
+01090102	01	9	Seva Brada
+01090202	01	9	Seva Sata
+01090302	01	9	Seva Palassa
+01090402	01	9	Seva Drada
+01090502	01	9	Seva Falsan
+01090602	01	9	Seva Cresa
+01090702	01	9	Seva Bonga
+01090802	01	9	Seva Borga
+01090902	01	9	Seva Borega
+010A0002	01	10	Daga Daga
+010A0102	01	10	Daga Naf
+010A0202	01	10	Daga Steg
+010A0302	01	10	Daga Sank
+010A0402	01	10	Daga Rippa
+010A0502	01	10	Daga Sababba
+010A0602	01	10	Daga Cresa
+010B0602	01	11	Zaks Breba
+010B0702	01	11	Zaks Bogoda
+010B0802	01	11	Zaks Gabot
+010C0002	01	12	Vi Dorre
+010C0102	01	12	Vi Budd
+010C0202	01	12	Vi Gudde
+010C0302	01	12	Vi Irra
+010C0402	01	12	Vi Orre
+010C0502	01	12	Vi Bapp
+010C0602	01	12	Vish
+010C0702	01	12	Vish Tien
+010C0802	01	12	Vish Kuseb
+010C0902	01	12	Vish Adan
+010C0A02	01	12	Vish Feara
+010C0B02	01	12	Vish Diraga
+010C0C02	01	12	Vish Las Gavrecon
+010E0002	01	14	M&A33
+010E0102	01	14	M25SE Missouri
+010F0002	01	15	Shigga Damud
+010F0102	01	15	Shigga Spud
+010F0202	01	15	Shigga Wadda
+010F0302	01	15	Shigga Bigul
+010F0402	01	15	Shigga Amza
+010F0502	01	15	Shigga Stam
+010F0602	01	15	Shigga Boma
+010F0702	01	15	Shigga Brada
+010F0802	01	15	Shigga Bines
+010F0902	01	15	Shigga Desta
+010F0A02	01	15	Shigga Baret
+010F0B02	01	15	Shigga Pakuda
+010F0C02	01	15	Shigga Las Virgo
+01110602	01	17	Gur Neda
+01110702	01	17	Gur Napam
+01110802	01	17	Gur Missal
+01110902	01	17	Gur Bazga
+01110A02	01	17	Gur Asted
+01110B02	01	17	Gur Hanab
+01110C02	01	17	Gur Las Sagitaus
+01130002	01	19	Arb Had
+01130102	01	19	Arb Pam
+01130202	01	19	Arb Oga
+01130302	01	19	Arb Roga
+01130402	01	19	Arb Biga
+01130502	01	19	Arb Rega
+01130602	01	19	Arb Magana
+01130702	01	19	Arb Biso
+01130802	01	19	Arb Boa
+01140002	01	20	B'duki Had
+01140102	01	20	B'duki Pam
+01140202	01	20	B'duki Oga
+01140302	01	20	B'duki Roga
+01140402	01	20	B'duki Be
+01140502	01	20	B'duki Re
+01140602	01	20	B'duki Magana
+01140702	01	20	B'duki Biso
+01140802	01	20	B'duki Boa
+01150602	01	21	Cubo Upinde
+01150702	01	21	Cubo Dunga
+01150802	01	21	Cubo Mamba
+01150902	01	21	Cubo Musrana
+01150A02	01	21	Cubo Tuma
+01150B02	01	21	Cubo Simba
+01150C02	01	21	Cubo Las Libra
+01170002	01	23	Maggan
+01170102	01	23	Magga Aza
+01170202	01	23	Magga Gres
+01170302	01	23	Magga Rit
+01170402	01	23	Magga Gat
+01170502	01	23	Magga Bar
+01170602	01	23	Magga S'bina
+01170702	01	23	Magga Draga
+01170802	01	23	Magga Guin
+01190002	01	25	W'ganga
+01190102	01	25	W'gasta
+01190202	01	25	W'ganba
+01190302	01	25	W'gasep
+01190402	01	25	W'gacan
+01190502	01	25	W'gacros
+011B0002	01	27	Shag Shij
+011B0102	01	27	Shag Hodda
+011B0202	01	27	Shag Hagg
+011B0302	01	27	Shag Azza
+011B0402	01	27	Shag Zazza
+011B0502	01	27	Shag Omur
+011B0602	01	27	Shag Hodogg
+011B0702	01	27	Shag Goagg
+011B0802	01	27	Shag Hejiz
+01010003	01	1	Agito Replica
+01010103	01	1	Ice Sword Lum
+01010203	01	1	Ice Sword Pi
+01010303	01	1	Ice Sword Mil
+01010403	01	1	Svaltus Sword
+01010503	01	1	Swordoc
+01010603	01	1	Hanzoc
+01010703	01	1	Hugecuttuc
+01010803	01	1	Kan Yuc
+01010903	01	1	De Ragan Slayic
+01010A03	01	1	Saudoc
+01010B03	01	1	Sodadoc
+01010C03	01	1	Soda Hazzoc
+01010D03	01	1	Chain Sword
+01010E03	01	1	Ely Sion
+01010F03	01	1	Flowen's Greatsword
+01011003	01	1	Genfu
+01011103	01	1	Caelum Fluge
+01011203	01	1	Bloody Fluge
+01011303	01	1	Dunas Fluge
+01011403	01	1	Beefslayer Rare
+01011503	01	1	Beefslayer Medium
+01011603	01	1	Beefslayer Well Done
+01011703	01	1	Souleater
+01011803	01	1	Soulbanisher
+01011903	01	1	Spintail Diska
+01011A03	01	1	Magana Slayer
+01011B03	01	1	Kokuintou Houzuki
+01011C03	01	1	Last Survivor Replica
+01011D03	01	1	Dyran Slayer
+01011E03	01	1	Dragon Slayer
+01011F03	01	1	Goof Swatter
+01012003	01	1	Soul Phoenix
+01012103	01	1	Zamba
+01012203	01	1	Excalibur
+01012303	01	1	Strong Anchor King
+01012503	01	1	Frozen Anchor King
+01012803	01	1	Milias Sword
+01012903	01	1	Milias Breaker
+01012A03	01	1	Basalaraud
+01012B03	01	1	Akatsuki Fu
+01012C03	01	1	Yonohate In
+01012D03	01	1	Akatsuki In
+01012E03	01	1	Claiomh Solais
+01012F03	01	1	Ga Vorge
+01013003	01	1	Cursed Dark Flow
+01013103	01	1	Sealed Nodachi
+01013203	01	1	Madam's Umbrella
+01013303	01	1	Madam's Parasol
+01013403	01	1	Lost Sword
+01013503	01	1	Lost Breaker
+01013603	01	1	Steel Hearts I
+01013703	01	1	Steel Hearts II
+01013803	01	1	Steel Hearts III
+01013903	01	1	Steel Hearts IV
+01013A03	01	1	Famitsu Dendo Blade
+01013B03	01	1	Tradición
+01013C03	01	1	Heart of Despair
+01013D03	01	1	Luka's Tuna
+01020003	01	2	Drill Knuckles
+01020103	01	2	Nuckluc
+01020203	01	2	Neacluc
+01020303	01	2	Gudda Nuckluc
+01020403	01	2	Gudda Brebac
+01020503	01	2	Gudda Skelac
+01020603	01	2	Gudda Honc
+01020703	01	2	Gudda Iggac
+01020803	01	2	Brebacruc
+01020903	01	2	Melan Knuckles
+01020A03	01	2	Sacred Dusters
+01020B03	01	2	Rocket Punchers
+01020C03	01	2	Sonic Knuckles
+01020D03	01	2	Puyo Pop Fists
+01020E03	01	2	Crazy Galactis
+01020F03	01	2	Fighting Beat
+01021003	01	2	Screw Gloves
+01021103	01	2	Brain Spiral
+01021203	01	2	Game Pro Knuckles
+01021303	01	2	Telltale Hearts
+01021603	01	2	Alec Punchers
+01021703	01	2	Miracle Punchers
+01021803	01	2	Steam Knuckles
+01021903	01	2	8-Ouncers
+01021A03	01	2	12-Ouncers
+01021B03	01	2	Brave Knuckles
+01021C03	01	2	God Hand
+01021D03	01	2	Degga Knuckles
+01021E03	01	2	Vermillion
+01021F03	01	2	Glorious Wings
+01022003	01	2	Mach Spinner
+01022103	01	2	Gear Experience
+01022203	01	2	Judgment Hearts
+01022303	01	2	Rin&Len Road Rollers
+01022403	01	2	Nyackles
+01022503	01	2	Polytan Knucko
+01030003	01	3	Hand Spear
+01030103	01	3	Hand Spear S
+01030203	01	3	Spearc
+01030303	01	3	Spinatac
+01030403	01	3	Mukpearc
+01030503	01	3	Mugungric
+01030603	01	3	Mugunrukuc
+01030703	01	3	Muktengekic
+01030803	01	3	Mugunburgac
+01030903	01	3	Gungnatac
+01030A03	01	3	Gekitsnatac
+01030B03	01	3	Halva Rafagga
+01030C03	01	3	Halva Tubola
+01030D03	01	3	Halva Tornado
+01030E03	01	3	Demonic Fork
+01030F03	01	3	Bardishe
+01031003	01	3	Bullet Lancer
+01031103	01	3	Tornado Stinger
+01031203	01	3	Trident Crusher
+01031303	01	3	Ubakurada Headbutt
+01031503	01	3	Cinep Nasur
+01031603	01	3	Toop Nasur
+01031703	01	3	Rep Nasur
+01031803	01	3	Black Requiem
+01031903	01	3	Longinus Lance
+01031A03	01	3	Cho Hee
+01031B03	01	3	Art Javelin
+01031E03	01	3	Chrome Spear
+01031F03	01	3	Arcato
+01032003	01	3	Deo Glaive
+01032103	01	3	Grand Chariot
+01032203	01	3	Mobius Drill
+01032303	01	3	Hemera Drill
+01032403	01	3	Lanzanata
+01032503	01	3	Strike Broom
+01032603	01	3	Zooming Scissor
+01032703	01	3	Bajunata
+01032803	01	3	Iron Lance
+01032903	01	3	Chrome Lance
+01032A03	01	3	Sweet Berry
+01032B03	01	3	Bitter Berry
+01032C03	01	3	Knight Lancer
+01032D03	01	3	Bloody Requiem
+01032E03	01	3	Regal Lancer
+01032F03	01	3	Grandia
+01033003	01	3	Knight of Ultimate
+01033103	01	3	Camembert Peel
+01033203	01	3	Teriyaki Chicken Peel
+01040003	01	4	Crea Doubles
+01040103	01	4	Carriguine-Rucar
+01040203	01	4	Double Sabic
+01040303	01	4	Sweet Deathic
+01040403	01	4	Double Agitoc
+01040503	01	4	Ragan-Ragac
+01040603	01	4	Ohsobrac
+01040703	01	4	Raikasobrac
+01040803	01	4	Vivienne
+01040903	01	4	Double Cannon
+01040A03	01	4	Girasole
+01040B03	01	4	Demolition Comet
+01040C03	01	4	Pretty Baton
+01040D03	01	4	Fraulein Rose
+01040E03	01	4	Double Saber Replica
+01040F03	01	4	Twin Brand Replica
+01041003	01	4	Stag Cutlery
+01041103	01	4	Absolute Blade
+01041203	01	4	Ten'imuso
+01041303	01	4	Kronos Keis
+01041403	01	4	Twin Blaze
+01041503	01	4	Jinrai
+01041603	01	4	Nyoibo
+01041703	01	4	Ebony Nyoibo
+01041803	01	4	Winning Apple
+01041903	01	4	Abendrot
+01041A03	01	4	Mehrennenka
+01041B03	01	4	Romulus
+01041C03	01	4	Ashviens
+01041D03	01	4	Meteor Cudgel
+01041E03	01	4	Rengokuto Rensa
+01041F03	01	4	Ultimate Chain
+01042003	01	4	Eternal Heat
+01042103	01	4	Shippudotou
+01050003	01	5	Ank Bico
+01050103	01	5	Bil De Axe
+01050203	01	5	Aksuc
+01050303	01	5	Ank Deddac
+01050403	01	5	Ank Zagzac
+01050503	01	5	Ank Butic
+01050603	01	5	Matohonoc
+01050703	01	5	Okanoc
+01050803	01	5	Roasted Rare
+01050903	01	5	Roasted Medium
+01050A03	01	5	Roasted Well Done
+01050B03	01	5	Lollipop
+01050C03	01	5	Bil De Horn Axe
+01050D03	01	5	Morat Machinas
+01050E03	01	5	Ill Gill Testament
+01050F03	01	5	Nova Crusher
+01051003	01	5	Meteor Crusher
+01051103	01	5	Svaltia Tomahawk
+01051203	01	5	Survival Slasher
+01051303	01	5	Twilight Rune
+01051403	01	5	Laia Axe
+01051503	01	5	Gaia Crusher
+01051603	01	5	True Hash
+01051703	01	5	Ank Kakka
+01051903	01	5	Eghesachs
+01051A03	01	5	Gale Bringer
+01051B03	01	5	Shadow Taker
+01051C03	01	5	Imperial Pick
+01051D03	01	5	Boost Impact
+01051E03	01	5	Gigantes Impact
+01051F03	01	5	Endoif
+01060003	01	6	Twin Harisen Fans
+01060103	01	6	Frying Pan Set
+01060203	01	6	Twin Fluorescents
+01060303	01	6	Twin Bouquets
+01060403	01	6	Del Jagnus
+01060503	01	6	Twin Sabic
+01060603	01	6	Death Dancec
+01060703	01	6	Two-Headed Ragnuc
+01060803	01	6	Grand Crosc
+01060903	01	6	Tyrant Spadac
+01060A03	01	6	Ryo-Sabrac
+01060B03	01	6	Al Sevac
+01060C03	01	6	Ryo-Sabedoc
+01060D03	01	6	Tiga De Regac
+01060E03	01	6	T. Durandal Replica
+01060F03	01	6	Dual DB's Swords
+01061003	01	6	Sangeyasha
+01061103	01	6	Setsuko's Skillet Set
+01061203	01	6	Alsevacuc
+01061303	01	6	Twin Beefedge R
+01061403	01	6	Twin Beefedge M
+01061503	01	6	Twin Beefedge W
+01061603	01	6	Twin Cannon
+01061703	01	6	Twin Distortion
+01061803	01	6	Hyakka Ryouran
+01061903	01	6	Ameno Murakumo
+01061A03	01	6	Delnadiblades
+01061B03	01	6	Elysions
+01061C03	01	6	Lambda Excalibur
+01061D03	01	6	World of Guardians
+01061E03	01	6	Eternal Dimension
+01061F03	01	6	Demon's Devastation
+01062003	01	6	Bloody Mari
+01062103	01	6	Ignis
+01062203	01	6	Kansho-Bakuya
+01062303	01	6	Miku's T. Leek Sabers
+01062403	01	6	Ikotenyoku
+01062603	01	6	Gemini Star
+01062703	01	6	Twin Clear Saber
+01062803	01	6	Twin Störmer
+01062903	01	6	Twin Arca
+01062A03	01	6	Infinite Sabers
+01062B03	01	6	Twin Curtana
+01062C03	01	6	Twin Dil-Edge
+01062D03	01	6	Red Twin Saber
+01062E03	01	6	True Orochi Agito
+01062F03	01	6	T. Magatatara Bu
+01063003	01	6	T. Magatatara Ryu
+01063103	01	6	T. Magatatara Zaku
+01063203	01	6	T. Magatatara Ko
+01063303	01	6	Ken'ei
+01063403	01	6	Esperanza
+01063503	01	6	Astral Blaze I
+01063603	01	6	Astral Blaze II
+01063703	01	6	Astral Blaze III
+01063803	01	6	Dios Despertar
+01063903	01	6	Yaoroz Blade
+01063A03	01	6	Game Pro Twin Saber
+01070003	01	7	Dagger Of Serafi
+01070103	01	7	Twin Daggac
+01070203	01	7	Ryo-Dagac
+01070303	01	7	Shintsuki-zashic
+01070403	01	7	Gizaha-zashic
+01070503	01	7	Togeha-zashic
+01070603	01	7	Tamagiri-zashic
+01070703	01	7	Al Dagac
+01070803	01	7	Dual Streac
+01070903	01	7	Rappy Tippies
+01070A03	01	7	Al Tippies
+01070B03	01	7	Amure Tippies
+01070C03	01	7	Twin Diska
+01070D03	01	7	Double Slasher
+01070E03	01	7	Cross Scar
+01070F03	01	7	Lavis Blades
+01071003	01	7	Twin Kamui
+01071103	01	7	Assassin Cross
+01071203	01	7	Blitz Slugger
+01071303	01	7	Brandish
+01071403	01	7	Saika Hyori
+01071503	01	7	Tsumikiri-Hyori
+01071603	01	7	Edge Quolia
+01071703	01	7	Play Blu Edge
+01071903	01	7	Twin Tonfa
+01071A03	01	7	Twin Rage
+01071B03	01	7	Featherhands
+01071C03	01	7	Hollow Gimlet
+01071D03	01	7	Alam Bangler
+01071E03	01	7	Kisana Bangler
+01071F03	01	7	Ravangler
+01072003	01	7	S-Beat Blades
+01072103	01	7	S-Gold Blades
+01072203	01	7	Floating Edges
+01072303	01	7	Nightmare Blood
+01072403	01	7	Twin Reaping
+01072503	01	7	Sacrificial Daggers
+01072603	01	7	Nanoblast Scythes
+01080003	01	8	Twin Bear Claws
+01080103	01	8	Twin Kitty Claws
+01080203	01	8	Twin Snowy Claws
+01080303	01	8	Vahra Claws
+01080403	01	8	Ryo-Misakic
+01080503	01	8	Fuka-Misakic
+01080603	01	8	Yamata-Misakic
+01080703	01	8	Shide-Misakic
+01080803	01	8	Arza Breboac
+01080903	01	8	Twin Falclaws
+01080A03	01	8	Twin Neiclaws
+01080B03	01	8	Daylight Scar
+01080C03	01	8	Vanda Claws
+01080D03	01	8	Twin Photon Claws
+01080E03	01	8	Twin Silence Claws
+01080F03	01	8	T. Genuine Neiclaws
+01081003	01	8	Twin Booma Claws
+01081103	01	8	T. Go Booma Claws
+01081203	01	8	T. Jigo Booma Claws
+01081303	01	8	Nightmare Dust
+01081403	01	8	Phantom Mist
+01081503	01	8	Morning Glory
+01081603	01	8	Nano Shark Puppets
+01081703	01	8	Dual 'Ntar Claws
+01081803	01	8	Twin Diabolic
+01081903	01	8	Dual Phantasma
+01081A03	01	8	Twin Phyteuma
+01081B03	01	8	Twin Impact Claws
+01081C03	01	8	Heart of Poumn
+01081D03	01	8	Pan Arms Blades
+01081E03	01	8	Assassin Traitor
+01081F03	01	8	Twin Gabridant
+01082003	01	8	Gleaming Punishment
+01082103	01	8	White Claws
+01090003	01	9	Harisen Battle Fan
+01090103	01	9	Frying Pan
+01090203	01	9	Fluorescent Bulb
+01090303	01	9	Bouquet
+01090403	01	9	Deljabaner
+01090503	01	9	Sabic
+01090603	01	9	Jitseec
+01090703	01	9	Crimsic
+01090803	01	9	Blackheartic
+01090903	01	9	Apocalypsic
+01090A03	01	9	Sabrac
+01090B03	01	9	Sevarac
+01090C03	01	9	Murasamerac
+01090D03	01	9	Durandal Replica
+01090E03	01	9	DB's Sword
+01090F03	01	9	Yasha
+01091003	01	9	Tiga Ragac
+01091103	01	9	Setsuko's Skillet
+01091203	01	9	Sevacuc
+01091303	01	9	Beefedge Rare
+01091403	01	9	Beefedge Medium
+01091503	01	9	Beefedge Well Done
+01091603	01	9	Lavis Cannon
+01091703	01	9	Elecdistortion
+01091803	01	9	Gekkavijin
+01091903	01	9	Shippujinlai
+01091A03	01	9	Sange
+01091B03	01	9	Kusanagi
+01091C03	01	9	Delnadiblade
+01091D03	01	9	Elysion
+01091E03	01	9	Lambdacalibre
+01091F03	01	9	Excalibre
+01092003	01	9	Holy Elsydeon
+01092103	01	9	Demonic Laevateinn
+01092203	01	9	Innocent Mari
+01092303	01	9	Exam
+01092403	01	9	Rengokuto Ensa
+01092503	01	9	Rengokuto Guren
+01092603	01	9	Valkyrian Spear
+01092703	01	9	Miku's Leek Saber
+01092803	01	9	Furious Marshmallow
+01092903	01	9	Kotetsu
+01092A03	01	9	Wing Saber
+01092B03	01	9	Wing Sparda
+01092E03	01	9	Brightstar
+01092F03	01	9	Eclipstar
+01093003	01	9	Clear Saber
+01093103	01	9	Störmer
+01093203	01	9	Arca Saber
+01093303	01	9	Zero Saber
+01093403	01	9	Curtana
+01093503	01	9	Dilnazen Edge
+01093603	01	9	Axeon
+01093703	01	9	Lord Axeon
+01093803	01	9	Emperor Axeon
+01093903	01	9	Karakasa Jikomi
+01093A03	01	9	Bangasa Jikomi
+01093B03	01	9	Red Saber
+01093C03	01	9	True Agito
+01093D03	01	9	Magatatara Bu
+01093E03	01	9	Magatatara Ryu
+01093F03	01	9	Magatatara Zaku
+01094003	01	9	Magatatara Ko
+01094103	01	9	Demonic Muramasa
+01094203	01	9	Demonic Shura
+01094303	01	9	Blade Flow
+01094403	01	9	Bloody Flow
+01094503	01	9	Ambición
+01094603	01	9	Traición
+01094703	01	9	Skia Blade I
+01094803	01	9	Skia Blade II
+01094903	01	9	Skia Blade III
+01094A03	01	9	Cursed Satanás
+01094B03	01	9	Divine Kamui
+010A0003	01	10	Halp Serafi
+010A0103	01	10	Daggac
+010A0203	01	10	Dagan-zashic
+010A0303	01	10	Asami-zashic
+010A0403	01	10	Deva-zashic
+010A0503	01	10	Shiraha-zashic
+010A0603	01	10	Deraga-zashic
+010A0703	01	10	Daga Dagac
+010A0803	01	10	Rapid Streac
+010A0903	01	10	Rappy Tip
+010A0A03	01	10	Al Tip
+010A0B03	01	10	Amure Tip
+010A0C03	01	10	Diska
+010A0D03	01	10	Diska Slasher
+010A0E03	01	10	Diska Cyclone
+010A0F03	01	10	Kamui
+010A1003	01	10	Assassin Dagger
+010A1103	01	10	Spike Slugger
+010A1203	01	10	Saika-Omote
+010A1303	01	10	Tsumikiri-Omote
+010A1403	01	10	Al Curare
+010A1503	01	10	Crutch
+010A1703	01	10	Tonfa
+010A1803	01	10	Rage Tonfa
+010A1903	01	10	Featherhand
+010A1A03	01	10	Gimlet
+010A1B03	01	10	Alam Bangle
+010A1C03	01	10	Kisana Bangle
+010A1D03	01	10	Ravangle
+010A1E03	01	10	Lavis Dagger
+010A1F03	01	10	S-Beat Dagger
+010A2003	01	10	S-Gold Dagger
+010A2103	01	10	Floating Dagger
+010A2203	01	10	Blood Edge
+010A2303	01	10	Reaping Stinger
+010A2403	01	10	Gilgamesh
+010A2503	01	10	Nanoblast Edge
+010A2603	01	10	Colonel Stick M
+010A2703	01	10	Dyla Blade
+010B0003	01	11	Misakic
+010B0103	01	11	Daiga-Misakic
+010B0203	01	11	Zanshu-Misakic
+010B0303	01	11	Ohga-Misakic
+010B0403	01	11	Zaks Brebac
+010B0503	01	11	Falclaw
+010B0603	01	11	Neiclaw
+010B0703	01	11	Vanda Claw
+010B0803	01	11	Photon Claw
+010B0903	01	11	Silence Claw
+010B0A03	01	11	Genuine Neiclaw
+010B0B03	01	11	Booma Claw
+010B0C03	01	11	Go Booma Claw
+010B0D03	01	11	Jigo Booma Claw
+010B0E03	01	11	Evil Fang
+010B0F03	01	11	Fenrir
+010B1003	01	11	Monster Killer
+010B1103	01	11	Shark Puppet
+010B1203	01	11	Drago Puppet
+010B1303	01	11	Faz'ntar Head
+010B1403	01	11	Seg'ntar Head
+010B1503	01	11	Diabolic Gauntlet
+010B1603	01	11	Phantasma Gauntlet
+010B1703	01	11	Phyteuma
+010B1803	01	11	Impact Claw
+010B1903	01	11	Saint Alys
+010B1A03	01	11	Migium Claw
+010B1B03	01	11	Assassin Claw
+010B1C03	01	11	Gabridant
+010B1D03	01	11	Gleaming Trickster
+010B1E03	01	11	Gigadrill
+010B1F03	01	11	Strong Anchor Hook
+010C0003	01	12	Vishic
+010C0103	01	12	Vish Adac
+010C0203	01	12	Vish Ferac
+010C0303	01	12	Vish Diragac
+010C0403	01	12	Vi Buc
+010C0503	01	12	Splac
+010C0603	01	12	Sonic Splendoc
+010C0703	01	12	Amore Rose
+010C0803	01	12	Gigas Spinner
+010C0903	01	12	Accordion Whip
+010C0A03	01	12	Ophidian Medusa
+010C0B03	01	12	Ouroboros
+010C0C03	01	12	Griena Cracker
+010C0D03	01	12	Vitace Reacher
+010C0E03	01	12	Big Fisher
+010C0F03	01	12	Dream Fisher
+010C1103	01	12	Alte Murakumo
+010C1203	01	12	Silver Cranial
+010C1303	01	12	Golden Skeletos
+010C1403	01	12	Gray Whip
+010C1503	01	12	Thorny Inferno
+010C1603	01	12	Thorny Purgatorio
+010C1703	01	12	Thorny Paradiso
+010D0003	01	13	Hikec
+010D0103	01	13	Shura-hikec
+010D0203	01	13	Sanzu-hikec
+010D0303	01	13	Asura-hikec
+010D0403	01	13	Kunahic
+010D0503	01	13	Rappy Fan
+010D0603	01	13	Blitz Gazer
+010D0703	01	13	Al Rappy Fan
+010D0803	01	13	Amure Rappy Fan
+010D0903	01	13	Catastrophe
+010D0A03	01	13	Divine Breath
+010D0B03	01	13	Sylpheed
+010D0C03	01	13	Nagesen
+010D0D03	01	13	Quint Dependence
+010D0E03	01	13	Spicy Pizza Slicer
+010D0F03	01	13	Cheese Pizza Slicer
+010D1003	01	13	Special Pizza Slicer
+010D1103	01	13	Uchi-wa
+010D1303	01	13	Tri Magenta
+010D1403	01	13	Rengoku-hiken
+010D1503	01	13	Hiken-kamaitachi
+010D1603	01	13	Air Slicer
+010D1703	01	13	Deo Slicer
+010D1803	01	13	Maisen
+010D1903	01	13	Miyabisen
+010D1A03	01	13	Star Slicer
+010D1B03	01	13	Starfish Slicer
+010D1C03	01	13	Sea Star Slicer
+010D1D03	01	13	Kouga Shuriken
+010D1E03	01	13	Fuuma Shuriken
+010D1F03	01	13	Tup Yupke
+010D2003	01	13	Rep Yupke
+010D2103	01	13	Bashousehn
+010D2203	01	13	Furinkazan
+010D2303	01	13	Dragonic Edge
+010D2403	01	13	Gurren Boomerang
+010E0003	01	14	Riflic
+010E0103	01	14	Assassic
+010E0203	01	14	Blackbullic
+010E0303	01	14	Rattlesnac
+010E0403	01	14	Killer Elic
+010E0503	01	14	Raihoc
+010E0603	01	14	Haktsurahoc
+010E0703	01	14	Mizurakihoc
+010E0803	01	14	Edel Fusil
+010E0903	01	14	Holy Ray
+010E0A03	01	14	Black Meteora
+010E0B03	01	14	White Meteora
+010E0C03	01	14	Crimson Nova
+010E0D03	01	14	Bringer Rifle
+010E0E03	01	14	Skull Sorcerer
+010E0F03	01	14	Rebellion
+010E1003	01	14	Black Rebellion
+010E1103	01	14	Frost Shot
+010E1203	01	14	Yasminkov 3000
+010E1303	01	14	Gallian
+010E1403	01	14	Maverick Rifle
+010E1503	01	14	Harpoon Rifle
+010E1603	01	14	Miku's Leek Rifle
+010E1803	01	14	Enfield
+010E1903	01	14	Metford
+010E1A03	01	14	M&A33
+010E1B03	01	14	Missouri RX4
+010E1C03	01	14	Missouri M25SE
+010E1D03	01	14	Rouge Burst
+010E1E03	01	14	Blue Burst
+010E1F03	01	14	Meteor Rouge
+010E2003	01	14	Anti-Android Rifle
+010E2103	01	14	Edge Blazer
+010E2203	01	14	Commando Blazer
+010E2303	01	14	Cluster Sword Rifle
+010E2403	01	14	Darkness Ray
+010E2503	01	14	Astral Riser
+010F0003	01	15	Shigga Damduc
+010F0103	01	15	Shigga Bomac
+010F0203	01	15	Shigga Destac
+010F0303	01	15	Shigga Barec
+010F0403	01	15	Shigga Pakudac
+010F0503	01	15	Sandanoc
+010F0603	01	15	Van Brella
+010F0703	01	15	Madam Brella
+010F0803	01	15	Spread Needle
+010F0903	01	15	Final Impact
+010F0A03	01	15	Rumbling May
+010F0B03	01	15	Splash Falz
+010F0C03	01	15	Steam Burst
+010F0D03	01	15	Missouri S012
+010F0F03	01	15	Liese Garland
+010F1003	01	15	Garland
+010F1103	01	15	Heimdall
+010F1203	01	15	Curse Answerer
+010F1303	01	15	Adrastea
+010F1403	01	15	Nemesis
+010F1503	01	15	Gronas
+010F1603	01	15	Lampas
+010F1703	01	15	Hydro Gatlas
+010F1803	01	15	Gatlas Noir
+010F1903	01	15	Dark Meteor Shot
+010F1A03	01	15	Evil Meteor Shot
+010F1B03	01	15	Yasminkov 4000X
+010F1C03	01	15	Eternity Gazer
+01100003	01	16	Kohibumiteri
+01100103	01	16	Tengoh Bow
+01100203	01	16	Alteric
+01100303	01	16	Hanmateric
+01100403	01	16	Hirokteric
+01100503	01	16	Rikauteric
+01100603	01	16	Nasuyoteric
+01100703	01	16	Longboc
+01100803	01	16	Edel Arrow
+01100903	01	16	Velos Escudo
+01100A03	01	16	Vapas Shooter
+01100B03	01	16	Poron
+01100C03	01	16	Poron Poron
+01100D03	01	16	Southern Cross
+01100E03	01	16	Rygutass Storm
+01100F03	01	16	Crimson Flare
+01101003	01	16	Lavis Arrow
+01101203	01	16	Hello Polty
+01101303	01	16	Radius Arca
+01101403	01	16	Arpadora
+01101503	01	16	Gigas Arrow
+01101603	01	16	Meteos Arrow
+01101703	01	16	Artifact
+01101803	01	16	Benedict
+01101903	01	16	Divine Raikou
+01110003	01	17	Robopitch Grenade
+01110103	01	17	Song for Death
+01110203	01	17	Gur Nedac
+01110303	01	17	Gur Bazgac
+01110403	01	17	Gur Astec
+01110503	01	17	Gur Hanabic
+01110603	01	17	Blanc Grenadoc
+01110703	01	17	Koltova Gun
+01110803	01	17	Heart Teapot
+01110903	01	17	Tippo Nazra
+01110A03	01	17	Tippo Dogma
+01110B03	01	17	Inferno Bazooka
+01110C03	01	17	Zoal Head
+01110D03	01	17	Bil De Head
+01110E03	01	17	Reol Variant
+01110F03	01	17	Massacre Bunker
+01111003	01	17	Panzer Faust
+01111103	01	17	Rappy Barrel
+01111203	01	17	Rappy Barrel G
+01111303	01	17	Rappy Barrel EX
+01111403	01	17	Lancaar
+01111503	01	17	Dark Meteor
+01111703	01	17	Pinky Shooter
+01111803	01	17	Cutie Shooter
+01111903	01	17	Grinna Grenade
+01111A03	01	17	Octo Bazooka
+01111B03	01	17	Garanz Launcher
+01111C03	01	17	Baranz Launcher
+01111D03	01	17	Belra Cannon
+01111E03	01	17	Indi Cannon
+01111F03	01	17	Shooting Drive
+01112003	01	17	SSPN Launcher
+01112103	01	17	Mr. TV
+01112203	01	17	Casko Launcher
+01112303	01	17	Puyo Pop Cannon
+01112403	01	17	Polytan Barrel Cannon
+01120003	01	18	Degahna Cannon
+01120103	01	18	Laser Cannoc
+01120203	01	18	Meteor Cannoc
+01120303	01	18	Needle Cannoc
+01120403	01	18	Love Infernoc
+01120503	01	18	Kouhakanoc
+01120603	01	18	Ryusaikanoc
+01120703	01	18	Nug-2000 Bazooka
+01120803	01	18	Laser Pannon
+01120903	01	18	Heavy Punisher
+01120A03	01	18	TOXIC Cannon
+01120B03	01	18	Voltech Breath
+01120C03	01	18	Gui Ghu Laser
+01120D03	01	18	Maser Beam
+01120F03	01	18	Chaos Cannon
+01121003	01	18	Tartaros Cannon
+01121103	01	18	Verethragna
+01121203	01	18	Crimson Rafale
+01121303	01	18	Verethra Weapon
+01121403	01	18	Bruno Vento
+01121503	01	18	Turbulence Cannon
+01121603	01	18	Bionic Edge
+01121703	01	18	Berry Ice Beam
+01121803	01	18	Mellow Ice Beam
+01121903	01	18	Guilty Light
+01121A03	01	18	Red Scorpio
+01121B03	01	18	Combat Cannon
+01121C03	01	18	Satellite Starmine
+01121D03	01	18	Satellite Ring
+01130003	01	19	Twin Real Handguns
+01130103	01	19	Twin Real H.guns G
+01130203	01	19	Twin Handguc
+01130303	01	19	Bulletmastric
+01130403	01	19	Hyper Vipric
+01130503	01	19	Twin Tornadoc
+01130603	01	19	Battlestoppric
+01130703	01	19	Ryo-Pistatorec
+01130803	01	19	Arb Hadoc
+01130903	01	19	Ryo-Bimtorec
+01130A03	01	19	Arb Maganac
+01130B03	01	19	Twin Varista
+01130C03	01	19	Twin Ruby Bullets
+01130D03	01	19	Guld-Milla
+01130E03	01	19	Tension Blasters
+01130F03	01	19	Samba Maracas
+01131003	01	19	Twin Glashers
+01131103	01	19	Pandora Extreme
+01131203	01	19	T. Yasminkov 2000H
+01131303	01	19	Twin Egg Blasters
+01131403	01	19	Dual Mistilteinn
+01131503	01	19	T. Sand Rappy Guns
+01131603	01	19	Kanon Quolia
+01131803	01	19	H44 Missouri T
+01131903	01	19	H10 Missouri T
+01131A03	01	19	Infinite Blasters
+01131B03	01	19	T. Heaven Punishers
+01131C03	01	19	Twin Ancient Sights
+01131D03	01	19	Pure Pure Heart Guns
+01131E03	01	19	Dbl. Strong Cannon
+01131F03	01	19	Holy Kagutsuchi
+01140003	01	20	Real Hand Gun
+01140103	01	20	Real Hand Gun G
+01140203	01	20	Handguc
+01140303	01	20	Beamguc
+01140403	01	20	Vipric
+01140503	01	20	Stormic
+01140603	01	20	De Ragnuc
+01140703	01	20	Pistatorec
+01140803	01	20	B'duki Hadoc
+01140903	01	20	Bimtorec
+01140A03	01	20	B'duki Maganac
+01140B03	01	20	Varista
+01140C03	01	20	Guld
+01140D03	01	20	Ruby Bullet
+01140E03	01	20	Milla
+01140F03	01	20	Tension Blaster
+01141003	01	20	Glasher
+01141103	01	20	Peacemaker
+01141203	01	20	Yasminkov 2000H
+01141303	01	20	Egg Blaster
+01141403	01	20	Ma'dan Mistilteinn
+01141503	01	20	Sand Rappy Gun
+01141603	01	20	El Curare
+01141703	01	20	Queen Berry
+01141803	01	20	B-84
+01141903	01	20	Missouri H44
+01141A03	01	20	Missouri H10
+01141B03	01	20	Zero Blaster
+01141C03	01	20	Heaven Punisher
+01141D03	01	20	Ancient Sight
+01141E03	01	20	Pure Heart Gun
+01141F03	01	20	Strong Cannon
+01142003	01	20	Divine Homura
+01142103	01	20	Divine Mikoto
+01150003	01	21	Cubo Upindec
+01150103	01	21	Cubo Musranac
+01150203	01	21	Cubo Tumac
+01150303	01	21	Cubo Simbac
+01150403	01	21	Yurasogic
+01150503	01	21	Drill Launcher
+01150603	01	21	Din De Bel
+01150703	01	21	Kaiser Viera
+01150803	01	21	De Golus Bow
+01150903	01	21	Sand Rappy Bow
+01150A03	01	21	Queen Viera
+01150B03	01	21	Needle Spinner
+01150C03	01	21	N-Tathlam
+01150D03	01	21	Parpua
+01150E03	01	21	Skull Cross
+01150F03	01	21	Skull Ankh
+01151003	01	21	Skull Arb
+01151103	01	21	Velos Rosso
+01151203	01	21	Diabolic Cross
+01151303	01	21	Axeon Cross
+01151403	01	21	Lord Axeon Cross
+01151503	01	21	Emperor Axeon Cross
+01151603	01	21	Karakasa Jikomi Gun
+01151703	01	21	Bangasa Jikomi Gun
+01151803	01	21	Goodbye Naval
+01151903	01	21	Evil Exaim
+01151A03	01	21	V. Jump Baretta
+01160003	01	22	Kikamic
+01160103	01	22	Shi-kikamic
+01160203	01	22	Hoshi-kikamic
+01160303	01	22	Kaza-kikamic
+01160403	01	22	Fantec
+01160503	01	22	Cadianna
+01160603	01	22	Primera Fiore
+01160703	01	22	Sayo-chan's Banisher
+01160803	01	22	The Tarot
+01160903	01	22	Dream Master
+01160A03	01	22	Talis
+01160B03	01	22	Angelic Breath
+01160C03	01	22	Seimei-kikami
+01160D03	01	22	Onmyou-kikami
+01160E03	01	22	Seirei-kikami
+01160F03	01	22	Gal Wind Burst
+01161003	01	22	Redria Card
+01161103	01	22	Oran Card
+01161203	01	22	Yellowboze Card
+01161303	01	22	Greenill Card
+01161403	01	22	Viridia Card
+01161503	01	22	Skyly Card
+01161603	01	22	Bluefull Card
+01161703	01	22	Purplenum Card
+01161803	01	22	Whitill Card
+01161903	01	22	Pinkal Card
+01161A03	01	22	Mirage Crusade
+01170003	01	23	Machineguc
+01170103	01	23	Beam Vulcanic
+01170203	01	23	Muzzlefevic
+01170303	01	23	Bulletdancic
+01170403	01	23	Deathraic
+01170503	01	23	Maggac
+01170603	01	23	Magga S'binac
+01170703	01	23	Germinus Ganuc
+01170803	01	23	H&K 38 Combat Sp.
+01170903	01	23	Magana Revolta
+01170A03	01	23	Avenger
+01170B03	01	23	Yasminkov 9000
+01170C03	01	23	Yasmi. 9000 Ultra
+01170D03	01	23	Missouri M13
+01170E03	01	23	Black Darkness
+01170F03	01	23	Puyo Pop Fever Gun
+01171103	01	23	Blackhawk
+01171203	01	23	Grifone
+01171303	01	23	Alterakazuchi Gun
+01171403	01	23	Grinna Bete Buster
+01171503	01	23	Grinna Bete Gun
+01171603	01	23	Ketchup Gun
+01171703	01	23	Mustard Gun
+01171803	01	23	Strike Raider
+01171903	01	23	Psychogun
+01171A03	01	23	Megaphone
+01171B03	01	23	Gigaphone
+01171C03	01	23	Blitz Fender
+01171D03	01	23	Final Fender
+01180003	01	24	Pumpkinhead
+01180103	01	24	Gaozoran Rod
+01180203	01	24	Psycho Wand
+01180303	01	24	Rodoc
+01180403	01	24	Granarodoc
+01180503	01	24	Halarodoc
+01180603	01	24	Kazarodoc
+01180703	01	24	Okarodoc
+01180803	01	24	Roc
+01180903	01	24	Rutsularod
+01180A03	01	24	Dallgunrod
+01180B03	01	24	Rabbit Wand
+01180C03	01	24	Chao Staff
+01180D03	01	24	Caduceus
+01180E03	01	24	Pakupaku Branch
+01180F03	01	24	Sorcerer Rod
+01181003	01	24	Plantain Leaf
+01181103	01	24	Gravidion
+01181203	01	24	Satellite Riser
+01181303	01	24	Clarita Visas I
+01181403	01	24	Clarita Visas II
+01181503	01	24	Clarita Visas III
+01181603	01	24	Clarita Visas IV
+01181703	01	24	Bil De Vear Rod
+01181803	01	24	Mr. Ecoeco Stick
+01181B03	01	24	Crumhorne
+01181C03	01	24	Salvador
+01181D03	01	24	Sasarai
+01181E03	01	24	Witch's Broom
+01181F03	01	24	Goth Parasol
+01182003	01	24	Imperial Rod
+01182103	01	24	Crescent Cast
+01182203	01	24	Komazli Rod
+01182303	01	24	Calamity Soul
+01182403	01	24	White Disaster
+01182503	01	24	Mirage Storm
+01182603	01	24	Archservant
+01182703	01	24	Ancient Starlord
+01182803	01	24	Biwa-hoshi
+01182903	01	24	Biwa Rock
+01182A03	01	24	Liberación
+01182B03	01	24	Elección
+01182C03	01	24	Divine Amaterasu
+01182D03	01	24	Eternal Psychodrive
+01190503	01	25	Magical Wand
+01190603	01	25	Wandoc
+01190703	01	25	Wandrac
+01190803	01	25	Cometarac
+01190903	01	25	Uranusarac
+01190A03	01	25	Tesbrac
+01190B03	01	25	Bajurac
+01190C03	01	25	Prestoc
+01190D03	01	25	Granahodorac
+01190E03	01	25	W'gangac
+01190F03	01	25	Papillion Dance
+01191003	01	25	Papillion Ciel
+01191103	01	25	Beefkebob Rare
+01191203	01	25	Beefkebob Medium
+01191303	01	25	Beefkebob Well Done
+01191403	01	25	Twinkle Star
+01191503	01	25	Motav Prophecy
+01191603	01	25	Magic Focus
+01191703	01	25	Inquisitor
+01191803	01	25	Rykros Staff
+01191903	01	25	Rykros Baton
+01191A03	01	25	Rykros Scepter
+01191B03	01	25	Konsaikon
+01191C03	01	25	Ragan Head
+01191D03	01	25	Miku's Leek Wand
+01191E03	01	25	Exorcism
+01192103	01	25	Evil Curst
+01192203	01	25	Windmill
+01192303	01	25	Zero Cane
+01192403	01	25	Magi Circuit
+01192503	01	25	Magi Processor
+01192603	01	25	Rose Quartz
+01192703	01	25	Diopside
+01192803	01	25	Cursed Barbatos
+01192903	01	25	Divine Tsukuyomi
+01192A03	01	25	Divine Uzume
+01192B03	01	25	Colonel Stick T
+01192C03	01	25	Dengeki Master
+011A0003	01	26	Pitoc
+011A0103	01	26	Pegic
+011A0203	01	26	Doric
+011A0303	01	26	Conic
+011A0403	01	26	Delpic
+011A0503	01	26	Shato
+011A0603	01	26	Pushan
+011A0703	01	26	Koncuc
+011A0803	01	26	Dadajinjic
+011A0903	01	26	Pannon Madog
+011A0A03	01	26	Koltova Madog
+011A0B03	01	26	Lunga Madog
+011A0C03	01	26	Kakwane Madog
+011A0D03	01	26	Rappy Madog
+011A0E03	01	26	Lukmin
+011A0F03	01	26	Magadoog
+011A1003	01	26	Polytan
+011A1103	01	26	NiGHTSdoog
+011A1203	01	26	Alchemist Shadow
+011A1303	01	26	Phantasy Burger
+011A1403	01	26	Dol Vaverg
+011A1503	01	26	Ochakendoog
+011A1703	01	26	Wyn-R
+011A1803	01	26	Wyn-B
+011A1903	01	26	Wyn-W
+011A1A03	01	26	Wyn-G
+011A1B03	01	26	Wyn-P
+011A1C03	01	26	Sig-R
+011A1D03	01	26	Sig-B
+011A1E03	01	26	Sig-Y
+011A1F03	01	26	Sig-G
+011A2003	01	26	Sig-P
+011A2103	01	26	Rappy Amure Madog
+011A2203	01	26	Rappy Latan Madog
+011A2303	01	26	Rappy Paska Madog
+011A2403	01	26	Rappy Noel Madog
+011A2503	01	26	Jaggo Madog
+011A2603	01	26	Jaggo Sonichi Madog
+011A2703	01	26	Jaggo Acte Madog
+011A2803	01	26	Jaggo Amure Madog
+011A2903	01	26	Parum Madog
+011A2A03	01	26	Neudaiz Madog
+011A2B03	01	26	Moatoob Madog
+011A2C03	01	26	Sunriser
+011B0003	01	27	Rogadukuc
+011B0103	01	27	Graldikuc
+011B0203	01	27	Ebrozikuc
+011B0303	01	27	Fraudukuc
+011B0403	01	27	Elsralac
+011B0503	01	27	Preta
+011B0603	01	27	Sonichi
+011B0703	01	27	Shaguc
+011B0803	01	27	Shag Hoc
+011B0903	01	27	Mark III
+011B0A03	01	27	Master System
+011B0B03	01	27	Genesis
+011B0C03	01	27	Sega Saturn
+011B0D03	01	27	Dreamcast
+011B0E03	01	27	Opaopa
+011B0F03	01	27	PS Magazine R-Mag
+011B1003	01	27	Eye of Rykros
+011B1103	01	27	490 Ossoria Shag
+011B1203	01	27	Parda Shag
+011B1303	01	27	Cheese Shag
+011B1503	01	27	Ansul-W
+011B1603	01	27	Ansul-R
+011B1703	01	27	Ansul-Y
+011B1803	01	27	Ansul-B
+011B1903	01	27	Ansul-G
+011B1A03	01	27	Peoth-G
+011B1B03	01	27	Peoth-R
+011B1C03	01	27	Peoth-B
+011B1D03	01	27	Peoth-Y
+011B1E03	01	27	Peoth-P
+011B1F03	01	27	Teroo-G
+011B2003	01	27	Teroo-R
+011B2103	01	27	Teroo-B
+011B2203	01	27	Teroo-Y
+011B2303	01	27	Teroo-P
+011B2403	01	27	Hagal-R
+011B2503	01	27	Hagal-B
+011B2603	01	27	Hagal-Y
+011B2703	01	27	Hagal-G
+011B2803	01	27	Hagal-P
+011B2903	01	27	Landale Shag
+011B2A03	01	27	Elenor
+011B2B03	01	27	Clad 6 Shag
+011B2C03	01	27	Striker Shag
+011B2D03	01	27	Dark Falz Dust
+011C0003	01	28	Delnadi Shield
+011C0103	01	28	Impasse
+011C0203	01	28	Kazami Bracer
+011C0303	01	28	Denish Mari
+011C0403	01	28	Victory
+011C0503	01	28	Red Ring
+011C0603	01	28	Blue Ring
+011C0703	01	28	Yellow Ring
+011C0803	01	28	Orange Ring
+011C0903	01	28	White Ring
+011C0A03	01	28	Purple Ring
+011C0B03	01	28	Green Ring
+011C0C03	01	28	Trinity Bash
+011C0D03	01	28	Hama Bracer
+011C0E03	01	28	Valkyrian Shield
+011C0F03	01	28	Spicy Pizza Shield
+011C1003	01	28	Cheese Pizza Shield
+011C1103	01	28	Pizza Hut D. Box
+011C1203	01	28	Iron Wall Famitsu
+011C1303	01	28	Wing Skood
+011C1603	01	28	Scarred Tatami
+011C1703	01	28	Black Shield
+011C1803	01	28	Chrome Shield
+011C1903	01	28	Vanguard
+011C1A03	01	28	Ajax
+011C1B03	01	28	Rupika
+011C1C03	01	28	Flowen's Shield
+011C1D03	01	28	Spirit Garment
+011C1E03	01	28	Hex Guard
+011C1F03	01	28	Tri-Field
+011C2003	01	28	Clearstill
+011C2103	01	28	Tearstill
+011C2203	01	28	Dyla Defenser
+04010000	04	1	Grand Crusher
+04010100	04	1	Gravity Break
+04010200	04	1	Spinning Break
+04010400	04	1	Tornado Break
+04020000	04	2	Bogga Danga
+04020100	04	2	Ikku Hikku
+04020200	04	2	Bogga Zubba
+04020300	04	2	Bogga Ranpa
+04020400	04	2	Bogga Robado
+04030000	04	3	Dus Daggas
+04030100	04	3	Dus Skadd
+04030200	04	3	Dus Majarra
+04030400	04	3	Dus Robado
+04040000	04	4	Spiral Dance
+04040100	04	4	Absolute Dance
+04040200	04	4	Tornado Dance
+04040300	04	4	Cyclone Dance
+04040400	04	4	Gravity Dance
+04050000	04	5	Anga Grudda
+04050100	04	5	Anga Redda
+04050200	04	5	Anga Dugrega
+04050400	04	5	Anga Jabroga
+04060000	04	6	Splendor Crush
+04060100	04	6	Assault Crush
+04060200	04	6	Cross Hurricane
+04060300	04	6	Blade Destruction
+04060600	04	6	Rising Crush
+04070000	04	7	Moubu Seiren-zan
+04070100	04	7	Renga Chujin-shou
+04070200	04	7	Soujin Ranbu-sho
+04070400	04	7	Renkai Buyou-zan
+04070600	04	7	Hishou Jinren-zan
+04080000	04	8	Bukuu Rensen-ga
+04080100	04	8	Renzan Seidan-ga
+04080200	04	8	Chueiji Tosshin
+04080300	04	8	Sougacho Sekka
+04080600	04	8	Rensan Senshou-ga
+04090000	04	9	Gravity Strike
+04090100	04	9	Spinning Strike
+04090200	04	9	Infinite Storm
+04090600	04	9	Rising Strike
+040A0000	04	10	Buten Shuren-zan
+040A0100	04	10	Hikai Shuha-zan
+040A0200	04	10	Shisoku Tenkai-zan
+040A0600	04	10	Shunbu Shouren-zan
+040B0100	04	11	Shousen Totsuzan-ga
+040B0200	04	11	Senten Kanzan-ga
+040B0300	04	11	Shusou Retsuzan-ga
+040B0400	04	11	Bukuh Saien-zan
+040C0000	04	12	Vivi Danga
+040C0100	04	12	Vivi Dezza
+040C0400	04	12	Vissi Grudda
+040D0000	04	13	Choto Kantsu-jin
+040D0100	04	13	Chikki Kyoren-jin
+040D0200	04	13	Retsuzan Souhi-jin
+040D0400	04	13	Rekku Chouhi-jin
+05010000	05	1	Power Shoot
+05010100	05	1	Hit Shoot
+05010200	05	1	Long-Range Shoot
+05010300	05	1	Save Shoot
+05010400	05	1	Buster Shoot
+05020000	05	2	Barada Powga
+05020100	05	2	Barada Higga
+05020200	05	2	Barada Longa
+05020300	05	2	Barada Saga
+05020400	05	2	Barada Maga
+05030000	05	3	Rikisei-sou
+05030100	05	3	Kyusei-sou
+05030200	05	3	Chousei-sou
+05030300	05	3	Yuhsei-sou
+05030400	05	3	Zokusei-sou
+05040000	05	4	Boma Powga
+05040100	05	4	Boma Higga
+05040200	05	4	Boma Longa
+05040300	05	4	Boma Saga
+05040400	05	4	Boma Banga
+05050000	05	5	Power Prism
+05050100	05	5	Hit Prism
+05050200	05	5	Long-Range Prism
+05050300	05	5	Save Prism
+05050400	05	5	Buster Prism
+05060000	05	6	Power Bullets
+05060100	05	6	Hit Bullets
+05060200	05	6	Long-Range Bullets
+05060300	05	6	Save Bullets
+05060400	05	6	Elemental Bullets
+05070000	05	7	Power Shot
+05070100	05	7	Hit Shot
+05070200	05	7	Long-Range Shot
+05070300	05	7	Save Shot
+05070400	05	7	Elemental Shot
+05080000	05	8	Yak Powga
+05080100	05	8	Yak Higga
+05080200	05	8	Yak Longa
+05080300	05	8	Yak Saga
+05080400	05	8	Yak Zakkenga
+05090000	05	9	Rikisei-shiki
+05090100	05	9	Kyuusei-shiki
+05090200	05	9	Chousei-shiki
+05090300	05	9	Yuhsei-shiki
+05090400	05	9	Zokusei-shiki
+050A0000	05	10	Power Fever
+050A0100	05	10	Hit Fever
+050A0200	05	10	Long-Range Fever
+050A0300	05	10	Save Fever
+050A0400	05	10	Meseta Fever
+06010000	06	1	Foie
+06010100	06	1	Rafoie
+06010200	06	1	Damfoie
+06010300	06	1	Gifoie
+06010400	06	1	Shifta
+06010500	06	1	Jellen
+06010600	06	1	Foverse
+06020000	06	2	Barta
+06020100	06	2	Rabarta
+06020200	06	2	Dambarta
+06020300	06	2	Gibarta
+06020400	06	2	Deband
+06020500	06	2	Zalure
+06020600	06	2	Sabarta
+06030000	06	3	Zonde
+06030100	06	3	Razonde
+06030200	06	3	Gizonde
+06030300	06	3	Noszonde
+06030400	06	3	Sazonde
+06040000	06	4	Diga
+06040100	06	4	Radiga
+06040200	06	4	Damdiga
+06040300	06	4	Gidiga
+06040400	06	4	Nosdiga
+06040500	06	4	Diverse
+06050000	06	5	Resta
+06050100	06	5	Anti
+06050200	06	5	Grants
+06050300	06	5	Damgrants
+06050400	06	5	Nagrants
+06060000	06	6	Megid
+06060100	06	6	Ramegid
+06060200	06	6	Dammegid
+06060300	06	6	Nosmegid
+06060400	06	6	Megiverse
+06060500	06	6	Samegid
+06070000	06	7	Attack
+06070200	06	7	Set
+06070300	06	7	Bomb
+06070800	06	7	Remove Goggles
+06070900	06	7	Cook
+06070A00	06	7	Smack
+06070B00	06	7	Winner!
+06070C00	06	7	Slash
+06070D00	06	7	Flail
+06070E00	06	7	Incinerate
+06070F00	06	7	Roast
+06071000	06	7	Raw
+06071100	06	7	Roar
+06071200	06	7	Dig
+06071300	06	7	Perform
+06071400	06	7	Charge Shot
+06071500	06	7	Eat
+06071600	06	7	Chop
+06071700	06	7	Bite
+06071800	06	7	Charge
+06071900	06	7	Slash
+06071A00	06	7	Shoot
+06071B00	06	7	Miku Maul
+06071C00	06	7	Crush
+06071D00	06	7	Blast
+03010000	03	1	Monomate
+03010100	03	1	Dimate
+03010200	03	1	Trimate
+03010300	03	1	Star Atomizer
+03010600	03	1	Sol Atomizer
+03010700	03	1	Moon Atomizer
+03010900	03	1	Scape Doll
+03010A00	03	1	Shiftaride
+03010B00	03	1	Debanride
+03030000	03	3	Maple CalorieMate
+03040000	03	4	Weap. Badge: Iron
+03040100	03	4	Weap. Badge: Bronze
+03040200	03	4	Weap. Badge: Silver
+03040300	03	4	Weap. Badge: Gold
+03040400	03	4	Weap. Badge: Plat.
+03040500	03	4	Heart Key Spellstone
+03040600	03	4	Iritista Spellstone
+03040700	03	4	Blood Moon Sp.stone
+03040800	03	4	Phantomite Sp.stone
+03040900	03	4	Rising Sun Sp.stone
+03040A00	03	4	Photon Drop
+03040B00	03	4	Photon Crystal
+03040C00	03	4	Photon Sphere
+03040D00	03	4	Photon Booster
+03040E00	03	4	Photon Code
+03040F00	03	4	PA Fragment
+03041000	03	4	Yellow Ticket
+03041100	03	4	Red Ticket
+03041200	03	4	Black Ticket
+03041300	03	4	Green Ticket
+03041400	03	4	Blue Ticket
+03041500	03	4	Special Ticket C
+03041600	03	4	Special Ticket B
+03041700	03	4	Special Ticket A
+03041800	03	4	Special Ticket S
+03041900	03	4	Special Ticket EX
+03041A00	03	4	Famitsu Ticket
+03041B00	03	4	Dengeki Ticket
+03041C00	03	4	Jump Ticket
+03041D00	03	4	Connect!On Ticket
+03041E00	03	4	Gemaga Ticket
+03041F00	03	4	V Jump Ticket
+03042000	03	4	Meseta Card
+03042100	03	4	Guardians Badge
+03042200	03	4	Little Wing Badge
+03042300	03	4	Fun Coupon
+03042400	03	4	Special Badge
+03042500	03	4	Phantasy Star Badge
+03042600	03	4	Wings Medal C
+03042700	03	4	Wings Medal A
+03042800	03	4	Extend Fragment
+03042900	03	4	Maximum Ticket C
+03042A00	03	4	Maximum Ticket B
+03042B00	03	4	Maximum Ticket A
+03042C00	03	4	Maximum Ticket S
+03042D00	03	4	Maximum Ticket ∞
+03042E00	03	4	Ult. Fun Cpn.
+03042F00	03	4	Light Fest. Stamp
+03043000	03	4	R. Lucky Feather
+03043100	03	4	CalorieMate Ticket
+03043200	03	4	Kentucky Ticket
+03043300	03	4	Famitsu Ticket ∞
+03043400	03	4	Gemaga Ticket ∞
+03043500	03	4	Guardians Ticket
+03043600	03	4	Little Wing Ticket
+03043700	03	4	Hunters Ticket
+03043800	03	4	Treasure Element
+03043900	03	4	Infinity Element
+03043A00	03	4	Grand Prix Ticket
+03043B00	03	4	Infinite Star Sp.st.
+09010000	09	1	Braves Jacket
+09010100	09	1	Seyagya Vest
+09010200	09	1	Gojgoj Vest
+09010300	09	1	Innocent Jacket
+09010400	09	1	Necnec Vest
+09010500	09	1	Speeders Jersey
+09010600	09	1	AMF Army Jacket
+09010700	09	1	Braves Coat
+09010800	09	1	Nobles Long Coat
+09010900	09	1	Wakakusa Vest
+09010A00	09	1	Kusatarika Vest
+09010B00	09	1	Flaxo Jacket
+09010C00	09	1	Classica Shirt
+09010D00	09	1	Vigor Coat
+09010E00	09	1	Roar Roars Vest
+09010F00	09	1	Boaboa Vest
+09011000	09	1	Braves Jacket
+09011100	09	1	Seyagya Vest
+09011200	09	1	Gojgoj Tunic
+09011300	09	1	Guardless Jacket
+09011400	09	1	Phanis Tunic
+09011500	09	1	Classica Tunic
+09011600	09	1	Karawai One-Piece
+09011700	09	1	Smartia Shirt
+09011800	09	1	Pritia One-Piece
+09011900	09	1	AMF Army Jacket
+09011A00	09	1	Flaxo Jacket
+09011B00	09	1	Yorokatabra Armor
+09011C00	09	1	Boaboa Vest
+09011D00	09	1	Bunbun Vest
+09011E00	09	1	Bombom Smock
+09011F00	09	1	Phasnis Vest
+09012000	09	1	Goshkaria Top
+09012100	09	1	Storia Vest
+09012200	09	1	Fujifiji Vest
+09012300	09	1	Kohzue Jacket
+09012400	09	1	Kabgara Dougi
+09012500	09	1	SPF Top
+09012600	09	1	Waiwad Vest
+09012700	09	1	HUmar Top
+09012800	09	1	RAmar Jacket
+09012900	09	1	Swimwear Top
+09012A00	09	1	Hanaura Top
+09012B00	09	1	Frauna Jacket
+09012C00	09	1	Fujifiji Top
+09012D00	09	1	Storia Jacket
+09012E00	09	1	Vatavara Vest
+09012F00	09	1	HUnewearl Top
+09013000	09	1	FOnewearl Top
+09013100	09	1	RAmarl Jacket
+09013200	09	1	Regular Swim Top
+09013300	09	1	Bikini Swim Top
+09020000	09	2	Braves ST Pants
+09020100	09	2	Seyagya Pants
+09020200	09	2	Gojgoj Shorts
+09020300	09	2	Innocent Slacks
+09020400	09	2	Necnec Shorts
+09020500	09	2	Speeders Shorts
+09020600	09	2	Braves Pants
+09020700	09	2	Wakakusa Pants
+09020800	09	2	Kusatarika Pants
+09020900	09	2	Flaxo Pants
+09020A00	09	2	Classica Pants
+09020B00	09	2	Boaboa Pants
+09020C00	09	2	Braves Shorts
+09020D00	09	2	Seyagya Shorts
+09020E00	09	2	Gojgoj Shorts
+09020F00	09	2	Guardless Pants
+09021000	09	2	Phanis Pants
+09021100	09	2	Classica Shorts
+09021200	09	2	Karawai Shorts
+09021300	09	2	Pritia Shorts
+09021400	09	2	Flaxo Pants
+09021500	09	2	Yorokatabra Shorts
+09021600	09	2	Boaboa Pants
+09021700	09	2	Bunbun Bottoms
+09021800	09	2	Bombom Shorts
+09021900	09	2	Goshkaria Pants
+09021A00	09	2	Storia Pants
+09021B00	09	2	Fujifiji Pants
+09021C00	09	2	Kohzue Pants
+09021D00	09	2	Kabgara Hakama
+09021E00	09	2	Waiwad Pants
+09021F00	09	2	HUmar Bottom
+09022000	09	2	Bikini Swim Pants
+09022100	09	2	Regular Swim Pants
+09022200	09	2	Frauna Bottoms
+09022300	09	2	Fujifiji Bottoms
+09022400	09	2	Storia Bottoms
+09022500	09	2	Vatavara Bottoms
+09022600	09	2	HUnewearl Bottoms
+09022700	09	2	FOnewearl Bottoms
+09022800	09	2	Regular Swim Bottom
+09022900	09	2	Bikini Swim Bottom
+09030000	09	3	Braves Sneakers
+09030100	09	3	Seyagya Shoes
+09030200	09	3	Gojgoj Boots
+09030300	09	3	Innocent Shoes
+09030400	09	3	Necnec Short Boots
+09030500	09	3	Speeders Shoes
+09030600	09	3	Braves Shoes
+09030700	09	3	Wakakusa Shoes
+09030800	09	3	Kusatarika Shoes
+09030900	09	3	Flaxo Shoes
+09030A00	09	3	Classica Boots
+09030B00	09	3	Boaboa Boots
+09030C00	09	3	Braves Short Boots
+09030D00	09	3	Seyagya Short Boots
+09030E00	09	3	Gojgoj Boots
+09030F00	09	3	Guardless Short Boots
+09031000	09	3	Phanis Shoes
+09031100	09	3	Classica Boots
+09031200	09	3	Karawai Shoes
+09031300	09	3	Pritia Short Boots
+09031400	09	3	Flaxo Shoes
+09031500	09	3	Yorokatabra Boots
+09031600	09	3	Boaboa Boots
+09031700	09	3	Bunbun Boots
+09031800	09	3	Bombom Boots
+09031900	09	3	Goshkaria Shoes
+09031A00	09	3	Storia Shoes
+09031B00	09	3	Fujifiji Shoes
+09031C00	09	3	Kohzue Shoes
+09031D00	09	3	Kabgara Clogs
+09031E00	09	3	Waiwad Boots
+09031F00	09	3	HUmar Shoes
+09032000	09	3	FOnewm Shoes
+09032100	09	3	Bikini Swim Shoes
+09032200	09	3	Regular Swim Shoes
+09032300	09	3	Frauna Shoes
+09032400	09	3	Fujifiji Shoes
+09032500	09	3	Storia Shoes
+09032600	09	3	Maydi Shoes
+09032700	09	3	Amorosso Boots
+09032800	09	3	Vatavara Boots
+09032900	09	3	HUnewearl Boots
+09032A00	09	3	FOnewearl Shoes
+09032B00	09	3	Regular Swim Sandals
+09032C00	09	3	Bikini Swim Sandals
+09040000	09	4	FOnewm Jacket
+09040100	09	4	Maydi Suit
+09040200	09	4	Amorosso Top
+09050000	09	5	AMF Army Bottoms Set
+09050100	09	5	Nobles Bottoms
+09050200	09	5	Western Bottoms M
+09050300	09	5	Roar Roars Bottoms
+09050400	09	5	Smartia Bottoms
+09050500	09	5	AMF Army Bottoms Set
+09050600	09	5	Western Bottoms W
+09050700	09	5	SPF Bottoms
+09050800	09	5	RAmar Bottoms Set
+09050900	09	5	Hanaura Bottoms
+09050A00	09	5	RAmarl Bottom Set
+09060000	09	6	Men's Swimwear
+09060100	09	6	Bikini Swimwear
+09060200	09	6	Rappy Suit
+09060300	09	6	Formalwear
+09060400	09	6	Bikini Swimwear
+09060500	09	6	Regular Swimwear
+09060600	09	6	One-Piece Swimwear
+09060700	09	6	Formal Dress
+09060800	09	6	Rappy Suit
+09060A00	09	6	Illuminus Coat
+09060B00	09	6	Miyabi-kata
+09060C00	09	6	FOmar Set
+09060D00	09	6	G. Ceremonial Wear
+09060E00	09	6	Miyabi-kata
+09060F00	09	6	Mikunas Set
+09061000	09	6	Formal Set
+09061100	09	6	Mikumiko Set
+09061200	09	6	Voloyal Set
+09061300	09	6	470 Ossoria Suit
+09061400	09	6	480 Ossoria Suit
+09061500	09	6	490 Ossoria Suit
+09061600	09	6	410 Ossoria Dress
+09061700	09	6	420 Ossoria Dress
+09061800	09	6	430 Ossoria Dress
+09061900	09	6	440 Ossoria Dress
+09061A00	09	6	450 Ossoria Dress
+09061B00	09	6	Hyuga Replica
+09061C00	09	6	Frontier Wing
+09061D00	09	6	Iroha Fubuki
+09061E00	09	6	Daiga Bigges
+09061F00	09	6	Karen Replica
+09062000	09	6	Laia Replica
+09062100	09	6	Maya Replica
+09062200	09	6	Rosentreim
+09062300	09	6	Tsukino Yuzuriha
+09062400	09	6	Rifra Biscana
+09062500	09	6	Laplace Flutter
+09062600	09	6	Judgment Coat
+09062800	09	6	Ragis Gearadi
+09062900	09	6	Tuhna Mokko
+09062A00	09	6	520 Ossoria Suit
+09062B00	09	6	Kakwane Suit
+09062C00	09	6	Ethan Coat Replica
+09062D00	09	6	Guardians Uniform
+09062E00	09	6	Yut Replica
+09062F00	09	6	Kraz Replica
+09063000	09	6	Shizuru Replica
+09063100	09	6	Natsume Replica
+09063400	09	6	Koltovan Suit
+09063500	09	6	Bath Towel
+09063600	09	6	Tough-Guy Towel
+09063800	09	6	Plug Suit Shinji
+09063900	09	6	Akahara Reisou
+09063A00	09	6	Platinum Tiger
+09063B00	09	6	Valgiris
+09063C00	09	6	Quinty Lieses
+09063D00	09	6	Yoshino Tefura
+09063E00	09	6	Yomano Ribona
+09063F00	09	6	Bonba Bonba
+09064000	09	6	Pop Rabby
+09064100	09	6	Luka Rokka
+09064200	09	6	Kakwane Suit
+09064300	09	6	Ursula Replica
+09064400	09	6	Guardians Uniform
+09064500	09	6	Emilia Replica
+09064600	09	6	Happy Noel
+09064700	09	6	Pizza Hut Uniform
+09064800	09	6	Cheers Set
+09064900	09	6	Koltovan Suit
+09064A00	09	6	Bath Towel
+09064C00	09	6	Plug Suit Rei
+09064D00	09	6	Plug Suit Asuka
+09064E00	09	6	Knight-King Armor
+09064F00	09	6	Miku Hatsune Dress
+09065000	09	6	Platinum Tiger
+09065100	09	6	Trauma Bandages
+09065200	09	6	Hanhel Tsunagin
+09065300	09	6	Blank Epoch
+09065400	09	6	Trauma Bandages
+09065500	09	6	Lovely Feathers
+09065600	09	6	Magical Princess
+09065700	09	6	Lanseal Uniform
+09065800	09	6	Lanseal Uniform
+09065B00	09	6	Miku VNO2 Protector
+09065C00	09	6	Viju Skyline
+09066100	09	6	Pink Plug Suit Mari
+09066200	09	6	Plug Suit Mari
+09066300	09	6	TEST Suit Asuka
+09066400	09	6	Plug Suit Kaworu
+09067200	09	6	Punish Jacket
+09067300	09	6	Angel Perfume
+09067400	09	6	Rosen Remnants
+09067500	09	6	Kamui Fubi
+09067600	09	6	Gokoubaori
+09067700	09	6	Kaguya Hirari
+09067800	09	6	Lanlan
+09067900	09	6	Bil De Bonez
+09067A00	09	6	Boa Voir
+09067B00	09	6	Danbu Bonbu
+09067C00	09	6	Esplendo Scholar
+09067D00	09	6	Sol Protector
+09067E00	09	6	Flor Victoria
+09067F00	09	6	Lunar Prophecy
+09068000	09	6	Nagisa Replica
+09068100	09	6	Neo-Hyuga Replica
+09068200	09	6	Tylor Replica
+09068300	09	6	Sarisa Replica
+09068400	09	6	Kai Replica
+09068500	09	6	Ana Replica
+09068600	09	6	Reve Replica
+09068700	09	6	Fanta Custom Suit
+09068800	09	6	Fanta Custom Dress
+09068900	09	6	Yellowman Jersey
+09068A00	09	6	Yellowman Jersey
+09068B00	09	6	Colonel Sanders Suit
+09068C00	09	6	Luka Megurine Dress
+09068D00	09	6	Rin Kagamine Dress
+09068E00	09	6	Len Kagamine Suit
+09068F00	09	6	Schoolwear Shinji
+09069000	09	6	Schoolwear Rei
+09069100	09	6	Schoolwear Mari
+0A010000	0A	1	Revsys Torso
+0A010100	0A	1	Boktos Torso
+0A010200	0A	1	Raptus Torso
+0A010300	0A	1	Vilogis Torso
+0A010400	0A	1	Lobas Torso
+0A010500	0A	1	Evors Torso
+0A010600	0A	1	Hounds Torso
+0A010700	0A	1	Gimnas Torso
+0A010800	0A	1	Elaciel Torso
+0A010900	0A	1	Batrelle Torso
+0A010A00	0A	1	Redmiel Torso
+0A010B00	0A	1	Digiel Torso
+0A010C00	0A	1	Agriel Torso
+0A010D00	0A	1	Epicarel Torso
+0A010E00	0A	1	Gimnael Torso
+0A010F00	0A	1	Amorel Torso
+0A011000	0A	1	Granadas Torso
+0A011100	0A	1	Apollos Torso
+0A011200	0A	1	Musagante Torso
+0A011300	0A	1	Subarga Torso
+0A011400	0A	1	HUcas Torso
+0A011500	0A	1	RAcas Torso
+0A011600	0A	1	Valatines Torso
+0A011700	0A	1	Bacolone Torso
+0A011800	0A	1	Lucaral Torso
+0A011900	0A	1	Jenkel Torso
+0A011A00	0A	1	RAcaseal Torso
+0A011B00	0A	1	HUcaseal Torso
+0A011C00	0A	1	Revsys Torso CV
+0A011D00	0A	1	Boktos Torso CV
+0A011E00	0A	1	Raptus Torso CV
+0A011F00	0A	1	Vilogis Torso CV
+0A012000	0A	1	Lobas Torso CV
+0A012100	0A	1	Evors Torso CV
+0A012200	0A	1	Hounds Torso CV
+0A012300	0A	1	Gimnas Torso CV
+0A012400	0A	1	Elaciel Torso CV
+0A012500	0A	1	Batrelle Torso CV
+0A012600	0A	1	Redmiel Torso CV
+0A012700	0A	1	Digiel Torso CV
+0A012800	0A	1	Agriel Torso CV
+0A012900	0A	1	Epicarel Torso CV
+0A012A00	0A	1	Gimnael Torso CV
+0A012B00	0A	1	Amorel Torso CV
+0A012C00	0A	1	Granadas Torso CV
+0A012D00	0A	1	Apollos Torso CV
+0A012E00	0A	1	Musagante Torso CV
+0A012F00	0A	1	Subarga Torso CV
+0A013000	0A	1	Valatines Torso CV
+0A013100	0A	1	Bacolone Torso CV
+0A013200	0A	1	Lucaral Torso CV
+0A013300	0A	1	Jenkel Torso CV
+0A020000	0A	2	Revsys Legs
+0A020100	0A	2	Boktos Legs
+0A020200	0A	2	Raptus Legs
+0A020300	0A	2	Vilogis Legs
+0A020400	0A	2	Lobas Legs
+0A020500	0A	2	Evors Legs
+0A020600	0A	2	Hounds Legs
+0A020700	0A	2	Gimnas Legs
+0A020800	0A	2	Elaciel Legs
+0A020900	0A	2	Batrelle Legs
+0A020A00	0A	2	Redmiel Legs
+0A020B00	0A	2	Digiel Legs
+0A020C00	0A	2	Agriel Legs
+0A020D00	0A	2	Epicarel Legs
+0A020E00	0A	2	Gimnael Legs
+0A020F00	0A	2	Amorel Legs
+0A021000	0A	2	Granadas Legs
+0A021100	0A	2	Apollos Legs
+0A021200	0A	2	Musagante Legs
+0A021300	0A	2	Subarga Legs
+0A021400	0A	2	HUcas Legs
+0A021500	0A	2	RAcas Legs
+0A021600	0A	2	Valatines Legs
+0A021700	0A	2	Bacolone Legs
+0A021800	0A	2	Lucaral Legs
+0A021900	0A	2	Jenkel Legs
+0A021A00	0A	2	RAcaseal Legs
+0A021B00	0A	2	HUcaseal Legs
+0A021C00	0A	2	Revsys Legs CV
+0A021D00	0A	2	Boktos Legs CV
+0A021E00	0A	2	Raptus Legs CV
+0A021F00	0A	2	Vilogis Legs CV
+0A022000	0A	2	Lobas Legs CV
+0A022100	0A	2	Evors Legs CV
+0A022200	0A	2	Hounds Legs CV
+0A022300	0A	2	Gimnas Legs CV
+0A022400	0A	2	Elaciel Legs CV
+0A022500	0A	2	Batrelle Legs CV
+0A022600	0A	2	Redmiel Legs CV
+0A022700	0A	2	Digiel Legs CV
+0A022800	0A	2	Agriel Legs CV
+0A022900	0A	2	Epicarel Legs CV
+0A022A00	0A	2	Gimnael Legs CV
+0A022B00	0A	2	Amorel Legs CV
+0A022C00	0A	2	Granadas Legs CV
+0A022D00	0A	2	Apollos Legs CV
+0A022E00	0A	2	Musagante Legs CV
+0A022F00	0A	2	Subarga Legs CV
+0A023000	0A	2	Valatines Legs CV
+0A023100	0A	2	Bacolone Legs CV
+0A023200	0A	2	Lucaral Legs CV
+0A023300	0A	2	Jenkel Legs CV
+0A030000	0A	3	Revsys Arms
+0A030100	0A	3	Boktos Arms
+0A030200	0A	3	Raptus Arms
+0A030300	0A	3	Vilogis Arms
+0A030400	0A	3	Lobas Arms
+0A030500	0A	3	Evors Arms
+0A030600	0A	3	Hounds Arms
+0A030700	0A	3	Gimnas Arms
+0A030800	0A	3	Elaciel Arms
+0A030900	0A	3	Batrelle Arms
+0A030A00	0A	3	Redmiel Arms
+0A030B00	0A	3	Digiel Arms
+0A030C00	0A	3	Agriel Arms
+0A030D00	0A	3	Epicarel Arms
+0A030E00	0A	3	Gimnael Arms
+0A030F00	0A	3	Amorel Arms
+0A031000	0A	3	Granadas Arms
+0A031100	0A	3	Apollos Arms
+0A031200	0A	3	Musagante Arms
+0A031300	0A	3	Subarga Arms
+0A031400	0A	3	HUcas Arms
+0A031500	0A	3	RAcas Arms
+0A031600	0A	3	Valatines Arms
+0A031700	0A	3	Bacolone Arms
+0A031800	0A	3	Lucaral Arms
+0A031900	0A	3	Jenkel Arms
+0A031A00	0A	3	RAcaseal Arms
+0A031B00	0A	3	HUcaseal Arms
+0A031C00	0A	3	Revsys Arms CV
+0A031D00	0A	3	Boktos Arms CV
+0A031E00	0A	3	Raptus Arms CV
+0A031F00	0A	3	Vilogis Arms CV
+0A032000	0A	3	Lobas Arms CV
+0A032100	0A	3	Evors Arms CV
+0A032200	0A	3	Hounds Arms CV
+0A032300	0A	3	Gimnas Arms CV
+0A032400	0A	3	Elaciel Arms CV
+0A032500	0A	3	Batrelle Arms CV
+0A032600	0A	3	Redmiel Arms CV
+0A032700	0A	3	Digiel Arms CV
+0A032800	0A	3	Agriel Arms CV
+0A032900	0A	3	Epicarel Arms CV
+0A032A00	0A	3	Gimnael Arms CV
+0A032B00	0A	3	Amorel Arms CV
+0A032C00	0A	3	Granadas Arms CV
+0A032D00	0A	3	Apollos Arms CV
+0A032E00	0A	3	Musagante Arms CV
+0A032F00	0A	3	Subarga Arms CV
+0A033000	0A	3	Valatines Arms CV
+0A033100	0A	3	Bacolone Arms CV
+0A033200	0A	3	Lucaral Arms CV
+0A033300	0A	3	Jenkel Arms CV
+0A060000	0A	6	Men's Swimwear
+0A060100	0A	6	Bikini Swimwear
+0A060200	0A	6	Rappy Suit
+0A060300	0A	6	Formalwear
+0A060400	0A	6	Bikini Swimwear
+0A060500	0A	6	Regular Swimwear
+0A060600	0A	6	One-Piece Swimwear
+0A060700	0A	6	Rappy Suit
+0A060800	0A	6	Formal Dress
+0A060900	0A	6	Cast Yukata
+0A060A00	0A	6	Cast Yukata
+0A060B00	0A	6	Mikunas Set
+0A060C00	0A	6	Castmiko Set
+0A060D00	0A	6	Cast Voloyal Set
+0A060E00	0A	6	470 Ossoria Set
+0A060F00	0A	6	480 Ossoria Set
+0A061000	0A	6	490 Ossoria Set
+0A061100	0A	6	410 Ossoria Set
+0A061200	0A	6	420 Ossoria Set
+0A061300	0A	6	430 Ossoria Set
+0A061400	0A	6	440 Ossoria Set
+0A061500	0A	6	450 Ossoria Set
+0A061600	0A	6	Curtz Replica
+0A061700	0A	6	Divarius Frame
+0A061800	0A	6	Oratorio Frame
+0A061900	0A	6	Rosen Schwart
+0A061A00	0A	6	Jagras Frame
+0A061B00	0A	6	520 Ossoria Set
+0A061C00	0A	6	Kakwane Suit
+0A061D00	0A	6	Neo-Magashi Replica
+0A062000	0A	6	Koltovan Suit
+0A062100	0A	6	Bath Towel
+0A062200	0A	6	Macho Bath Towel
+0A062300	0A	6	Plug Suit Shinji
+0A062400	0A	6	Akahara Reisou
+0A062500	0A	6	Platinum Tiger
+0A062600	0A	6	Nono Schwantz
+0A062700	0A	6	Leus Innocente
+0A062800	0A	6	Kakwane Suit
+0A062900	0A	6	Lou Replica
+0A062A00	0A	6	Neo-Lou Replica
+0A062B00	0A	6	Vivienne Replica
+0A062C00	0A	6	Chelsea Replica
+0A062D00	0A	6	Cheers Set
+0A062E00	0A	6	Koltovan Suit
+0A062F00	0A	6	Bath Towel
+0A063000	0A	6	Plug Suit Rei
+0A063100	0A	6	Plug Suit Asuka
+0A063200	0A	6	Knight-King Armor
+0A063300	0A	6	Miku Hatsune Dress
+0A063400	0A	6	Platinum Tiger
+0A063500	0A	6	Trauma Bandages
+0A063600	0A	6	Hanhel Tsunagin
+0A063700	0A	6	Blank Epoch
+0A063800	0A	6	Trauma Bandages
+0A063900	0A	6	Lovely Feathers
+0A063A00	0A	6	Magical Princess
+0A063B00	0A	6	Chevalier Fluge
+0A063E00	0A	6	Lanseal Uniform
+0A063F00	0A	6	Lanseal Uniform
+0A064000	0A	6	Miku VN02 Protector
+0A064100	0A	6	Viju Skyline
+0A064600	0A	6	Pink Plug Suit Mari
+0A064700	0A	6	Plug Suit Mari
+0A064800	0A	6	TEST Suit Asuka
+0A064900	0A	6	Plug Suit Kaworu
+0A065700	0A	6	Justice Armor
+0A065800	0A	6	Riser Frame
+0A065900	0A	6	Divine Kaiser
+0A065A00	0A	6	Eternal Form
+0A065B00	0A	6	Alice Reaper
+0A065C00	0A	6	Neo-Curtz Replica
+0A065D00	0A	6	Sarisa Replica
+0A065E00	0A	6	Kai Replica
+0A065F00	0A	6	Ogi Replica
+0A066000	0A	6	Ana Replica
+0A066100	0A	6	Reve Replica
+0A066200	0A	6	Fanta Custom Suit
+0A066300	0A	6	Fanta Custom Dress
+0A066400	0A	6	Yellowman Jersey
+0A066500	0A	6	Yellowman Jersey
+0A066600	0A	6	Colonel Sanders Suit
+0A066700	0A	6	Luka Megurine Dress
+0A066800	0A	6	Rin Kagamine Dress
+0A066900	0A	6	Len Kagamine Suit
+0A066A00	0A	6	Schoolwear Shinji
+0A066B00	0A	6	Schoolwear Rei
+0A066C00	0A	6	Schoolwear Mari
+0A066D00	0A	6	Gurren Lagann Set
+02010000	02	1	Car Weave
+02010100	02	1	Brand Weave
+02010200	02	1	Perpa Weave
+02010300	02	1	Stella Weave
+02010400	02	1	Buster Weave
+02010500	02	1	Green Green Weave
+02010600	02	1	Zeet Weave
+02010700	02	1	Juicy Weave
+02010800	02	1	Megaline
+02010900	02	1	Gigaline
+02010A00	02	1	Tero Weave
+02010B00	02	1	Walker Weave
+02010C00	02	1	Caster Weave
+02010D00	02	1	Hard Weave
+02010E00	02	1	Phantom Weave
+02010F00	02	1	Gigush Weave
+02011000	02	1	Solid Weave
+02011100	02	1	DB Weave
+02011200	02	1	Cati Weave
+02011300	02	1	Cat Weave
+02011400	02	1	Crimson Weave
+02011500	02	1	Orpa Weave
+02011600	02	1	Sweet Weave
+02011700	02	1	Storm Weave
+02011800	02	1	Castest Weave
+02011900	02	1	Loveheart Weave
+02011A00	02	1	Lumirus Weave
+02011B00	02	1	De Colte Weave
+02011C00	02	1	De Ragan Weave
+02011D00	02	1	Vijerina Weave
+02011E00	02	1	Gerard Weave
+02011F00	02	1	Sinow Weave
+02012000	02	1	Drill Weave
+02012100	02	1	Wind Weave
+02012200	02	1	Feril Weave
+02012300	02	1	Red Weave
+02012400	02	1	Yiel Weave
+02012500	02	1	Burger Weave
+02012600	02	1	Scale Weave
+02012700	02	1	Cheese Weave
+02012800	02	1	Svaltus Weave
+02012900	02	1	Aramid Suit
+02012A00	02	1	Card Weave
+02012B00	02	1	Ranz Weave
+02012C00	02	1	Bravas Weave
+02012D00	02	1	Wings Weave
+02012E00	02	1	Wings Arma
+02012F00	02	1	Anti-SEED Weave
+02013000	02	1	Chicken Weave
+02013100	02	1	Colonel Weave
+02010001	02	1	Cara-senba
+02010101	02	1	Hel-senba
+02010201	02	1	Sta-senba
+02010301	02	1	Reiha-senba
+02010401	02	1	Ageha-senba
+02010501	02	1	Ang-senba
+02010601	02	1	Me-senba
+02010701	02	1	Assino-senba
+02010801	02	1	Gi-senba
+02010901	02	1	Te-senba
+02010A01	02	1	Ga-senba
+02010B01	02	1	Nafri-senba
+02010C01	02	1	Har-senba
+02010D01	02	1	Ridol-senba
+02010E01	02	1	Sori-senba
+02010F01	02	1	Fuma-senba
+02011001	02	1	Rikau-senba
+02011101	02	1	Cati-senba
+02011201	02	1	Yamata-senba
+02011301	02	1	Orpa-senba
+02011401	02	1	Serafi-senba
+02011501	02	1	Baji-senba
+02011601	02	1	Al-senba
+02011701	02	1	Dulk-senba
+02011801	02	1	Lumira-senba
+02011901	02	1	Asura-senba
+02011A01	02	1	Altera-senba
+02011B01	02	1	Oka-senba
+02011C01	02	1	Hizeri-senba
+02011D01	02	1	Gera-senba
+02011E01	02	1	Delnadi-senba
+02011F01	02	1	Mitama-senba
+02012001	02	1	Rametoku-senba
+02012101	02	1	Feri-senba
+02012201	02	1	Bugei-senba
+02012301	02	1	Yiel-senba
+02012401	02	1	Fal-senba
+02012501	02	1	Tatara-senba
+02012601	02	1	Shion-senba
+02012701	02	1	Kamui-senba
+02010002	02	1	Rabol Car
+02010102	02	1	Rabol Damud
+02010202	02	1	Rabol Perpa
+02010302	02	1	Rabol Stella
+02010402	02	1	Rabol Sylphi
+02010502	02	1	Rabol Mega
+02010602	02	1	Rabol Giga
+02010702	02	1	Rabol Patte
+02010802	02	1	Rabol Tero
+02010902	02	1	Rabol Dunga
+02010A02	02	1	Rabol Neda
+02010B02	02	1	Rabol Hard
+02010C02	02	1	Rabol Gant
+02010D02	02	1	Rabol Solid
+02010E02	02	1	Rabol Tien
+02010F02	02	1	Rabol Rad
+02011002	02	1	Rabol Rappy
+02011102	02	1	Rabol Asted
+02011202	02	1	Rabol Cati
+02011302	02	1	Rabol Orpad
+02011402	02	1	Rabol Gaim
+02011502	02	1	Rabol Bilde
+02011602	02	1	Rabol Buti
+02011702	02	1	Rabol Lumirus
+02011802	02	1	Rabol Chain
+02011902	02	1	Rabol Vijeri
+02011A02	02	1	Rabol Rolei
+02011B02	02	1	Rabol Gerard
+02011C02	02	1	Rabol Hanma
+02011D02	02	1	Rabol Feril
+02011E02	02	1	Rabol Yiel
+02011F02	02	1	Rabol Satta
+02012002	02	1	Rabol Beat
+02012102	02	1	Rabol Magana
+02012202	02	1	Rabol Faust
+02012302	02	1	Rabol Hearts
+02012402	02	1	Rabol Cesta
+02012502	02	1	Rabol Roa
+02012602	02	1	Rabol Yupke
+02012702	02	1	Rabol Impact
+02010003	02	1	Dios Haura
+02010103	02	1	Infinite Armor
+02010203	02	1	Guardian Hearts
+08010000	08	1	Hel / Force
+08010100	08	1	Gi / Force
+08010200	08	1	Sori / Force
+08010300	08	1	Lumira / Force
+08010400	08	1	Feri / Force
+08010500	08	1	Hel / Mind
+08010600	08	1	Gi / Mind
+08010700	08	1	Sori / Mind
+08010800	08	1	Lumira / Mind
+08010900	08	1	Feri / Mind
+08010A00	08	1	Infinite / Force
+08010B00	08	1	Infinite / Mind
+08020000	08	2	Perpa / Power
+08020100	08	2	Giga / Power
+08020200	08	2	Solid / Power
+08020300	08	2	Lumirus / Power
+08020400	08	2	Feril / Power
+08020500	08	2	Perpa / Hit
+08020600	08	2	Giga / Hit
+08020700	08	2	Solid / Hit
+08020800	08	2	Lumirus / Hit
+08020900	08	2	Feril / Hit
+08020A00	08	2	Infinite / Power
+08020B00	08	2	Infinite / Hit
+08030000	08	3	Perpa / Guard
+08030100	08	3	Giga / Guard
+08030200	08	3	Solid / Guard
+08030300	08	3	Lumirus / Guard
+08030400	08	3	Feril / Guard
+08030500	08	3	Perpa / Legs
+08030600	08	3	Giga / Legs
+08030700	08	3	Solid / Legs
+08030800	08	3	Lumirus / Legs
+08030900	08	3	Feril / Legs
+08030A00	08	3	Perpa / Rainbow
+08030B00	08	3	Giga / Rainbow
+08030C00	08	3	Solid / Rainbow
+08030D00	08	3	Lumirus / Rainbow
+08030E00	08	3	Feril / Rainbow
+08030F00	08	3	Burn Resist
+08031000	08	3	Ice Resist
+08031100	08	3	Shock Resist
+08031200	08	3	Confuse Resist
+08031300	08	3	Sleep Resist
+08031400	08	3	Virus Resist
+08031500	08	3	Poison Resist
+08031600	08	3	Stun Resist
+08031700	08	3	Vijeri Resist
+08031800	08	3	Anti Up
+08031900	08	3	Anti Down
+08031B00	08	3	Infinite / Guard
+08031C00	08	3	Infinite / Legs
+08040000	08	4	Perpa / Stamina
+08040100	08	4	Giga / Stamina
+08040200	08	4	Solid / Stamina
+08040300	08	4	Lumirus / Stamina
+08040400	08	4	Feril / Stamina
+08040500	08	4	Garment Aura
+08040600	08	4	Safety Heart
+08040700	08	4	Electro Heart
+08040800	08	4	Black Heart
+08040900	08	4	Aura Field
+08040A00	08	4	Sacred Cross
+08040B00	08	4	Puyoment Aura
+08040C00	08	4	Rappy Mode
+08040D00	08	4	Heart of Onma
+08040E00	08	4	Whitill Wing C
+08040F00	08	4	Darkness Wing
+08041000	08	4	Killing Hearts
+08041100	08	4	Heart of Dulk
+08041200	08	4	Sorcerer Gear
+08041300	08	4	Darkness Spell
+08041400	08	4	Whitill Spell
+08041500	08	4	Heavenly Ring
+08041600	08	4	Flower Art C
+08041700	08	4	Cosmic Particle C
+08041800	08	4	Autumn Field
+08041900	08	4	Leaf Field
+08041A00	08	4	Scouring Bubble
+08041B00	08	4	Diamond Dust
+08041C00	08	4	Smoking Field
+08041D00	08	4	Photon Drive
+08041E00	08	4	Electro Field
+08041F00	08	4	Celebrity Aura
+08042000	08	4	Crimson Wing
+08042100	08	4	Brightness Circle C
+08042200	08	4	Hyperwave
+08042300	08	4	Moyashimon World
+08042400	08	4	Photon Field
+08042500	08	4	Hegel Buster
+08042600	08	4	Hegel Attacker
+08042700	08	4	Hegel Burst
+08042800	08	4	Rafal Buster
+08042900	08	4	Rafal Attacker
+08042A00	08	4	Rafal Burst
+08042B00	08	4	Blitz Buster
+08042C00	08	4	Blitz Attacker
+08042D00	08	4	Blitz Burst
+08042E00	08	4	Grom Buster
+08042F00	08	4	Grom Attacker
+08043000	08	4	Grom Burst
+08043100	08	4	Meteor Buster
+08043200	08	4	Meteor Attacker
+08043300	08	4	Meteor Burst
+08043400	08	4	Sturm Buster
+08043500	08	4	Sturm Attacker
+08043600	08	4	Sturm Burst
+08043700	08	4	Vivienne Fluge
+08043800	08	4	Rapia Fluge
+08043900	08	4	Seraphim Fluge
+08043A00	08	4	Exusia Fluge
+08043B00	08	4	Gigas Espada
+08043C00	08	4	Ares Espada
+08043D00	08	4	Exusia Espada
+08043E00	08	4	Paradi Cataract
+08043F00	08	4	Thrones Cataract
+08044000	08	4	Eternal Cataract
+08044100	08	4	Ascension Gift
+08044200	08	4	Gigas Faust
+08044300	08	4	Ares Faust
+08044400	08	4	Exusia Faust
+08044500	08	4	Wise Faust
+08044600	08	4	Apollo Faust
+08044700	08	4	Kelbim Faust
+08044800	08	4	Vivienne Punisher
+08044900	08	4	Innocent Punisher
+08044A00	08	4	Eternal Punisher
+08044B00	08	4	Big Impact
+08044C00	08	4	Death Impact
+08044D00	08	4	Burst Impact
+08044E00	08	4	Flame Panzer
+08044F00	08	4	Burning Panzer
+08045000	08	4	Inferno Panzer
+08045100	08	4	Air Ride Cluster
+08045200	08	4	Sacred Cluster
+08045300	08	4	Starlight Cluster
+08045400	08	4	Flaming Roar
+08045500	08	4	Fiery Roar
+08045600	08	4	Inferno Roar
+08045700	08	4	Snow Gust
+08045800	08	4	Ice Gust
+08045900	08	4	Ice-Blade Gust
+08045A00	08	4	Thunder Flash
+08045B00	08	4	Lightning Flash
+08045C00	08	4	Storm Flash
+08045D00	08	4	Clod Impact
+08045E00	08	4	Levee Impact
+08045F00	08	4	Landslide Impact
+08046000	08	4	Light Haven
+08046100	08	4	Brilliant Haven
+08046200	08	4	Mighty Haven
+08046300	08	4	Dark Embrace
+08046400	08	4	Night Embrace
+08046500	08	4	Diabolic Embrace
+08046600	08	4	Whitill Wing
+08046700	08	4	Flower Art
+08046800	08	4	Cosmic Particle
+08046900	08	4	Brightness Circle
+08046A00	08	4	Boost Aura III
+08046B00	08	4	Boost Aura II
+08046C00	08	4	Boost Aura I
+08046D00	08	4	Bluefull Wing
+08046E00	08	4	Yellowboze Wing
+08046F00	08	4	Pinkal Wing
+08047000	08	4	Oran Wing
+08047100	08	4	Purplenum Wing
+08047200	08	4	Greenill Wing
+0C010000	0C	1	Burn Trap
+0C010100	0C	1	Freeze Trap
+0C010200	0C	1	Confusion Trap
+0C010300	0C	1	Virus Trap
+0C020000	0C	2	Burn Trap EX
+0C020100	0C	2	Stun Trap EX
+0B010000	0B	1	Bamboo
+0B010100	0B	1	Snowman
+0B010200	0B	1	VT Lovers
+0B010300	0B	1	WD Lovers
+0B010400	0B	1	Easter Egg
+0B010500	0B	1	Flowers
+0B010600	0B	1	Fireworks
+0B010700	0B	1	Sunflower
+0B010800	0B	1	Autumn Leaves
+0B010900	0B	1	Moon Festival
+0B010A00	0B	1	Wreath
+0B010B00	0B	1	Christmas Tree
+0B010C00	0B	1	Wedding Cake
+0B010D00	0B	1	Green Light
+0B010E00	0B	1	Pink Light
+0B010F00	0B	1	Refreshing Green
+0B011000	0B	1	Gold Trophy
+0B011100	0B	1	Silver Trophy
+0B011200	0B	1	Cosmo Fountain
+0B011300	0B	1	Petrified Rappy
+0B011400	0B	1	Moatoob Sotets
+0B011500	0B	1	Strange Flower
+0B011600	0B	1	Purple Flower
+0B011700	0B	1	Lautus Flower
+0B011800	0B	1	Mushrooms
+0B011900	0B	1	Bugeater Cactus
+0B011A00	0B	1	Moatoob Kazla
+0B011B00	0B	1	Rahuli Rahule
+0B011C00	0B	1	Scroll
+0B011D00	0B	1	Refreshing Jelly
+0B011E00	0B	1	Paper Lantern
+0B011F00	0B	1	Touro
+0B012000	0B	1	Kolbe Trophy
+0B012100	0B	1	Round Lantern
+0B012200	0B	1	Blue Light
+0B012300	0B	1	Photon Star
+0B012400	0B	1	Gumball Machine
+0B012500	0B	1	Hourglass
+0B012600	0B	1	Okiku Doll
+0B012700	0B	1	G Flyer (Blue)
+0B012800	0B	1	G Flyer (Orange)
+0B012900	0B	1	PPT Shuttle
+0B012A00	0B	1	Endrum PPT Shuttle
+0B012B00	0B	1	Military PPT Shuttle
+0B012C00	0B	1	Airboard
+0B012D00	0B	1	Koltova Transport
+0B012E00	0B	1	Floader
+0B012F00	0B	1	Bruce's Cargo
+0B013000	0B	1	Linear Line
+0B013100	0B	1	Relaxing Jaggo
+0B013200	0B	1	Unknown 307
+0B013300	0B	1	Zoona
+0B013400	0B	1	Unknown 504
+0B013500	0B	1	Bul Buna
+0B013600	0B	1	Walking Pannon
+0B013700	0B	1	Hopping Bel Pannon
+0B013800	0B	1	Rappy Figure
+0B013900	0B	1	Lapucha Figure
+0B013A00	0B	1	Jaggo
+0B013B00	0B	1	Dulk Fakis
+0B013C00	0B	1	Onmagoug
+0B013D00	0B	1	Grinna Bete S
+0B013E00	0B	1	Vanda
+0B013F00	0B	1	Sonic
+0B014000	0B	1	Knuckles
+0B014100	0B	1	Tails
+0B014200	0B	1	Amy
+0B014300	0B	1	NiGHTS
+0B014400	0B	1	Cursed Pumpkin
+0B014500	0B	1	CoG Limo Shuttle
+0B014600	0B	1	CoG Cargo Shuttle
+0B014700	0B	1	Striker
+0B014800	0B	1	Maiden's Ship
+0B014900	0B	1	Landale A
+0B014A00	0B	1	Landale B
+0B014B00	0B	1	Parum Unity Souvenir
+0B014C00	0B	1	Light Festival Décor
+0B014D00	0B	1	Primitive Moat. Idol
+0B014E00	0B	1	Glaring De Ragnus
+0B014F00	0B	1	Baying De Ragnus
+0B015000	0B	1	HIVE
+0B015100	0B	1	BR Burning Poster
+0B015200	0B	1	De Ragan
+0B015300	0B	1	Tornado Throw
+0B015400	0B	1	Beetle
+0B015500	0B	1	Stag Beetle
+0B021B00	0B	2	Old Future
+0B021C00	0B	2	Other Future
+0B021D00	0B	2	Eastern White
+0B021E00	0B	2	Eastern Black
+0B021F00	0B	2	Natural Matte
+0B022000	0B	2	Public Bath
+0B022100	0B	2	Bio Panic
+0B022200	0B	2	Western
+0B022300	0B	2	Factory Blue
+0B022400	0B	2	Factory Red
+0B022500	0B	2	Private Bar
+0B022600	0B	2	Cream House
+0B022700	0B	2	Chocolate House
+0B022800	0B	2	Gothic Pink
+0B022900	0B	2	Gothic Black
+0B022A00	0B	2	Secret Cave
+0B022B00	0B	2	Blue Court
+0B022C00	0B	2	Red Court
+0B022D00	0B	2	Rappy Room
+0B022E00	0B	2	Lunga Room
+0B022F00	0B	2	Pannon Room
+0B023000	0B	2	Koltova Room
+0B023100	0B	2	Kakwane Room
+0B023200	0B	2	Happy Score
+0B023300	0B	2	Private Cafe
+0B023400	0B	2	Showtime
+0B030000	0B	3	Music Disc 01
+0B030100	0B	3	Music Disc 02
+0B030200	0B	3	Music Disc 03
+0B030300	0B	3	Music Disc 04
+0B030400	0B	3	Music Disc 05
+0B030500	0B	3	Music Disc 06
+0B030600	0B	3	Music Disc 07
+0B030700	0B	3	Music Disc 08
+0B030800	0B	3	Music Disc 09
+0B030900	0B	3	Music Disc 10
+0B030A00	0B	3	Music Disc 11
+0B030B00	0B	3	Music Disc 12
+0B030C00	0B	3	Music Disc 13
+0B030D00	0B	3	Music Disc 14
+0B030E00	0B	3	Music Disc 15
+0B030F00	0B	3	Music Disc 16
+0B031000	0B	3	Music Disc 17
+0B031100	0B	3	Music Disc 18
+0B031200	0B	3	Music Disc 19
+0B031300	0B	3	Music Disc 20
+0B031400	0B	3	Music Disc 21
+0B031500	0B	3	Music Disc 22
+0B031600	0B	3	Music Disc 23
+0B031700	0B	3	Music Disc 24
+0B031800	0B	3	Music Disc 25
+0B031900	0B	3	Music Disc 26
+0B031A00	0B	3	Music Disc 27
+0B031B00	0B	3	Music Disc 28
+0B031C00	0B	3	Music Disc 29
+0B031D00	0B	3	Music Disc 30
+0B031E00	0B	3	Music Disc 31
+0B031F00	0B	3	Music Disc 32
+0B032000	0B	3	Music Disc 33
+0B032100	0B	3	Music Disc 34
+0B032200	0B	3	Music Disc 35
+0B032300	0B	3	Music Disc 36
+0B032400	0B	3	Music Disc 37
+0B032500	0B	3	Music Disc 38
+0B032600	0B	3	Music Disc 39
+0B032700	0B	3	Music Disc 40
+0B032800	0B	3	Music Disc 41
+0B032900	0B	3	Music Disc 42
+0B032A00	0B	3	Music Disc 43
+0B032B00	0B	3	Music Disc 44
+0B032C00	0B	3	Music Disc 45
+0B032D00	0B	3	Music Disc 46
+0B032E00	0B	3	Music Disc 47
+0B032F00	0B	3	Music Disc 48
+0B033000	0B	3	Music Disc 49
+0B033100	0B	3	Music Disc 50
+0B033200	0B	3	Music Disc 51
+0B040000	0B	4	Weapon Stand
+0B040100	0B	4	Neudaiz Chair
+0B040200	0B	4	Neudaiz Table
+0B040300	0B	4	Modern Chair
+0B040400	0B	4	Striped Chair
+0B040500	0B	4	Mushroom Chair
+0B040600	0B	4	Mushroom Table
+0B040700	0B	4	Parum Fountain
+0B040800	0B	4	Modern Table
+0B040900	0B	4	White Table
+0B040A00	0B	4	Mushroom Light M
+0B040B00	0B	4	Mushroom Light S
+0B040C00	0B	4	Candy Chair
+0B040D00	0B	4	King's Chair
+0B040E00	0B	4	Treasure Chest
+0B040F00	0B	4	Bamboo Water Pipe
+0B041000	0B	4	Frosted Table
+0B041100	0B	4	Modern Light ORN
+0B041200	0B	4	Modern Light WHT
+0B041300	0B	4	Berry Cabinet
+0B041400	0B	4	Goth Cabinet
+0B041500	0B	4	Berry Chair
+0B041600	0B	4	Berry Table
+0B041700	0B	4	Goth Chair
+0B041800	0B	4	Magic Lamp
+0B041900	0B	4	Goth Table
+0B041A00	0B	4	Fan
+0B041B00	0B	4	Scale
+0B041C00	0B	4	Ladean Pillar
+0B041D00	0B	4	Photon Gacha
+0B041E00	0B	4	Sports Locker
+0B041F00	0B	4	Sweet Dresser
+0B042000	0B	4	Goth Dresser
+0B042100	0B	4	Modern Shelving
+0B042200	0B	4	White Shelving
+0B042300	0B	4	Parfait Shelving
+0B042400	0B	4	Parman Bench
+0B042500	0B	4	Mysterious Grave
+0B042600	0B	4	Crystal Skull
+0B042700	0B	4	Grandfather Clock
+0B042800	0B	4	Neudaiz Shelving
+0B042900	0B	4	Gnome Doll
+0B042A00	0B	4	Anyan Flower (Red)
+0B042B00	0B	4	Anyan Flower (Yel.)
+0B042C00	0B	4	Ano RELICS
+0B042D00	0B	4	Cactachair
+0B042E00	0B	4	Red Planter
+0B042F00	0B	4	White Planter
+0B043000	0B	4	Yellow Planter
+0B043100	0B	4	Moatoob Papagayo
+0B043200	0B	4	Gold Medal
+0B043300	0B	4	Silver Medal
+0B043400	0B	4	Bronze Medal
+0B043500	0B	4	Wood Tile
+0B043600	0B	4	Green Tile
+0B043700	0B	4	Trap Panel
+0B043800	0B	4	Mosamosa Tree
+0B043900	0B	4	Okiku Well
+0B043A00	0B	4	Bar Counter
+0B043B00	0B	4	Sweet Nightstand
+0B043C00	0B	4	Sweet Night Light
+0B043D00	0B	4	Goth Nightstand
+0B043E00	0B	4	Goth Night Light
+0B043F00	0B	4	Tea Set
+0B044000	0B	4	Very Berry Pie
+0B044100	0B	4	Cockpit Chair
+0B044200	0B	4	Neudaiz Stand
+0B044300	0B	4	Neudaiz Light
+0B044400	0B	4	Za Buton
+0B044500	0B	4	Tsubo
+0B044600	0B	4	Sandbag
+0B044700	0B	4	Maid Tablet
+0B044800	0B	4	President's Chair
+0B044900	0B	4	Green Pupuya
+0B044A00	0B	4	Green Lulutes
+0B044B00	0B	4	Green Lombos
+0B044C00	0B	4	Straight Bench
+0B044D00	0B	4	Corner Bench
+0B044E00	0B	4	Cherry Red Table
+0B044F00	0B	4	Soft Blue Table
+0B045000	0B	4	Herb Green Table
+0B045100	0B	4	Honey Yellow Table
+0B045200	0B	4	Cherry Red Desk
+0B045300	0B	4	Soft Blue Desk
+0B045400	0B	4	Herb Green Desk
+0B045500	0B	4	Honey Yellow Desk
+0B045600	0B	4	A-Photon Reactor
+0B045700	0B	4	Mark III
+0B045800	0B	4	Master System
+0B045900	0B	4	MegaDrive
+0B045A00	0B	4	Sega Saturn
+0B045B00	0B	4	Dreamcast
+0B045C00	0B	4	Lab Set
+0B045D00	0B	4	Stateria Figure
+0B045E00	0B	4	Straight Shelf
+0B045F00	0B	4	Corner Shelf
+0B046000	0B	4	Yoga Mat
+0B046100	0B	4	Welcome Arch
+0B046200	0B	4	Parum Collectible
+0B046300	0B	4	Moatoob Collectible
+0B046400	0B	4	Neudaiz Collectible
+0B046500	0B	4	G. Colony Collectible
+0B046600	0B	4	Container
+0B046700	0B	4	White Mushroom Log
+0B046800	0B	4	Tar Tarre
+0B046900	0B	4	Cherry Red Chair
+0B046A00	0B	4	Soft Blue Chair
+0B046B00	0B	4	Herb Green Chair
+0B046C00	0B	4	Honey Yellow Chair
+0B046D00	0B	4	GIF Box
+0B046E00	0B	4	Giffe Boks
+0B046F00	0B	4	Giffa Bokse
+0B047000	0B	4	GRM Express
+0B047100	0B	4	Card Board
+0B047200	0B	4	A Little Something
+0B047300	0B	4	VT Box
+0B047400	0B	4	WD Box
+0B047500	0B	4	Xmas Box
+0B047600	0B	4	Machine Table
+0B047700	0B	4	Machine Chair
+0B047800	0B	4	Mimic Doll
+0B047900	0B	4	Faucet
+0B047A00	0B	4	Bathtub
+0B047B00	0B	4	Torch
+0B047C00	0B	4	Barbell
+0B047D00	0B	4	Protein Can
+0B047E00	0B	4	Dumbbell
+0B047F00	0B	4	Sega Logo Light
+0B048000	0B	4	Dreamcatcher
+0B048100	0B	4	Western Door
+0B048200	0B	4	Modern Clock
+0B048300	0B	4	Rappy Doll
+0B048400	0B	4	Pannon Doll
+0B048500	0B	4	Koltova Doll
+0B048600	0B	4	Lunga Doll
+0B048700	0B	4	Kakwane Doll
+0B048800	0B	4	Mirei Photo Stand
+0B048900	0B	4	Pahra Figure
+0B048A00	0B	4	Kakwane Figure
+0B048B00	0B	4	Rappy Gugg Figure
+0B048C00	0B	4	Booma Figure
+0B048D00	0B	4	Ori Ori
+0B048E00	0B	4	Mysterious Meter
+0B048F00	0B	4	Mysterious Skull
+0B049000	0B	4	Bath Set
+0B049100	0B	4	De Rol Le Part A
+0B049200	0B	4	De Rol Le Part B
+0B049300	0B	4	De Rol Le Part C
+0B049400	0B	4	Mirei Portrait
+0B049500	0B	4	Ethan Portrait
+0B049600	0B	4	Karen Portrait
+0B049700	0B	4	Lumia Portrait
+0B049800	0B	4	Magashi Portrait
+0B049900	0B	4	Tonnio Portrait
+0B049A00	0B	4	Maya Portrait
+0B049B00	0B	4	Leo Portrait
+0B049C00	0B	4	Vol Brothers Portrait
+0B049D00	0B	4	Tylor Portrait
+0B049E00	0B	4	Curtz Portrait
+0B049F00	0B	4	Liina Portrait
+0B04A000	0B	4	Laia Portrait
+0B04A100	0B	4	Hyuga Portrait
+0B04A200	0B	4	Lou Portrait
+0B04A300	0B	4	Dallgun Portrait
+0B04A400	0B	4	Fake Shelving
+0B04A500	0B	4	Fake Door
+0B04A600	0B	4	Fake Window
+0B04A700	0B	4	Parum Pennant
+0B04A800	0B	4	Moatoob Pennant
+0B04A900	0B	4	Neudaiz Pennant
+0B04AA00	0B	4	Do La Bell
+0B04AB00	0B	4	Do Lah Bell
+0B04AC00	0B	4	Do Ti Bell
+0B04AD00	0B	4	Do Bell
+0B04AE00	0B	4	Doh Bell
+0B04AF00	0B	4	Re Bell
+0B04B000	0B	4	Reh Bell
+0B04B100	0B	4	Mi Bell
+0B04B200	0B	4	Fa Bell
+0B04B300	0B	4	Fah Bell
+0B04B400	0B	4	So Bell
+0B04B500	0B	4	Soh Bell
+0B04B600	0B	4	La Bell
+0B04B700	0B	4	Lah Bell
+0B04B800	0B	4	Ti Bell
+0B04B900	0B	4	Do Do Bell
+0B04BA00	0B	4	Do Doh Bell
+0B04BB00	0B	4	Re Re Bell
+0B04BC00	0B	4	Re Reh Bell
+0B04BD00	0B	4	Mi Mi Bell
+0B04BE00	0B	4	Ko Tats Table
+0B04BF00	0B	4	Hot Seat
+0B04C000	0B	4	Chab Dai Table
+0B04C100	0B	4	Tan Gerine
+0B04C200	0B	4	Cushion Jaggo
+0B04C300	0B	4	Birthday Candle
+0B04C400	0B	4	Happy Candle
+0B04C500	0B	4	Onmascreen
+0B04C600	0B	4	Alterazscreen
+0B04C700	0B	4	De Rol Le Part D
+0B04C800	0B	4	De Rol Le Part E
+0B04C900	0B	4	De Rol Le Part F
+0B050000	0B	5	Mini Rappy Brothers
+0B050100	0B	5	Jaggo Ice Sculpture
+0B050200	0B	5	Myau Nicknack
+0B050300	0B	5	Speed Fly Gizmo
+0B050400	0B	5	Sinow Beat Kit Model
+0B050500	0B	5	Sinow Gold Kit Model
+0B050600	0B	5	Cat's Figure W
+0B050700	0B	5	Cat's Figure B
+0B050800	0B	5	Badia Table
+0B050900	0B	5	Badia Parts
+0B050A00	0B	5	Tangerine Box
+0B050B00	0B	5	Apple Box
+0B050C00	0B	5	Angelus Object
+0B050D00	0B	5	Hearth
+0B050E00	0B	5	Jaggo Aquarium
+0B050F00	0B	5	Komazli Print
+0B051000	0B	5	Pannon Coffeemaker
+0B051100	0B	5	Rappy Coffee Mug
+0B051200	0B	5	Platinum Battle Trophy
+0B051300	0B	5	Gold Battle Trophy
+0B051400	0B	5	Silver Battle Trophy
+0B051500	0B	5	Bronze Battle Trophy
+0B051600	0B	5	Ethan Portrait 2
+0B051700	0B	5	Vivienne Portrait
+0B051800	0B	5	Helga Portrait
+0B051900	0B	5	Lou Portrait 2
+0B051A00	0B	5	Emilia Portrait
+0B051B00	0B	5	Yut Portrait
+0B051C00	0B	5	Kraz Portrait
+0B051D00	0B	5	Ursula Portrait
+0B051E00	0B	5	Chelsea Portrait
+0B051F00	0B	5	Mika Portrait
+0B052000	0B	5	Shizuru Portrait
+0B052100	0B	5	Ethan Portrait 3
+0B052200	0B	5	Lumia Portrait 2
+0B052300	0B	5	Karen Portrait 2
+0B052400	0B	5	Maya Portrait 2
+0B052500	0B	5	Tonnio Portrait 2
+0B052600	0B	5	Liina Portrait 2
+0B052700	0B	5	Ogi's Head
+0B052800	0B	5	Magashi Portrait 2
+0B052900	0B	5	Tethis
+0B052A00	0B	5	Edelweiss Figure
+0B052B00	0B	5	Cheese-kun Figure
+0B052C00	0B	5	Tea-Dog Plush
+0B052D00	0B	5	New Tea-Dog Plush
+0B052E00	0B	5	Pa-Panda! Table
+0B052F00	0B	5	Classic Fanta Orange
+0B053000	0B	5	Fanta Melon
+0B053100	0B	5	New Fanta Grape
+0B053200	0B	5	Cheese Dog Figure
+0B053300	0B	5	Fanta Refreshing Apple
+0B053400	0B	5	Classic Fanta Grape
+0B053500	0B	5	Fanta Wavy Charge
+0B053600	0B	5	Yuko Shimizu Photo
+0B053700	0B	5	Nene Matsuoka Photo
+0B053800	0B	5	Nana Seino Photo
+0B053900	0B	5	Aya Takigawa Photo
+0B053A00	0B	5	Rin Aoi Photo
+0B053B00	0B	5	PS Portable Poster II
+0B053C00	0B	5	PS Universe Poster
+0B053D00	0B	5	PSU Illuminus Poster
+0B053E00	0B	5	PS Portable Poster
+0B053F00	0B	5	PS Portable 2 Poster
+0B054000	0B	5	Bravas Figure
+0B054100	0B	5	Olga Flow Figure 1
+0B054200	0B	5	Olga Flow Figure 2
+0B054300	0B	5	Giel Zohg Figure
+0B054400	0B	5	Volna Figure
+0B054500	0B	5	Dios Figure
+0B054600	0B	5	Awoken Dios Figure
+0B054700	0B	5	Yaoroz Figure
+0B054800	0B	5	Fly! Rappy Machina
+0B054900	0B	5	Heavens Figure
+0B054A00	0B	5	Garanz Figure
+0B054B00	0B	5	Baranz Figure
+0B054C00	0B	5	Red Beach Parasol
+0B054D00	0B	5	Blue Beach Parasol
+0B054E00	0B	5	Reclining Chair
+0B054F00	0B	5	Finale Figure
+0B055000	0B	5	Gold Wings
+0B055100	0B	5	Silver Wings
+0B055200	0B	5	Bronze Wings
+0B055300	0B	5	Infinite Wings
+0B055400	0B	5	Nagisa Portrait
+0B055500	0B	5	Wynarl Portrait
+0B055600	0B	5	Kunoh Portrait
+0B055700	0B	5	Vasque Portrait
+0B055800	0B	5	Hyuga Portrait 2
+0B055900	0B	5	Tylor Portrait 2
+0B055A00	0B	5	Rico Portrait
+0B055B00	0B	5	Flowen Portrait
+0B055C00	0B	5	Hal Portrait
+0B055D00	0B	5	Sarisa Portrait
+0B055E00	0B	5	Kai Portrait
+0B055F00	0B	5	Ogi Portrait
+0B056000	0B	5	Ana Portrait
+0B056100	0B	5	Reve Portrait
+0B056200	0B	5	Rapico Portrait
+0B056300	0B	5	Fanta Vending Machine
+0B056400	0B	5	Fanta Honey Lemon
+0B056500	0B	5	Grapefruit Jelly Soda
+0B056600	0B	5	Orange Jelly Soda
+0B056700	0B	5	Fanta Genius Energy
+0B056800	0B	5	New Fanta Orange
+0B056900	0B	5	Colonel Sanders Statue
+0B056A00	0B	5	Party Barrel
+0B056C00	0B	5	Niwango Figure
+0B056D00	0B	5	Terebi-chan
+0B056E00	0B	5	Toro Station Mr. TV
+0B056F00	0B	5	Miku Hatsune Portrait
+0B057000	0B	5	Rin Kagamine Portrait
+0B057100	0B	5	Len Kagamine Portrait
+0B057200	0B	5	Luka Megurine Portrait
+0B057300	0B	5	Meiko Portrait
+0B057400	0B	5	Kaito Portrait
+0B057800	0B	5	Puyo Puyo Chair
+0B057900	0B	5	Infinity Poster
+0E010000	0E	1	MS Device GH410
+0E010100	0E	1	MS Device GH411
+0E010200	0E	1	MS Device GH412
+0E010300	0E	1	MS Device GH413
+0E010400	0E	1	MS Device GH414
+0E010500	0E	1	MS Device GH420
+0E010600	0E	1	MS Device GH421
+0E010700	0E	1	MS Device GH422
+0E010800	0E	1	MS Device GH423
+0E010900	0E	1	MS Device GH424
+0E010A00	0E	1	MS Device GH430
+0E010B00	0E	1	MS Device GH431
+0E010C00	0E	1	MS Device GH432
+0E010D00	0E	1	MS Device GH433
+0E010E00	0E	1	MS Device GH434
+0E010F00	0E	1	MS Device GH440
+0E011000	0E	1	MS Device GH441
+0E011100	0E	1	MS Device GH442
+0E011200	0E	1	MS Device GH443
+0E011300	0E	1	MS Device GH444
+0E011400	0E	1	MS Device GH450
+0E011500	0E	1	MS Device GH451
+0E011600	0E	1	MS Device GH452
+0E011700	0E	1	MS Device GH453
+0E011800	0E	1	MS Device GH454
+0E011900	0E	1	MS Device GH460
+0E011A00	0E	1	MS Device GH461
+0E011B00	0E	1	MS Device GH462
+0E011C00	0E	1	MS Device GH463
+0E011D00	0E	1	MS Device GH464
+0E011E00	0E	1	MS Device GH470
+0E011F00	0E	1	MS Device GH471
+0E012000	0E	1	MS Device GH472
+0E012100	0E	1	MS Device GH473
+0E012200	0E	1	MS Device GH474
+0E012300	0E	1	MS Device GH480
+0E012400	0E	1	MS Device GH481
+0E012500	0E	1	MS Device GH482
+0E012600	0E	1	MS Device GH483
+0E012700	0E	1	MS Device GH484
+0E012800	0E	1	MS Device GH490
+0E012900	0E	1	MS Device GH491
+0E012A00	0E	1	MS Device GH492
+0E012B00	0E	1	MS Device GH493
+0E012C00	0E	1	MS Device GH494
+0E012D00	0E	1	MS Device GH500
+0E012E00	0E	1	MS Device GH501
+0E012F00	0E	1	MS Device GH502
+0E013000	0E	1	MS Device GH503
+0E013100	0E	1	MS Device GH504
+0E013200	0E	1	MS Device GH510
+0E013300	0E	1	MS Device GH511
+0E013400	0E	1	MS Device GH512
+0E013500	0E	1	MS Device GH513
+0E013600	0E	1	MS Device GH514
+0E013700	0E	1	MS Device GH520
+0E013800	0E	1	MS Device GH521
+0E013900	0E	1	MS Device GH522
+0E013A00	0E	1	MS Device GH523
+0E013B00	0E	1	MS Device GH524
+0F010000	0F	1	Extend Code
+0F010100	0F	1	Extend Code ∞
+0F010200	0F	1	Fusion Code
+11010000	11	1	Goggles
+11020000	11	2	Photon Eraser
+11020100	11	2	Photon Reflector
+07010000	07	1	Mission Disc
