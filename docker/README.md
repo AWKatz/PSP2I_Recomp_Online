@@ -105,6 +105,7 @@ The project in Container Manager shows the same container afterwards.
 - **`Failed to clone repository: 'https://github.com/lsalzman/enet.git'`**: an older `docker/Dockerfile`, which still downloaded ENet. Copy the current `docker/` folder, including `docker/third_party/enet/`, and build again.
 - **`cp: omitting directory '/usr/local/share/psp2i_server/config/@eaDir'`**, and the container stops: an old image. Synology's indexing service puts `@eaDir` folders in shared folders, and the first version copied them as config. Update and rebuild as above.
 - **The container can't mount `docker/data` because it doesn't exist:** a copy from before the folder was part of the repository. Create the empty folder `docker/data` next to `docker/Dockerfile` (or `git pull`) and start again.
+- **The panel's Drop Tables tab shows placeholder data** (columns ID, Enemy, EXP, Drop %): `data/config/drop_tables.json` is still the first, placeholder file. An unedited one is replaced when the container starts with the current image (the log says so; the old file stays as `drop_tables.json.v1-placeholder.bak`). An edited one is kept: delete it and restart the container to start clean. The game's own tables then appear by area once a player on the current game build gets a drop in a field or mission.
 - **A failure in `apk add`**: the NAS couldn't reach Alpine's package mirrors. Check its internet access and DNS, then build again.
 
 ## Without Synology

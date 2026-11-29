@@ -166,7 +166,7 @@ function render(s) {
       el('button', { class: 'sm ghost', onclick: () => kick(p) }, 'Kick'), ' ',
       el('button', { class: 'sm danger', onclick: () => ban({ target: 'session:' + p.session, label: `${p.name} (${p.ip})` }) }, 'Ban')))));
   $('players-empty').hidden = s.players.length > 0;
-  if (!$('tab-rates').hidden && !document.activeElement.closest('#tab-rates')) renderRates(s);
+  if (!$('tab-rates').hidden) renderRates(s);
 }
 
 async function kick(p) {
@@ -209,6 +209,7 @@ $('acc-q').addEventListener('input', () => { clearTimeout(loadModeration.t); loa
 $('ipban-form').addEventListener('submit', (e) => { e.preventDefault(); const ip = $('ipban-ip').value.trim(); if (ip) ban({ target: 'ip:' + ip, label: ip }); });
 
 // ---- rates and events -------------------------------------------------------------
+const rateShown = {};   // the server's value each rate input last showed
 function renderRates(s) {
   const rows = $('rate-rows');
   if (!rows.children.length) {
@@ -223,7 +224,14 @@ function renderRates(s) {
       rows.append(el('div', { class: 'rate' + (off ? ' off' : '') }, el('label', { for: 'n-' + k }, label, off ? el('span', { class: 'muted' }, ' (not in the game yet)') : ''), range, num));
     }
   }
-  for (const [k] of RATES) { $('r-' + k).value = s.rates[k]; $('n-' + k).value = s.rates[k]; }
+  // The server's values, except one being edited: a value changed here and not yet applied stays as
+  // it is until it's applied (or the server's own value changes).
+  for (const [k] of RATES) {
+    const shown = rateShown[k], n = $('n-' + k);
+    const edited = shown !== undefined && Number(n.value) !== shown;
+    if (edited && s.rates[k] === shown) continue;
+    $('r-' + k).value = s.rates[k]; n.value = s.rates[k]; rateShown[k] = s.rates[k];
+  }
   const ev = $('event-rows');
   ev.replaceChildren(...Object.entries(s.events).map(([name, on]) => el('div', { class: 'toggle' },
     el('span', {}, name.replace('_', ' ').replace(/^./, (c) => c.toUpperCase())),
@@ -307,6 +315,13 @@ function renderDropTable() {
   if (t.areas) return renderAreas(t.areas, q);
   $('drop-head').replaceChildren(el('tr', {}, ...['ID', 'Enemy', 'EXP', 'Drop %', 'Items', 'Rares'].map((h) => el('th', {}, h))));
   const rows = (t.enemies || []).filter((e) => !q || JSON.stringify(e).toLowerCase().includes(q));
+  // The older format: the first placeholder tables, not the game's. The game's appear (by area) once a
+  // game on the current build rolls a drop; an unedited placeholder file is replaced when the Docker
+  // container starts, or delete config/drop_tables.json and restart the server.
+  $('drop-msg').textContent = 'These are the old placeholder tables (the older file format), not the game\'s. The game\'s own tables appear here, by area, '
+    + 'once a player on the current game build gets a drop in a field or mission. To start clean: delete config/drop_tables.json and restart the server '
+    + '(the Docker container replaces an unedited placeholder file by itself).';
+  $('drop-msg').className = 'note';
   $('drop-table').replaceChildren(...rows.map((e) => el('tr', {},
     el('td', { class: 'mono' }, e.id), el('td', {}, e.name || ''), el('td', {}, e.exp ?? 0),
     el('td', {}, ((e.drop_chance || 0) * 100).toFixed(1) + ' %'),
