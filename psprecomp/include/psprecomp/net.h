@@ -119,6 +119,11 @@ void psp_net_mmo_set_join_target(const uint8_t mac[6]);
 typedef struct { int32_t dest; int16_t area_index, zone, entry; uint16_t flags; } psp_net_mmo_warp;   /* flags: PSP_MMO_WARP_* */
 void psp_net_mmo_party_warp(const psp_net_mmo_warp *w);
 int  psp_net_mmo_take_warp(psp_net_mmo_warp *out);
+
+/* The server's reward multipliers (MSG_S2C_RATES; 1.0 each until the server sends them). */
+enum { PSP_NET_MMO_RATE_EXP, PSP_NET_MMO_RATE_DROP, PSP_NET_MMO_RATE_RARE, PSP_NET_MMO_RATE_MESETA,
+       PSP_NET_MMO_RATE_TYPE_POINTS, PSP_NET_MMO_RATE_COUNT };
+double psp_net_mmo_rate(int which);
 int  psp_net_mmo_join_target(uint8_t mac[6]);      /* 1 when one is set */
 /* This client's role in the game's party (PSP_MMO_PARTY_*: 0 none, 1 leader, 2 member). */
 int  psp_net_mmo_party_role(void);

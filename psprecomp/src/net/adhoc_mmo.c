@@ -232,6 +232,12 @@ void psp_net_mmo_party_warp(const psp_net_mmo_warp *w) {
     mmo_ctrl_send(m, sizeof m);
 }
 
+/* The server's reward multipliers (MSG_S2C_RATES), in thousandths; 1.0 each until it sends them. */
+static uint32_t g_rates[PSP_NET_MMO_RATE_COUNT] = { PSP_MMO_RATE_ONE, PSP_MMO_RATE_ONE, PSP_MMO_RATE_ONE, PSP_MMO_RATE_ONE, PSP_MMO_RATE_ONE };
+double psp_net_mmo_rate(int which) {
+    return which >= 0 && which < PSP_NET_MMO_RATE_COUNT ? (double)g_rates[which] / PSP_MMO_RATE_ONE : 1.0;
+}
+
 int psp_net_mmo_take_warp(psp_net_mmo_warp *out) {
     if (!g_warp_have) return 0;
     g_warp_have = 0;
@@ -424,6 +430,11 @@ static void on_packet(const psp_net_packet *p, void *user) {
             psp_net_log("mmo: the server refused the newer handshake: it's an older server; connecting again with the older one "
                         "(players behind the same router may not reach each other until the server is updated)");
         }
+    } else if (type == MSG_S2C_RATES && p->len >= PSP_MMO_RATES_LEN) {
+        for (int i = 0; i < PSP_NET_MMO_RATE_COUNT; i++) g_rates[i] = psp_mmo_get_u32(p->data + 8 + 4 * i);
+        psp_net_log("mmo: the server's rates: experience %.2f, drops %.2f, rare drops %.2f, meseta %.2f, type points %.2f",
+                    psp_net_mmo_rate(PSP_NET_MMO_RATE_EXP), psp_net_mmo_rate(PSP_NET_MMO_RATE_DROP), psp_net_mmo_rate(PSP_NET_MMO_RATE_RARE),
+                    psp_net_mmo_rate(PSP_NET_MMO_RATE_MESETA), psp_net_mmo_rate(PSP_NET_MMO_RATE_TYPE_POINTS));
     } else if (type == MSG_S2C_SERVER_TEXT) {
         on_server_text(p->data, p->len);
     } else if (type >= MSG_S2C_NP2_REPLY && type <= MSG_S2C_NP2_ROOM_MSG) {

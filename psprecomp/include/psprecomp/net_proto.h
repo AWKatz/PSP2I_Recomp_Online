@@ -26,6 +26,7 @@ enum {
     MSG_S2C_SYSTEM_NOTICE = 0x8020,   /* an announcement for every player's HUD */
     MSG_S2C_SERVER_EVENTS = 0x8021,   /* the active seasonal events / lobby themes */
     MSG_S2C_SERVER_TEXT   = 0x8022,   /* the server's Terms of Use / Notices text, in parts */
+    MSG_S2C_RATES         = 0x8023,   /* the server's reward multipliers, on joining and whenever they change */
     MSG_C2S_PARTY_STATE   = 0x0030,   /* my party role (Multi Mode), whenever it changes */
     MSG_C2S_PARTY_LIST_REQ = 0x0031,  /* send me the party directory */
     MSG_S2C_PARTY_LIST    = 0x8030,   /* the party directory: every party a leader is hosting */
@@ -108,6 +109,9 @@ enum { PSP_MMO_NOTICE_TEXT_LEN = 128, PSP_MMO_NOTICE_LEN = 8 + 4 + PSP_MMO_NOTIC
 enum { PSP_MMO_TEXT_TERMS = 1, PSP_MMO_TEXT_NOTICES = 2,
        PSP_MMO_TEXT_HDR_LEN = 8 + 6, PSP_MMO_TEXT_CHUNK = 1800, PSP_MMO_TEXT_MAX = 16384 };
 enum { PSP_MMO_EVENTS_LEN = 8 + 4 };
+/* MSG_S2C_RATES: hdr, then each multiplier in thousandths (u32; 1000 = 1.0): experience,
+ * drops, rare drops, meseta, type points */
+enum { PSP_MMO_RATES_LEN = 8 + 5 * 4, PSP_MMO_RATE_ONE = 1000 };
 
 /* MSG_C2S_ENEMY_KILLED: hdr, enemy id u32, mission id u32, x/y/z f32 */
 enum { PSP_MMO_ENEMY_KILLED_LEN = 8 + 4 + 4 + 12 };

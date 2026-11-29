@@ -182,6 +182,24 @@ static void send_events(srv *s, uint64_t id) {
     t->send_packet(t->ctx, &to, PSP_NET_CH_RELIABLE, PSP_MMO_CTRL_PORT, m, sizeof m);
 }
 
+static uint32_t rate_milli(double v) { return v <= 0 ? 0 : v >= 100.0 ? 100000u : (uint32_t)(v * PSP_MMO_RATE_ONE + 0.5); }
+static void send_rates(srv *s, uint64_t id) {
+    uint8_t m[PSP_MMO_RATES_LEN];
+    psp_mmo_put_hdr(m, MSG_S2C_RATES);
+    psp_mmo_put_u32(m + 8, rate_milli(s->rates.exp));
+    psp_mmo_put_u32(m + 12, rate_milli(s->rates.drop));
+    psp_mmo_put_u32(m + 16, rate_milli(s->rates.rare));
+    psp_mmo_put_u32(m + 20, rate_milli(s->rates.meseta));
+    psp_mmo_put_u32(m + 24, rate_milli(s->rates.type_points));
+    const psp_net_transport *t = psp_net_enet_transport(s->enet);
+    const psp_net_peer to = { { 0 }, id };
+    t->send_packet(t->ctx, &to, PSP_NET_CH_RELIABLE, PSP_MMO_CTRL_PORT, m, sizeof m);
+}
+/* Every player hears the rates again (a reload, the console, the web panel). */
+static void send_rates_all(srv *s) {
+    for (int k = 0; k < MAX_SESSIONS; k++) if (s->sess[k].state == SS_ACTIVE) send_rates(s, s->sess[k].id);
+}
+
 static void kick(srv *s, session *ss, uint32_t reason);
 
 static void on_handshake(srv *s, session *ss, const psp_net_packet *p) {
@@ -234,6 +252,7 @@ static void on_handshake(srv *s, session *ss, const psp_net_packet *p) {
     psp_net_enet_authorize(s->enet, ss->id, 1);
     send_ack(s, ss->id, PSP_MMO_OK);
     send_events(s, ss->id);
+    send_rates(s, ss->id);
     send_text(s, ss->id, PSP_MMO_TEXT_TERMS, s->cfg.terms_path);
     send_text(s, ss->id, PSP_MMO_TEXT_NOTICES, s->cfg.notices_path);
     s->st.handshakes_ok++;
@@ -696,6 +715,7 @@ static void check_configs(srv *s, int force) {
             s->rates = r;
             s->st.reloads++;
             slog(s, "rates: exp %.2f, drop %.2f, rare %.2f, meseta %.2f, type points %.2f", r.exp, r.drop, r.rare, r.meseta, r.type_points);
+            send_rates_all(s);
         } else if (rc == -2) {
             slog(s, "rates: %s missing; keeping %s", s->cfg.rates_path, s->st.reloads ? "the current rates" : "1.0 for all");
         } else {
@@ -768,6 +788,7 @@ loot_rates srv_rates(const srv *s) { return s->rates; }
 int srv_set_rate(srv *s, const char *name, double v) {
     if (loot_rates_set(&s->rates, name, v) != 0) return -1;
     slog(s, "rates: %s set to %.2f", name, v);
+    send_rates_all(s);
     return 0;
 }
 int srv_enemy_count(const srv *s) { return s->loot ? s->loot->n_enemies : 0; }
