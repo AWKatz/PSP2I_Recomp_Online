@@ -220,7 +220,7 @@ Signals:
 
 Config files:
 
-- **`server/config/rates.toml`:** `exp_rate`, `drop_rate`, `rare_drop_rate`, `meseta_rate`, `type_points_rate` (each 0–100, default 1.0).
+- **`server/config/rates.toml`:** `exp_rate`, `drop_rate`, `rare_drop_rate`, `meseta_rate`, `type_points_rate` (each 0–100, default 1.0). The server sends them to every player when they connect and again whenever they change (the file, the console or the web panel). In the game so far: **`exp_rate`** scales the experience every kill gives the party, and **`meseta_rate`** the meseta picked up (the pickup's popup still shows the drop's own amount; shop prices and sales are not scaled). `drop_rate`, `rare_drop_rate` and `type_points_rate` don't reach the game yet, and neither do the drop tables, whose data is a placeholder.
 - **`server/config/drop_tables.json`:**
   - `enemies[]`: `id`, `name`, `exp`, `type_points`, `drop_chance` (0–1), `meseta` `[min, max]`, `items[]`, `rares[]`.
     - each `items[]` entry is either `{id, name, weight}` or `{meseta: true, weight}`;
