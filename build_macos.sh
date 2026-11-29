@@ -5,8 +5,11 @@ cmake -S psprecomp -B build/recomp -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build/recomp --target allegrexrecomp -j 4
 mkdir -p build/gen
 G=build/gen/recomp_funcs.c
-if [[ ! -f $G || EBOOT.BIN -nt $G || port/hooks.txt -nt $G || port/fixes.txt -nt $G || port/switches.txt -nt $G ]]; then
-    build/recomp/tools/allegrexrecomp/allegrexrecomp emit EBOOT.BIN build/gen recomp --hooks port/hooks.txt --fixes port/fixes.txt --switches port/switches.txt
+# The game's EBOOT.BIN: in the repository's top folder, or else the one in the game folder
+EB=EBOOT.BIN
+[[ -f $EB ]] || EB=build/PSP2i_macOS/EBOOT.BIN
+if [[ ! -f $G || $EB -nt $G || port/hooks.txt -nt $G || port/fixes.txt -nt $G || port/switches.txt -nt $G ]]; then
+    build/recomp/tools/allegrexrecomp/allegrexrecomp emit $EB build/gen recomp --hooks port/hooks.txt --fixes port/fixes.txt --switches port/switches.txt
 fi
 # ./build_macos.sh             the game with online play, and the server (there is no offline build)
 # Everything needed to play ends up in build/PSP2i_macOS/; put your EBOOT.BIN, game .iso
