@@ -19,6 +19,7 @@
 #include "charswap.h"
 #include "infra.h"
 #include "lobby.h"
+#include "rewards.h"
 #include "party_ui.h"
 
 #include <psprecomp/net.h>
@@ -28,6 +29,7 @@
 #include <psprecomp/toml_lite.h>
 
 #include <stdio.h>
+#include <stdlib.h>
 
 #define DEFAULT_PORT 29001
 
@@ -43,6 +45,10 @@ void mmo_client_init(const char *base) {
     else psp_net_log("mmo: read %s", path);
 
     const char *ip = toml_get_str(&doc, "server_ip", "");
+    {   /* PSP2I_SERVER_IP: another server for this run only (testing), client_config.toml unchanged */
+        const char *e = getenv("PSP2I_SERVER_IP");
+        if (e && *e) { psp_net_log("mmo: PSP2I_SERVER_IP: using server %s for this run", e); ip = e; }
+    }
     long long port = toml_get_int(&doc, "server_port", DEFAULT_PORT);
     const int lan = toml_get_bool(&doc, "lan_discovery", 1);
     const int local_first = toml_get_bool(&doc, "try_local_first", 0);
@@ -52,6 +58,7 @@ void mmo_client_init(const char *base) {
     party_ui_init(toml_get_bool(&doc, "party_finder", 1));
     charswap_init(base);                       /* F2 > CHARACTER: character_backup.txt here */
     lobby_init();
+    rewards_init();                            /* the server's rates (research: PSP2I_REWARD_TRACE) */
     if (port < 1 || port > 65535) { psp_net_log("mmo: server_port %lld out of range, using %d", port, DEFAULT_PORT); port = DEFAULT_PORT; }
     char found[64];
     /* Discovery: with no server_ip (lan_discovery), or before a set one (try_local_first). The

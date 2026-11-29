@@ -64,3 +64,6 @@
 0x08A2B940   # lobby: a check 0x08A2594C makes before sending (logged on change)
 0x08CB687C   # TPspNpMatching2: send a lobby packet to one member, 0 = all (logged on change)
 0x089F9A14   # area type is a town (category 2)? -- decides whether entering an area starts the item system (weapon models); passed with WEAPONS IN THE LOBBY (host/lobby.c)
+0x0882F86C   # session server: add a kill's experience to a member's record (player, gain, source): scaled by the server's experience rate (host/rewards.c)
+0x0882F550   # session server: change a member's meseta (player, delta, cap): pickups scaled by the server's meseta rate (host/rewards.c)
+0x08821EB8   # session record: meseta +244 += delta, capped; logged with PSP2I_REWARD_TRACE=1 (host/rewards.c)

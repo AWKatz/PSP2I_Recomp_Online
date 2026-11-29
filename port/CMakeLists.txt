@@ -73,7 +73,7 @@ if(BUILD_DEDICATED_SERVER)   # the dedicated server, next to the game
 endif()
 target_link_libraries(psp2i PRIVATE psprecomp psp2i_savecrypt)
 if(ENABLE_MMO_NET)   # psprecomp's option: the MMO client (client_config.toml next to the exe)
-    target_sources(psp2i PRIVATE host/mmo_client.c host/party_ui.c host/charswap.c host/lobby.c host/infra.c)
+    target_sources(psp2i PRIVATE host/mmo_client.c host/party_ui.c host/charswap.c host/lobby.c host/infra.c host/rewards.c)
 endif()
 
 if(MSVC)

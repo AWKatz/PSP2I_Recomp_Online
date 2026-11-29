@@ -73,6 +73,7 @@ add_library(main SHARED
     ${PORT}/host/charswap.c
     ${PORT}/host/lobby.c
     ${PORT}/host/infra.c
+    ${PORT}/host/rewards.c
     ${PORT}/host/gamelog.c
     ${PORT}/host/logfile.c
     ${GAME_SOURCES})
