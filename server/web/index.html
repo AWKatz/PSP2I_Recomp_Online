@@ -120,7 +120,7 @@
     </section>
 
     <!-- Drop tables -->
-    <section id="tab-drops" class="tab" hidden>
+    <section id="tab-drops" class="tab fill" hidden>
       <div class="card">
         <div class="row between">
           <h2>Drop tables</h2>
@@ -136,10 +136,12 @@
         <div class="cols">
           <div>
             <h3>Overview</h3>
-            <table class="grid small">
-              <thead id="drop-head"><tr><th>ID</th><th>Enemy</th><th>EXP</th><th>Drop %</th><th>Items</th><th>Rares</th></tr></thead>
-              <tbody id="drop-table"></tbody>
-            </table>
+            <div class="scroll">
+              <table class="grid small">
+                <thead id="drop-head"><tr><th>ID</th><th>Enemy</th><th>EXP</th><th>Drop %</th><th>Items</th><th>Rares</th></tr></thead>
+                <tbody id="drop-table"></tbody>
+              </table>
+            </div>
           </div>
           <div>
             <h3>JSON <span class="muted">(validated before it is saved; the item names beside the codes are for reading: edit the codes)</span></h3>
@@ -150,7 +152,7 @@
     </section>
 
     <!-- Item spawner -->
-    <section id="tab-items" class="tab" hidden>
+    <section id="tab-items" class="tab fill" hidden>
       <div class="card">
         <h2>Item spawner</h2>
         <p class="muted">Drops an item where a player stands, for everyone in that area (each player gets their own, as with any drop), in a field or mission. In a party, the party's host makes the drop: their game runs the area.</p>
@@ -170,10 +172,12 @@
           <div class="row"><span id="spawn-count-n" class="muted"></span><input id="spawn-q" type="search" placeholder="Filter by name, kind, source or code"></div>
         </div>
         <p class="muted small">Click an item to pick it. Every item the game has a name for, with the game's own names; "From" shows the Visiphone password or the area drop tables that also give it.</p>
-        <table class="grid small">
-          <thead><tr><th>Item</th><th>Kind</th><th>From</th><th>Code</th></tr></thead>
-          <tbody id="spawn-items"></tbody>
-        </table>
+        <div class="scroll">
+          <table class="grid small">
+            <thead><tr><th>Item</th><th>Kind</th><th>From</th><th>Code</th></tr></thead>
+            <tbody id="spawn-items"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -191,13 +195,15 @@
     </section>
 
     <!-- Audit -->
-    <section id="tab-audit" class="tab" hidden>
+    <section id="tab-audit" class="tab fill" hidden>
       <div class="card">
         <div class="row between"><h2>Audit log</h2><input id="audit-q" type="search" placeholder="Search admin, action, target, details"></div>
-        <table class="grid small">
-          <thead><tr><th>Time</th><th>Admin</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
-          <tbody id="audit"></tbody>
-        </table>
+        <div class="scroll">
+          <table class="grid small">
+            <thead><tr><th>Time</th><th>Admin</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
+            <tbody id="audit"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 

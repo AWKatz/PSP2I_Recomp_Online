@@ -69,7 +69,7 @@ body.nav-collapsed #side-toggle svg { transform: rotate(180deg); }
 body.nav-collapsed nav button, body.nav-collapsed .side-bottom button { justify-content: center; padding: 10px 0; }
 body.nav-collapsed nav .sec { display: block; height: 1px; padding: 0; margin: 10px 8px; background: var(--line); font-size: 0; }
 
-main { padding: 20px; max-width: 1400px; margin: 0 auto; }
+main { padding: 16px; }
 @media (max-width: 800px) { .side { position: fixed; } .shell > main { margin-left: 64px; } }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 16px; }
 .card.narrow { max-width: 560px; }
@@ -120,3 +120,20 @@ dialog::backdrop { background: rgba(0,0,0,.6); }
 label.check { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 tr.pick { cursor: pointer; } tr.pick:hover td { background: var(--panel2); }
 .rate.off input { opacity: .45; cursor: not-allowed; }
+
+/* Tall pages (Item Spawner, Drop Tables, Audit Log): the page fills the window, its controls stay
+ * at the top, and its tables scroll in their own box with the column headings pinned. */
+.tab.fill:not([hidden]) { height: calc(100vh - 32px); display: flex; flex-direction: column; }
+.tab.fill > .card { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-bottom: 0; }
+.tab.fill .cols { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); }
+.tab.fill .cols > div { display: flex; flex-direction: column; min-height: 0; }
+.tab.fill textarea#drop-json { flex: 1; min-height: 0; }
+.scroll { flex: 1; min-height: 0; overflow: auto; border-top: 1px solid var(--line); }
+.scroll table.grid { margin-top: 0; }
+.scroll table.grid thead th { position: sticky; top: 0; z-index: 1; background: var(--panel); }
+/* narrow or short windows: the page scrolls as a whole again, each table in a shorter box */
+@media (max-width: 800px), (max-height: 560px) {
+  .tab.fill:not([hidden]) { height: auto; display: block; }
+  .scroll { max-height: 70vh; }
+  .tab.fill textarea#drop-json { min-height: 420px; }
+}
