@@ -10,6 +10,7 @@
 #include <psprecomp/net_proto.h>
 
 #include <stdarg.h>
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -83,6 +84,19 @@ struct srv {
     room        rooms[MAX_ROOMS];
     uint64_t    next_room_id;
     uint32_t    events;
+    /* drop tables a game is sending (MSG_C2S_DROP_TABLE, in parts) */
+    struct {
+        uint64_t from;                    /* the session; 0 = free */
+        char     key[PSP_MMO_DROP_KEY_LEN];
+        int      n_e, n_l, got_e, got_l;  /* -1 total: that part not seen yet */
+        int      has_names;
+        char     names[PSP_MMO_DROP_MAX_RECORDS][PSP_MMO_DROP_NAME_LEN];
+        uint8_t  e[PSP_MMO_DROP_MAX_RECORDS * PSP_MMO_DROP_ENEMY_LEN];
+        uint8_t  l[PSP_MMO_DROP_MAX_RECORDS * PSP_MMO_DROP_LIST_LEN];
+        uint64_t started_ms;
+    } capture[4];
+    uint32_t next_spawn;
+    char     spawn_last[200];
 };
 
 static void slog(srv *s, const char *fmt, ...) {
@@ -200,6 +214,144 @@ static void send_rates_all(srv *s) {
     for (int k = 0; k < MAX_SESSIONS; k++) if (s->sess[k].state == SS_ACTIVE) send_rates(s, s->sess[k].id);
 }
 
+/* ---- drop tables: the game's, kept in drop_tables.json, and sent back ---- */
+
+/* Every area in the drop tables, to one player: a reset, then each area in parts. */
+static void send_drop_tables(srv *s, uint64_t id) {
+    const psp_net_transport *t = psp_net_enet_transport(s->enet);
+    const psp_net_peer to = { { 0 }, id };
+    uint8_t m[PSP_MMO_DROP_HDR_LEN + PSP_MMO_DROP_LIST_PER_MSG * PSP_MMO_DROP_LIST_LEN];
+    memset(m, 0, PSP_MMO_DROP_HDR_LEN);
+    psp_mmo_put_hdr(m, MSG_S2C_DROP_TABLE);
+    m[40] = PSP_MMO_DROP_PART_RESET;
+    t->send_packet(t->ctx, &to, PSP_NET_CH_RELIABLE, PSP_MMO_CTRL_PORT, m, PSP_MMO_DROP_HDR_LEN);
+    for (int a = 0; s->loot && a < s->loot->n_areas; a++) {
+        const loot_area *ar = &s->loot->areas[a];
+        for (int part = 0; part < 2; part++) {
+            const int total = part ? ar->n_l : ar->n_e, rec = part ? PSP_MMO_DROP_LIST_LEN : PSP_MMO_DROP_ENEMY_LEN;
+            const int per = part ? PSP_MMO_DROP_LIST_PER_MSG : PSP_MMO_DROP_ENEMIES_PER_MSG;
+            const uint8_t *src = part ? ar->l : ar->e;
+            for (int first = 0; first < total || (first == 0 && total == 0); first += per) {
+                const int n = total - first < per ? total - first : per;
+                memset(m, 0, PSP_MMO_DROP_HDR_LEN);
+                psp_mmo_put_hdr(m, MSG_S2C_DROP_TABLE);
+                memcpy(m + 8, ar->key, strlen(ar->key) < PSP_MMO_DROP_KEY_LEN ? strlen(ar->key) : PSP_MMO_DROP_KEY_LEN - 1);
+                m[40] = (uint8_t)part;
+                psp_mmo_put_u16(m + 42, (uint16_t)total);
+                psp_mmo_put_u16(m + 44, (uint16_t)first);
+                psp_mmo_put_u16(m + 46, (uint16_t)n);
+                if (n > 0) memcpy(m + PSP_MMO_DROP_HDR_LEN, src + (size_t)first * (size_t)rec, (size_t)n * (size_t)rec);
+                t->send_packet(t->ctx, &to, PSP_NET_CH_RELIABLE, PSP_MMO_CTRL_PORT, m, (uint32_t)(PSP_MMO_DROP_HDR_LEN + n * rec));
+                if (total == 0) break;
+            }
+        }
+    }
+}
+static void send_drop_tables_all(srv *s) {
+    for (int k = 0; k < MAX_SESSIONS; k++) if (s->sess[k].state == SS_ACTIVE) send_drop_tables(s, s->sess[k].id);
+}
+
+/* A part of an area's tables from a game; a whole area goes into drop_tables.json unless
+ * that area is there already (edited or not). The file's reload then sends it to everyone. */
+static void on_drop_table(srv *s, session *ss, const psp_net_packet *p) {
+    if (p->len < PSP_MMO_DROP_HDR_LEN || !s->cfg.drop_tables_path) return;
+    const uint8_t *d = p->data;
+    const int part = d[40];
+    if (part != PSP_MMO_DROP_PART_ENEMIES && part != PSP_MMO_DROP_PART_LIST && part != PSP_MMO_DROP_PART_NAMES &&
+        part != PSP_MMO_DROP_PART_PRESENT) return;
+    char key[PSP_MMO_DROP_KEY_LEN];
+    memcpy(key, d + 8, sizeof key);
+    key[sizeof key - 1] = 0;
+    for (const char *c = key; *c; c++) if (!isalnum((unsigned char)*c) && *c != '-') return;   /* "T21-Z8100-1A2B3C4D" */
+    if (part == PSP_MMO_DROP_PART_PRESENT) {   /* the enemies the area uses: kept with the area, for the panel */
+        const int n = psp_mmo_get_u16(d + 46);
+        if (n > 255 || p->len < (uint32_t)(PSP_MMO_DROP_HDR_LEN + n) || !s->loot || !loot_area_find(s->loot, key)) return;
+        char err[320] = "";
+        const int rc = loot_merge_present(s->cfg.drop_tables_path, key, d + PSP_MMO_DROP_HDR_LEN, n, err, sizeof err);
+        if (rc > 0) slog(s, "drop tables: area %s: the enemies it uses updated (%d reported by '%s')", key, n, ss->name);
+        else if (rc < 0) slog(s, "drop tables: area %s: %s", key, err);
+        return;
+    }
+    if (!key[0] || (s->loot && loot_area_find(s->loot, key))) return;                         /* known: nothing to keep */
+    const int total = psp_mmo_get_u16(d + 42), first = psp_mmo_get_u16(d + 44), n = psp_mmo_get_u16(d + 46);
+    const int rec = part == PSP_MMO_DROP_PART_LIST ? PSP_MMO_DROP_LIST_LEN : part == PSP_MMO_DROP_PART_NAMES ? PSP_MMO_DROP_NAME_LEN
+                                                                                                         : PSP_MMO_DROP_ENEMY_LEN;
+    if (total > PSP_MMO_DROP_MAX_RECORDS || first + n > total || p->len < (uint32_t)(PSP_MMO_DROP_HDR_LEN + n * rec)) return;
+    int c = -1;
+    for (int i = 0; i < 4; i++) if (s->capture[i].from == ss->id && !strcmp(s->capture[i].key, key)) c = i;
+    for (int i = 0; c < 0 && i < 4; i++)   /* a free one, or one abandoned for a minute */
+        if (!s->capture[i].from || s->now_ms - s->capture[i].started_ms > 60000) c = i;
+    if (c < 0) return;
+    if (s->capture[c].from != ss->id || strcmp(s->capture[c].key, key)) {
+        s->capture[c].from = ss->id;
+        snprintf(s->capture[c].key, sizeof s->capture[c].key, "%s", key);
+        s->capture[c].n_e = s->capture[c].n_l = -1;
+        s->capture[c].got_e = s->capture[c].got_l = 0;
+        s->capture[c].has_names = 0;
+        s->capture[c].started_ms = s->now_ms;
+    }
+    if (part == PSP_MMO_DROP_PART_NAMES) {
+        memcpy(s->capture[c].names[first], d + PSP_MMO_DROP_HDR_LEN, (size_t)n * PSP_MMO_DROP_NAME_LEN);
+        for (int i = first; i < first + n; i++) s->capture[c].names[i][PSP_MMO_DROP_NAME_LEN - 1] = 0;
+        s->capture[c].has_names = 1;
+        return;
+    }
+    if (part) { s->capture[c].n_l = total; memcpy(s->capture[c].l + (size_t)first * (size_t)rec, d + PSP_MMO_DROP_HDR_LEN, (size_t)n * (size_t)rec); s->capture[c].got_l += n; }
+    else      { s->capture[c].n_e = total; memcpy(s->capture[c].e + (size_t)first * (size_t)rec, d + PSP_MMO_DROP_HDR_LEN, (size_t)n * (size_t)rec); s->capture[c].got_e += n; }
+    if (s->capture[c].n_e < 0 || s->capture[c].n_l < 0 || s->capture[c].got_e < s->capture[c].n_e || s->capture[c].got_l < s->capture[c].n_l) return;
+    char *json = loot_area_json(key, s->capture[c].e, s->capture[c].n_e, s->capture[c].l, s->capture[c].n_l,
+                                s->capture[c].has_names ? (const char (*)[24])s->capture[c].names : NULL);
+    char err[320] = "";
+    const int rc = json ? loot_add_area(s->cfg.drop_tables_path, key, json, err, sizeof err) : -1;
+    free(json);
+    s->capture[c].from = 0;
+    if (rc > 0) slog(s, "drop tables: area %s (%d enemies, %d in its list) from '%s' added to %s", key, s->capture[c].n_e,
+                     s->capture[c].n_l, ss->name, s->cfg.drop_tables_path);
+    else if (rc < 0) slog(s, "drop tables: area %s from '%s' not added: %s", key, ss->name, err[0] ? err : "out of memory");
+}
+
+/* ---- the item spawner ---- */
+
+int srv_spawn_item(srv *s, uint64_t sid, const uint8_t code[4], int count, char *host, size_t cap) {
+    session *t = find(s, sid);
+    if (!t || t->state != SS_ACTIVE) return -1;
+    session *h = t;   /* in a party: its leader's game runs the area's session */
+    if (t->party_role && t->party_role != PSP_MMO_PARTY_LEADER)
+        for (int i = 0; i < MAX_SESSIONS; i++)
+            if (s->sess[i].state == SS_ACTIVE && !memcmp(s->sess[i].mac, t->party_leader, 6)) { h = &s->sess[i]; break; }
+    if (count < 1) count = 1;
+    if (count > PSP_MMO_SPAWN_MAX) count = PSP_MMO_SPAWN_MAX;
+    uint8_t m[PSP_MMO_SPAWN_ITEM_LEN];
+    memset(m, 0, sizeof m);
+    psp_mmo_put_hdr(m, MSG_S2C_SPAWN_ITEM);
+    memcpy(m + 8, code, 4);
+    m[12] = (uint8_t)count;
+    psp_mmo_put_u32(m + 16, ++s->next_spawn);
+    const psp_net_transport *tr = psp_net_enet_transport(s->enet);
+    const psp_net_peer to = { { 0 }, h->id };
+    tr->send_packet(tr->ctx, &to, PSP_NET_CH_RELIABLE, PSP_MMO_CTRL_PORT, m, sizeof m);
+    snprintf(host, cap, "%s", h->name);
+    slog(s, "spawn: %d x item %02X%02X%02X%02X for '%s', by its host '%s' (request %u)", count, code[0], code[1], code[2], code[3],
+         t->name, h->name, s->next_spawn);
+    return 0;
+}
+const char *srv_spawn_last(const srv *s) { return s->spawn_last; }
+
+static void on_spawn_result(srv *s, session *ss, const psp_net_packet *p) {
+    if (p->len < PSP_MMO_SPAWN_RESULT_LEN) return;
+    const uint32_t id = psp_mmo_get_u32(p->data + 8);
+    const int n = p->data[12], st = p->data[13];
+    snprintf(s->spawn_last, sizeof s->spawn_last, "request %u: %s", id,
+             st == PSP_MMO_SPAWN_OK ? "dropped" : st == PSP_MMO_SPAWN_NOT_FIELD ? "not dropped: the host isn't in a field or mission"
+                                                 : "not dropped: that game doesn't run the area (not the party's host)");
+    if (st == PSP_MMO_SPAWN_OK) {
+        char tail[48];
+        snprintf(tail, sizeof tail, " (%d by '%s')", n, ss->name);
+        strncat(s->spawn_last, tail, sizeof s->spawn_last - strlen(s->spawn_last) - 1);
+    }
+    slog(s, "spawn: %s", s->spawn_last);
+}
+
 static void kick(srv *s, session *ss, uint32_t reason);
 
 static void on_handshake(srv *s, session *ss, const psp_net_packet *p) {
@@ -253,6 +405,7 @@ static void on_handshake(srv *s, session *ss, const psp_net_packet *p) {
     send_ack(s, ss->id, PSP_MMO_OK);
     send_events(s, ss->id);
     send_rates(s, ss->id);
+    send_drop_tables(s, ss->id);
     send_text(s, ss->id, PSP_MMO_TEXT_TERMS, s->cfg.terms_path);
     send_text(s, ss->id, PSP_MMO_TEXT_NOTICES, s->cfg.notices_path);
     s->st.handshakes_ok++;
@@ -698,8 +851,9 @@ static void check_configs(srv *s, int force) {
             loot_free(s->loot);                       /* single-threaded: swap between ticks */
             s->loot = t;
             s->st.reloads++;
-            slog(s, "drop tables: %s: %d enemies, %d missions (version %d)", s->cfg.drop_tables_path,
-                 t->n_enemies, t->n_missions, t->version);
+            slog(s, "drop tables: %s: %d areas, %d enemies, %d missions (version %d)", s->cfg.drop_tables_path,
+                 t->n_areas, t->n_enemies, t->n_missions, t->version);
+            send_drop_tables_all(s);
         } else {
             s->st.reload_errors++;
             slog(s, "drop tables: %s; %s", ds ? err : "file missing",
@@ -884,6 +1038,8 @@ static void on_packet(const psp_net_packet *p, void *u) {
     /* Active players: game traffic is relayed by the transport; control
      * messages are handled here. */
     if (type == MSG_C2S_ENEMY_KILLED) on_kill(s, ss, p);
+    else if (type == MSG_C2S_DROP_TABLE) on_drop_table(s, ss, p);
+    else if (type == MSG_C2S_SPAWN_RESULT) on_spawn_result(s, ss, p);
     else if (type == MSG_C2S_PARTY_STATE) on_party_state(s, ss, p);
     else if (type == MSG_C2S_PARTY_LIST_REQ) on_party_list_req(s, ss);
     else if (type == MSG_C2S_PARTY_WARP) on_party_warp(s, ss, p);

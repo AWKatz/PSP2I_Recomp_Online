@@ -27,6 +27,10 @@ enum {
     MSG_S2C_SERVER_EVENTS = 0x8021,   /* the active seasonal events / lobby themes */
     MSG_S2C_SERVER_TEXT   = 0x8022,   /* the server's Terms of Use / Notices text, in parts */
     MSG_S2C_RATES         = 0x8023,   /* the server's reward multipliers, on joining and whenever they change */
+    MSG_C2S_DROP_TABLE    = 0x0050,   /* an area's drop tables as the game loaded them (in parts) */
+    MSG_S2C_DROP_TABLE    = 0x8050,   /* the drop tables to use instead, by area (in parts; a reset first) */
+    MSG_S2C_SPAWN_ITEM    = 0x8051,   /* to a party's host: drop this item in the area, for everyone there */
+    MSG_C2S_SPAWN_RESULT  = 0x0051,   /* the host: how a spawn went */
     MSG_C2S_PARTY_STATE   = 0x0030,   /* my party role (Multi Mode), whenever it changes */
     MSG_C2S_PARTY_LIST_REQ = 0x0031,  /* send me the party directory */
     MSG_S2C_PARTY_LIST    = 0x8030,   /* the party directory: every party a leader is hosting */
@@ -112,6 +116,25 @@ enum { PSP_MMO_EVENTS_LEN = 8 + 4 };
 /* MSG_S2C_RATES: hdr, then each multiplier in thousandths (u32; 1000 = 1.0): experience,
  * drops, rare drops, meseta, type points */
 enum { PSP_MMO_RATES_LEN = 8 + 5 * 4, PSP_MMO_RATE_ONE = 1000 };
+/* MSG_C2S_DROP_TABLE / MSG_S2C_DROP_TABLE: hdr, the area's key (32 bytes, NUL-padded: "T<area
+ * type>-Z<zone>-<CRC-32 of the game's own tables, hex>"), u8 part, u8 0, u16 total records,
+ * u16 first record, u16 records here, then the records as the game keeps them: part 0 the
+ * enemies (e.unr, 42 bytes each), part 1 the area's list (a.unr, 24 bytes each). The game's
+ * part 3, sent first: the enemies' names (24 bytes each, NUL-padded; the game's internal
+ * names, in the enemies' order). The game's part 4: the enemy ids the area uses (1 byte each),
+ * whenever they change. The server's part 2 (no records) is a reset: forget every area it sent
+ * before; then all its areas. */
+enum { PSP_MMO_DROP_KEY_LEN = 32, PSP_MMO_DROP_HDR_LEN = 8 + 32 + 8,
+       PSP_MMO_DROP_ENEMY_LEN = 42, PSP_MMO_DROP_LIST_LEN = 24,
+       PSP_MMO_DROP_ENEMIES_PER_MSG = 40, PSP_MMO_DROP_LIST_PER_MSG = 80, PSP_MMO_DROP_MAX_RECORDS = 255,
+       PSP_MMO_DROP_PART_ENEMIES = 0, PSP_MMO_DROP_PART_LIST = 1, PSP_MMO_DROP_PART_RESET = 2,
+       PSP_MMO_DROP_PART_NAMES = 3, PSP_MMO_DROP_NAME_LEN = 24, PSP_MMO_DROP_NAMES_PER_MSG = 80,
+       PSP_MMO_DROP_PART_PRESENT = 4 };
+/* MSG_S2C_SPAWN_ITEM: hdr, the item code (4 bytes, as the game keeps it), u8 count (1..20),
+ * 3 bytes 0, u32 request id. MSG_C2S_SPAWN_RESULT: hdr, u32 request id, u8 dropped (how many),
+ * u8 status (PSP_MMO_SPAWN_*), 2 bytes 0. */
+enum { PSP_MMO_SPAWN_ITEM_LEN = 8 + 4 + 4 + 4, PSP_MMO_SPAWN_RESULT_LEN = 8 + 4 + 4, PSP_MMO_SPAWN_MAX = 20,
+       PSP_MMO_SPAWN_OK = 0, PSP_MMO_SPAWN_NOT_HOST = 1, PSP_MMO_SPAWN_NOT_FIELD = 2 };
 
 /* MSG_C2S_ENEMY_KILLED: hdr, enemy id u32, mission id u32, x/y/z f32 */
 enum { PSP_MMO_ENEMY_KILLED_LEN = 8 + 4 + 4 + 12 };

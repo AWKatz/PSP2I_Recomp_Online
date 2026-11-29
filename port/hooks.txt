@@ -65,5 +65,6 @@
 0x08CB687C   # TPspNpMatching2: send a lobby packet to one member, 0 = all (logged on change)
 0x089F9A14   # area type is a town (category 2)? -- decides whether entering an area starts the item system (weapon models); passed with WEAPONS IN THE LOBBY (host/lobby.c)
 0x0882F86C   # session server: add a kill's experience to a member's record (player, gain, source): scaled by the server's experience rate (host/rewards.c)
-0x0882F550   # session server: change a member's meseta (player, delta, cap): pickups scaled by the server's meseta rate (host/rewards.c)
-0x08821EB8   # session record: meseta +244 += delta, capped; logged with PSP2I_REWARD_TRACE=1 (host/rewards.c)
+0x0881FA50   # the game's rand(n): the drop lottery's rolls scaled by the server's drop / rare drop rates (host/rewards.c)
+0x08ABD6B4   # the drop lottery's roll (lottery, out item, enemy): a meseta drop's amount scaled by the server's meseta rate (host/rewards.c)
+0x0886C91C   # session server: an enemy's drop (session, enemy, level, block, ..., x y z): the item spawner calls it; a real one gives the spawner the area's session (host/rewards.c)

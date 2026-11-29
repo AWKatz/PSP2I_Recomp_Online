@@ -1,6 +1,7 @@
 /* The Multi Mode lobby: see lobby.h. The addresses are the game's (EBOOT
  * 0x08804000+); each hook is listed in port/hooks.txt. */
 #include "lobby.h"
+#include "rewards.h"
 
 #include <psprecomp/cpu.h>
 #include <psprecomp/dispatch.h>
@@ -122,6 +123,7 @@ int  lobby_weapons(void) { return g_weapons; }
 
 static void hook_area_update(void (*original)(void)) {
     reenter_step();
+    rewards_frame();                                       /* drop tables: loaded on entering an area, sent, applied */
     psp_net_mmo_warp w;
     if (psp_net_mmo_take_warp(&w)) {                       /* the leader's choice, with the party's lobby options */
         if (w.flags & PSP_MMO_WARP_OPTIONS) g_weapons = (w.flags & PSP_MMO_WARP_WEAPONS) != 0;

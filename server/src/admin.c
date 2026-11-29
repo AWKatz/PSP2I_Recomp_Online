@@ -153,6 +153,25 @@ int admin_announce(admin_ctx *a, const char *actor, const char *text, uint32_t r
     return say(msg, cap, 0, "announced to %d player%s", n < 0 ? 0 : n, n == 1 ? "" : "s");
 }
 
+int admin_spawn(admin_ctx *a, const char *actor, uint64_t session, const char *code_hex, int count, char *msg, size_t cap) {
+    uint8_t code[4];
+    if (!code_hex || strlen(code_hex) != 8) return say(msg, cap, -1, "the item code must be 8 hex digits (as the game keeps it)");
+    for (int i = 0; i < 4; i++) {
+        unsigned x;
+        char two[3] = { code_hex[2 * i], code_hex[2 * i + 1], 0 };
+        if (!isxdigit((unsigned char)two[0]) || !isxdigit((unsigned char)two[1]) || sscanf(two, "%2x", &x) != 1)
+            return say(msg, cap, -1, "the item code must be 8 hex digits (as the game keeps it)");
+        code[i] = (uint8_t)x;
+    }
+    if (count < 1 || count > PSP_MMO_SPAWN_MAX) return say(msg, cap, -1, "count must be 1..%d", PSP_MMO_SPAWN_MAX);
+    char host[64] = "", target[24], what[40];
+    if (srv_spawn_item(a->s, session, code, count, host, sizeof host) != 0) return say(msg, cap, -1, "no player in session %llu", (unsigned long long)session);
+    snprintf(target, sizeof target, "session:%llu", (unsigned long long)session);
+    snprintf(what, sizeof what, "%d x %s", count, code_hex);
+    audit(a, actor, "spawn", target, "item", what, "host", host);
+    return say(msg, cap, 0, "sent to %s's game: %d x %s drops where they are, if they're in a field or mission", host, count, code_hex);
+}
+
 int admin_set_event(admin_ctx *a, const char *actor, const char *name, int on, char *msg, size_t cap) {
     if (srv_set_event(a->s, name, on) != 0) {
         char list[128] = "";
@@ -218,6 +237,7 @@ static const char HELP[] =
     "/rates\n"
     "/reload drops|rates|all\n"
     "/event <name> on|off             /events lists them\n"
+    "/spawn <session> <code> [n]      drop an item (8 hex digits) where a player is\n"
     "/audit [text]                    the last 15 audit entries (matching text)\n"
     "/shutdown\n"
     "/help";
@@ -312,6 +332,11 @@ int admin_exec(admin_ctx *a, const char *actor, const char *line, char *out, siz
         int64_t col = peek_word(p, word, sizeof word) ? admin_parse_color(word) : -1;
         if (col >= 0) next_word(&p); else col = 0xFFD84A;   /* default: yellow */
         return admin_announce(a, actor, rest(&p), (uint32_t)col, out, cap);
+    }
+    if (!strcmp(cmd, "spawn")) {
+        char *sess = next_word(&p), *code = next_word(&p), *cnt = next_word(&p);
+        if (!sess || !code) return say(out, cap, -1, "usage: /spawn <session> <item code, 8 hex digits> [count]");
+        return admin_spawn(a, actor, strtoull(sess, NULL, 10), code, cnt ? atoi(cnt) : 1, out, cap);
     }
     if (!strcmp(cmd, "setrate")) {
         char *n = next_word(&p), *v = next_word(&p), *end = NULL;

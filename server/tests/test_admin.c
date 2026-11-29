@@ -62,7 +62,7 @@ static void *server_main(void *u) {
 
 /* ---- HTTP client ---- */
 static uint16_t g_port;
-typedef struct { int code; char body[65536]; char head[4096]; } resp;
+typedef struct { int code; char body[262144]; char head[4096]; } resp;
 static int http(const char *method, const char *path, const char *token, const char *body, resp *r) {
     memset(r, 0, sizeof *r);
     const int fd = socket(AF_INET, SOCK_STREAM, 0);
@@ -73,13 +73,13 @@ static int http(const char *method, const char *path, const char *token, const c
     struct timeval tv = { 5, 0 };
     setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof tv);
     if (connect(fd, (struct sockaddr *)&a, sizeof a) != 0) { close(fd); return -1; }
-    static char req[70000];
+    static char req[300000];
     const size_t bl = body ? strlen(body) : 0;
     int n = snprintf(req, sizeof req, "%s %s HTTP/1.1\r\nHost: localhost\r\n%s%s%sContent-Length: %zu\r\n\r\n", method, path,
                      token ? "Authorization: Bearer " : "", token ? token : "", token ? "\r\n" : "", bl);
     if (bl) { memcpy(req + n, body, bl); n += (int)bl; }
     send(fd, req, (size_t)n, 0);
-    static char buf[80000];
+    static char buf[300000];
     size_t got = 0;
     for (;;) {
         const ssize_t k = recv(fd, buf + got, sizeof buf - 1 - got, 0);
@@ -111,7 +111,9 @@ static void json_str(const char *body, const char *key, char *out, size_t cap) {
 /* ---- game client ---- */
 typedef struct {
     psp_net_enet *e;
-    int acked, rewards, drops, rares, notices, events_msgs;
+    int acked, rewards, drops, rares, notices, events_msgs, spawns;
+    uint8_t last_spawn[4];
+    int last_spawn_count;
     uint32_t status, last_rgb, last_events;
     char last_notice[PSP_MMO_NOTICE_TEXT_LEN + 1];
 } client;
@@ -128,6 +130,7 @@ static void cl_rx(const psp_net_packet *p, void *u) {
         memcpy(c->last_notice, p->data + 12, PSP_MMO_NOTICE_TEXT_LEN);
         break;
     case MSG_S2C_SERVER_EVENTS: c->events_msgs++; c->last_events = psp_mmo_get_u32(p->data + 8); break;
+    case MSG_S2C_SPAWN_ITEM: c->spawns++; memcpy(c->last_spawn, p->data + 8, 4); c->last_spawn_count = p->data[12]; break;
     }
 }
 static void cl_pump(client *c, unsigned ms) {
@@ -245,12 +248,39 @@ int main(void) {
     cl_pump(&c, 150);
     CHECK(c.events_msgs == 2 && c.last_events == 1u << 2);
     CHECK(http("POST", "/api/v1/events", tok, "{\"name\":\"easter\",\"on\":true}", &r) == 400);
+    /* the item spawner: to the player's game (no party: its own) */
+    {
+        srv_player pl[4];
+        const int np = srv_players(g_s, pl, 4);
+        char body[160];
+        snprintf(body, sizeof body, "{\"session\":%llu,\"item\":\"01022503\",\"count\":3}", np ? (unsigned long long)pl[0].session : 0ull);
+        CHECK(np >= 1 && http("POST", "/api/v1/spawn", tok, body, &r) == 200);
+        cl_pump(&c, 150);
+        CHECK(c.spawns == 1 && c.last_spawn[0] == 0x01 && c.last_spawn[1] == 0x02 && c.last_spawn[2] == 0x25 && c.last_spawn[3] == 0x03 &&
+              c.last_spawn_count == 3);
+        snprintf(body, sizeof body, "{\"session\":%llu,\"item\":\"0102250\"}", np ? (unsigned long long)pl[0].session : 0ull);
+        CHECK(http("POST", "/api/v1/spawn", tok, body, &r) == 400 && strstr(r.body, "8 hex digits"));
+        CHECK(http("POST", "/api/v1/spawn", tok, "{\"session\":999999,\"item\":\"01022503\"}", &r) == 400);
+    }
 
     /* drop tables editor */
     CHECK(http("POST", "/api/v1/drop_tables", tok, "{\"enemies\":[{\"id\":5,,}]}", &r) == 400 && strstr(r.body, "line 1, column"));
     CHECK(http("POST", "/api/v1/drop_tables", tok, "{\"enemies\":[{\"id\":5,\"exp\":11,\"rares\":[{\"id\":901,\"chance\":0.2}]}]}", &r) == 200);
     CHECK(http("GET", "/api/v1/drop_tables", tok, NULL, &r) == 200 && strstr(r.body, "\"id\":901"));
     CHECK(srv_enemy_count(g_s) == 1);
+    {   /* a large save (the game's tables run to 150 KB): its body arrives in many reads */
+        size_t cap = 200000, n = 0;
+        char *big = malloc(cap);
+        n += (size_t)snprintf(big + n, cap - n, "{\"version\":2,\"areas\":[{\"key\":\"T21-Z8100-0000BEEF\",\"enemies\":[");
+        for (int i = 0; i < 200; i++)
+            n += (size_t)snprintf(big + n, cap - n, "%s{\"id\":%d,\"name\":\"Enemy%d\",\"group\":1,\"kinds\":[5000,5000,13000],"
+                                  "\"own\":[4500,3500,1835,1125,625],\"meseta\":[40,80],\"items\":[\"010A0000\",\"010A0200\",\"010A0400\","
+                                  "\"010A0700\",\"010A0900\"]}", i ? "," : "", i, i);
+        n += (size_t)snprintf(big + n, cap - n, "],\"area_list\":[]}]}");
+        CHECK(n > 30000 && http("POST", "/api/v1/drop_tables", tok, big, &r) == 200);
+        CHECK(http("GET", "/api/v1/drop_tables", tok, NULL, &r) == 200 && strstr(r.body, "Enemy199"));
+        free(big);
+    }
 
     /* RCON */
     CHECK(http("POST", "/api/v1/rcon", tok, "{\"command\":\"/status\"}", &r) == 200 && strstr(r.body, "Admin Test") && strstr(r.body, "rare 3.00"));

@@ -20,20 +20,37 @@
   </form>
 </section>
 
-<div id="app" hidden>
-  <header class="top">
-    <div class="brand"><span class="dot" id="live-dot"></span><strong id="srv-name">PSP2i Server</strong> <span class="pill" id="srv-mode"></span></div>
+<div id="app" class="shell" hidden>
+  <aside class="side" id="side">
+    <div class="side-top">
+      <div class="side-head">
+        <span class="dot" id="live-dot" title="Server status"></span>
+        <button id="side-toggle" class="icon ghost" type="button" aria-label="Collapse the menu" title="Collapse the menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      </div>
+      <div class="label brand">
+        <strong id="srv-name">PSP2i Server</strong>
+        <span class="pill" id="srv-mode"></span>
+      </div>
+    </div>
     <nav id="tabs">
-      <button data-tab="dash" class="active">Dashboard</button>
-      <button data-tab="mod">Moderation</button>
-      <button data-tab="rates">Rates &amp; Events</button>
-      <button data-tab="drops">Drop Tables</button>
-      <button data-tab="announce">Broadcast</button>
-      <button data-tab="audit">Audit Log</button>
-      <button data-tab="console">Console</button>
+      <div class="sec label">Overview</div>
+      <button data-tab="dash" class="active" title="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3zm10 8h8V11h-8zM3 21h8v-6H3zm10-18v6h8V3z"/></svg><span class="label">Dashboard</span></button>
+      <div class="sec label">Players</div>
+      <button data-tab="mod" title="Moderation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z"/></svg><span class="label">Moderation</span></button>
+      <button data-tab="announce" title="Broadcast"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l6 5V5L7 10zM16 8a5 5 0 0 1 0 8"/></svg><span class="label">Broadcast</span></button>
+      <div class="sec label">Game</div>
+      <button data-tab="rates" title="Rates &amp; Events"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg><span class="label">Rates &amp; Events</span></button>
+      <button data-tab="drops" title="Drop Tables"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="label">Drop Tables</span></button>
+      <button data-tab="items" title="Item Spawner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8"/></svg><span class="label">Item Spawner</span></button>
+      <div class="sec label">Server</div>
+      <button data-tab="audit" title="Audit Log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h10v16H5V8zM9 4v4H5M9 13h6M9 17h6"/></svg><span class="label">Audit Log</span></button>
+      <button data-tab="console" title="Console"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 10l3 2-3 2m5 1h4"/></svg><span class="label">Console</span></button>
     </nav>
-    <div class="who"><span id="who"></span> <button id="logout" class="ghost">Sign out</button></div>
-  </header>
+    <div class="side-bottom">
+      <div class="who label"><span id="who"></span></div>
+      <button id="logout" class="ghost" title="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span class="label">Sign out</span></button>
+    </div>
+  </aside>
 
   <main>
     <!-- Dashboard -->
@@ -96,7 +113,7 @@
         </div>
         <div class="card">
           <h2>Events &amp; lobby themes</h2>
-          <p class="muted">Sent to every player at once.</p>
+          <p class="muted">Not in the game yet, so the switches are off for now: the game ignores them. See <code>docs/lobby_seasons_research.md</code>.</p>
           <div id="event-rows"></div>
         </div>
       </div>
@@ -109,6 +126,8 @@
           <h2>Drop tables</h2>
           <div class="row">
             <input id="drop-q" type="search" placeholder="Filter enemies and items">
+            <label class="check"><input id="drop-all" type="checkbox"> Show all enemies</label>
+            <button id="drop-refresh" class="ghost" title="Load the tables from the server again (new areas the games sent)">Refresh</button>
             <button id="drop-reload" class="ghost">Revert</button>
             <button id="drop-apply" class="primary">Apply &amp; hot-reload</button>
           </div>
@@ -118,15 +137,43 @@
           <div>
             <h3>Overview</h3>
             <table class="grid small">
-              <thead><tr><th>ID</th><th>Enemy</th><th>EXP</th><th>Drop %</th><th>Items</th><th>Rares</th></tr></thead>
+              <thead id="drop-head"><tr><th>ID</th><th>Enemy</th><th>EXP</th><th>Drop %</th><th>Items</th><th>Rares</th></tr></thead>
               <tbody id="drop-table"></tbody>
             </table>
           </div>
           <div>
-            <h3>JSON <span class="muted">(validated before it is saved)</span></h3>
+            <h3>JSON <span class="muted">(validated before it is saved; the item names beside the codes are for reading: edit the codes)</span></h3>
             <textarea id="drop-json" spellcheck="false"></textarea>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- Item spawner -->
+    <section id="tab-items" class="tab" hidden>
+      <div class="card">
+        <h2>Item spawner</h2>
+        <p class="muted">Drops an item where a player stands, for everyone in that area (each player gets their own, as with any drop), in a field or mission. In a party, the party's host makes the drop: their game runs the area.</p>
+        <form id="spawn-form" class="row">
+          <label>Player <select id="spawn-player" required></select></label>
+          <label>Item code <input id="spawn-code" class="mono" maxlength="8" size="10" pattern="[0-9A-Fa-f]{8}" required placeholder="01022503"></label>
+          <label>Count <input id="spawn-count" type="number" min="1" max="20" value="1"></label>
+          <button class="primary" type="submit">Drop</button>
+          <button id="spawn-check" class="ghost" type="button">Check result</button>
+        </form>
+        <p id="spawn-msg" class="note"></p>
+        <div class="row between">
+          <div class="row">
+            <label>Category <select id="spawn-cat"></select></label>
+            <label id="spawn-sub-l">Class <select id="spawn-sub"></select></label>
+          </div>
+          <div class="row"><span id="spawn-count-n" class="muted"></span><input id="spawn-q" type="search" placeholder="Filter by name, kind, source or code"></div>
+        </div>
+        <p class="muted small">Click an item to pick it. Every item the game has a name for, with the game's own names; "From" shows the Visiphone password or the area drop tables that also give it.</p>
+        <table class="grid small">
+          <thead><tr><th>Item</th><th>Kind</th><th>From</th><th>Code</th></tr></thead>
+          <tbody id="spawn-items"></tbody>
+        </table>
       </div>
     </section>
 

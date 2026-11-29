@@ -335,6 +335,20 @@ static void api(web *w, conn *c, const request *r) {
         c->sse = 1;
         return;
     }
+    if (is(r, "POST", "/api/v1/spawn")) {
+        double sid, cnt = 1;
+        char *code = bstr(&b, "$.item");
+        bnum(&b, "$.count", &cnt);
+        msg[0] = 0;
+        const int rc = bnum(&b, "$.session", &sid) && code ? admin_spawn(a, actor, (uint64_t)sid, code, (int)cnt, msg, sizeof msg) : -1;
+        free(code);
+        respond_msg(w, c, rc ? 400 : 200, !rc, msg[0] ? msg : "session and item (8 hex digits) are required");
+        return;
+    }
+    if (is(r, "GET", "/api/v1/spawn")) {
+        respond_msg(w, c, 200, 1, srv_spawn_last(a->s)[0] ? srv_spawn_last(a->s) : "no spawn answered yet");
+        return;
+    }
     if (is(r, "POST", "/api/v1/kick")) {
         double sid;
         char *why = bstr(&b, "$.reason");
@@ -510,6 +524,19 @@ static void handle_input(web *w, conn *c) {
     if (!end) {
         if (c->in_len > MAX_HEADER) respond(c, 413, "text/plain", "", 0);
         return;
+    }
+    /* The whole body there yet? Asked before the parse below, which cuts the header lines in
+     * place: a body arriving in parts must find them as they came. */
+    {
+        size_t want = 0;
+        for (const char *h = c->in; h < end - 2;) {
+            const char *e = strstr(h, "\r\n");
+            if (!e || e >= end) break;
+            if (!strncasecmp(h, "Content-Length:", 15)) want = strtoul(h + 15, NULL, 10);
+            h = e + 2;
+        }
+        if (want > MAX_BODY) { respond(c, 413, "text/plain", "", 0); return; }
+        if (c->in_len < (size_t)(end - c->in) + want) return;   /* wait for the body */
     }
     request r;
     memset(&r, 0, sizeof r);

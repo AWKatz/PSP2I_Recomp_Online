@@ -40,6 +40,8 @@ int admin_save_drop_tables(admin_ctx *a, const char *actor, const char *json, ch
 
 /* "red", "#FF8800", "ff8800" -> 0xRRGGBB; -1 if not a colour. */
 int64_t admin_parse_color(const char *s);
+/* The item spawner: an item code (8 hex digits) dropped count times (1..20) where a player is. */
+int admin_spawn(admin_ctx *a, const char *actor, uint64_t session, const char *code_hex, int count, char *msg, size_t cap);
 
 /* One console / RCON line ("/kick 3 spamming"); the reply in out. */
 int admin_exec(admin_ctx *a, const char *actor, const char *line, char *out, size_t cap);

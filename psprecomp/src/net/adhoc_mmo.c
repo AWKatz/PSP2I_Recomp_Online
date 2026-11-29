@@ -238,6 +238,116 @@ double psp_net_mmo_rate(int which) {
     return which >= 0 && which < PSP_NET_MMO_RATE_COUNT ? (double)g_rates[which] / PSP_MMO_RATE_ONE : 1.0;
 }
 
+/* ---- drop tables ---------------------------------------------------------------------------- */
+
+void psp_net_mmo_send_drop_table(const char *key, const uint8_t *enemies, int n_e, const uint8_t *list, int n_l,
+                                 const char (*names)[24]) {
+    if (n_e > PSP_MMO_DROP_MAX_RECORDS) n_e = PSP_MMO_DROP_MAX_RECORDS;
+    if (n_l > PSP_MMO_DROP_MAX_RECORDS) n_l = PSP_MMO_DROP_MAX_RECORDS;
+    static const int ORDER[3] = { PSP_MMO_DROP_PART_NAMES, PSP_MMO_DROP_PART_ENEMIES, PSP_MMO_DROP_PART_LIST };   /* the names first */
+    for (int o = names ? 0 : 1; o < 3; o++) {
+        const int part = ORDER[o];
+        const int total = part == PSP_MMO_DROP_PART_LIST ? n_l : n_e;
+        const int rec = part == PSP_MMO_DROP_PART_LIST ? PSP_MMO_DROP_LIST_LEN : part == PSP_MMO_DROP_PART_NAMES ? PSP_MMO_DROP_NAME_LEN : PSP_MMO_DROP_ENEMY_LEN;
+        const int per = part == PSP_MMO_DROP_PART_LIST ? PSP_MMO_DROP_LIST_PER_MSG : part == PSP_MMO_DROP_PART_NAMES ? PSP_MMO_DROP_NAMES_PER_MSG : PSP_MMO_DROP_ENEMIES_PER_MSG;
+        const uint8_t *src = part == PSP_MMO_DROP_PART_LIST ? list : part == PSP_MMO_DROP_PART_NAMES ? (const uint8_t *)names : enemies;
+        for (int first = 0; first < total || (first == 0 && total == 0); first += per) {
+            uint8_t m[PSP_MMO_DROP_HDR_LEN + PSP_MMO_DROP_LIST_PER_MSG * PSP_MMO_DROP_LIST_LEN];
+            const int n = total - first < per ? total - first : per;
+            memset(m, 0, PSP_MMO_DROP_HDR_LEN);
+            psp_mmo_put_hdr(m, MSG_C2S_DROP_TABLE);
+            strncpy((char *)m + 8, key, PSP_MMO_DROP_KEY_LEN - 1);
+            m[40] = (uint8_t)part;
+            psp_mmo_put_u16(m + 42, (uint16_t)total);
+            psp_mmo_put_u16(m + 44, (uint16_t)first);
+            psp_mmo_put_u16(m + 46, (uint16_t)n);
+            if (n > 0) memcpy(m + PSP_MMO_DROP_HDR_LEN, src + (size_t)first * (size_t)rec, (size_t)n * (size_t)rec);
+            mmo_ctrl_send(m, (uint32_t)(PSP_MMO_DROP_HDR_LEN + n * rec));
+            if (total == 0) break;
+        }
+    }
+}
+
+void psp_net_mmo_send_drop_present(const char *key, const uint8_t *ids, int n) {
+    uint8_t m[PSP_MMO_DROP_HDR_LEN + 256];
+    if (n < 0) n = 0;
+    if (n > 255) n = 255;
+    memset(m, 0, PSP_MMO_DROP_HDR_LEN);
+    psp_mmo_put_hdr(m, MSG_C2S_DROP_TABLE);
+    strncpy((char *)m + 8, key, PSP_MMO_DROP_KEY_LEN - 1);
+    m[40] = PSP_MMO_DROP_PART_PRESENT;
+    psp_mmo_put_u16(m + 42, (uint16_t)n);
+    psp_mmo_put_u16(m + 46, (uint16_t)n);
+    if (n) memcpy(m + PSP_MMO_DROP_HDR_LEN, ids, (size_t)n);
+    mmo_ctrl_send(m, (uint32_t)(PSP_MMO_DROP_HDR_LEN + n));
+}
+
+/* ---- the item spawner: requests from the server ---- */
+static struct { uint8_t code[4]; int count; uint32_t request; } g_spawn[8];
+static int g_nspawn;
+int psp_net_mmo_take_spawn(uint8_t code[4], int *count, uint32_t *request) {
+    if (!g_nspawn) return 0;
+    memcpy(code, g_spawn[0].code, 4);
+    *count = g_spawn[0].count;
+    *request = g_spawn[0].request;
+    memmove(g_spawn, g_spawn + 1, sizeof g_spawn[0] * (size_t)(--g_nspawn));
+    return 1;
+}
+void psp_net_mmo_spawn_result(uint32_t request, int dropped, int status) {
+    uint8_t m[PSP_MMO_SPAWN_RESULT_LEN];
+    memset(m, 0, sizeof m);
+    psp_mmo_put_hdr(m, MSG_C2S_SPAWN_RESULT);
+    psp_mmo_put_u32(m + 8, request);
+    m[12] = (uint8_t)dropped;
+    m[13] = (uint8_t)status;
+    mmo_ctrl_send(m, sizeof m);
+}
+
+/* The server's tables, by area key. */
+#define DROP_AREAS 64
+static struct {
+    char key[PSP_MMO_DROP_KEY_LEN];
+    int n_e, n_l;
+    uint8_t e[PSP_MMO_DROP_MAX_RECORDS * PSP_MMO_DROP_ENEMY_LEN];
+    uint8_t l[PSP_MMO_DROP_MAX_RECORDS * PSP_MMO_DROP_LIST_LEN];
+} g_drop[DROP_AREAS];
+static int g_ndrop;
+static unsigned g_drop_gen;
+
+static void on_drop_table(const uint8_t *d, uint32_t len) {
+    if (len < PSP_MMO_DROP_HDR_LEN) return;
+    const int part = d[40];
+    if (part == PSP_MMO_DROP_PART_RESET) { g_ndrop = 0; g_drop_gen++; return; }
+    if (part != PSP_MMO_DROP_PART_ENEMIES && part != PSP_MMO_DROP_PART_LIST) return;
+    char key[PSP_MMO_DROP_KEY_LEN];
+    memcpy(key, d + 8, sizeof key);
+    key[sizeof key - 1] = '\0';
+    const int total = psp_mmo_get_u16(d + 42), first = psp_mmo_get_u16(d + 44), n = psp_mmo_get_u16(d + 46);
+    const int rec = part ? PSP_MMO_DROP_LIST_LEN : PSP_MMO_DROP_ENEMY_LEN;
+    if (total > PSP_MMO_DROP_MAX_RECORDS || first + n > total || len < (uint32_t)(PSP_MMO_DROP_HDR_LEN + n * rec)) return;
+    int i = 0;
+    while (i < g_ndrop && strcmp(g_drop[i].key, key)) i++;
+    if (i == g_ndrop) {
+        if (g_ndrop == DROP_AREAS) return;
+        memset(&g_drop[i], 0, sizeof g_drop[i]);
+        snprintf(g_drop[i].key, sizeof g_drop[i].key, "%s", key);
+        g_ndrop++;
+    }
+    if (part) { g_drop[i].n_l = total; memcpy(g_drop[i].l + (size_t)first * (size_t)rec, d + PSP_MMO_DROP_HDR_LEN, (size_t)n * (size_t)rec); }
+    else      { g_drop[i].n_e = total; memcpy(g_drop[i].e + (size_t)first * (size_t)rec, d + PSP_MMO_DROP_HDR_LEN, (size_t)n * (size_t)rec); }
+    g_drop_gen++;
+}
+
+int psp_net_mmo_drop_table(const char *key, const uint8_t **enemies, int *n_e, const uint8_t **list, int *n_l) {
+    for (int i = 0; i < g_ndrop; i++)
+        if (!strcmp(g_drop[i].key, key)) {
+            *enemies = g_drop[i].e; *n_e = g_drop[i].n_e; *list = g_drop[i].l; *n_l = g_drop[i].n_l;
+            return 1;
+        }
+    return 0;
+}
+unsigned psp_net_mmo_drop_gen(void) { return g_drop_gen; }
+
 int psp_net_mmo_take_warp(psp_net_mmo_warp *out) {
     if (!g_warp_have) return 0;
     g_warp_have = 0;
@@ -435,6 +545,17 @@ static void on_packet(const psp_net_packet *p, void *user) {
         psp_net_log("mmo: the server's rates: experience %.2f, drops %.2f, rare drops %.2f, meseta %.2f, type points %.2f",
                     psp_net_mmo_rate(PSP_NET_MMO_RATE_EXP), psp_net_mmo_rate(PSP_NET_MMO_RATE_DROP), psp_net_mmo_rate(PSP_NET_MMO_RATE_RARE),
                     psp_net_mmo_rate(PSP_NET_MMO_RATE_MESETA), psp_net_mmo_rate(PSP_NET_MMO_RATE_TYPE_POINTS));
+    } else if (type == MSG_S2C_SPAWN_ITEM && p->len >= PSP_MMO_SPAWN_ITEM_LEN) {
+        if (g_nspawn < 8) {
+            memcpy(g_spawn[g_nspawn].code, p->data + 8, 4);
+            g_spawn[g_nspawn].count = p->data[12] ? p->data[12] : 1;
+            g_spawn[g_nspawn].request = psp_mmo_get_u32(p->data + 16);
+            psp_net_log("mmo: the server asks to drop %d x item %02X%02X%02X%02X (request %u)", g_spawn[g_nspawn].count, p->data[8],
+                        p->data[9], p->data[10], p->data[11], g_spawn[g_nspawn].request);
+            g_nspawn++;
+        }
+    } else if (type == MSG_S2C_DROP_TABLE) {
+        on_drop_table(p->data, p->len);
     } else if (type == MSG_S2C_SERVER_TEXT) {
         on_server_text(p->data, p->len);
     } else if (type >= MSG_S2C_NP2_REPLY && type <= MSG_S2C_NP2_ROOM_MSG) {

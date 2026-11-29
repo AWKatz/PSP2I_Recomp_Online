@@ -58,7 +58,7 @@ void mmo_client_init(const char *base) {
     party_ui_init(toml_get_bool(&doc, "party_finder", 1));
     charswap_init(base);                       /* F2 > CHARACTER: character_backup.txt here */
     lobby_init();
-    rewards_init();                            /* the server's rates (research: PSP2I_REWARD_TRACE) */
+    rewards_init(base);                            /* the server's rates, drop tables and item spawner */
     if (port < 1 || port > 65535) { psp_net_log("mmo: server_port %lld out of range, using %d", port, DEFAULT_PORT); port = DEFAULT_PORT; }
     char found[64];
     /* Discovery: with no server_ip (lan_discovery), or before a set one (try_local_first). The

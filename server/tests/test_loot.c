@@ -17,6 +17,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 static int fails;
 #define CHECK(c) do { if (!(c)) { fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #c); fails++; } } while (0)
@@ -63,7 +64,7 @@ int main(int argc, char **argv) {
         CHECK(t != NULL);
         if (!t) fprintf(stderr, "  %s\n", err);
         if (t) {
-            CHECK(t->n_enemies >= 1 && t->n_missions >= 1 && loot_enemy_find(t, 1) && !strcmp(loot_enemy_find(t, 1)->name, "Booma"));
+            CHECK(t->version == 2);   /* the game's tables, by area: filled in by the games */
             loot_free(t);
         }
         loot_rates r;
@@ -169,6 +170,59 @@ int main(int argc, char **argv) {
         if (o.meseta != 200) { CHECK(o.meseta == 200); break; }
     }
     CHECK(w1 + w2 == 40000 && fabs((double)w1 / w2 - 3.0) < 0.15);
+
+    /* ---- version 2: the game's tables by area ---- */
+    {
+        uint8_t e[2 * 42], l[2 * 24];
+        for (int i = 0; i < (int)sizeof e; i++) e[i] = (uint8_t)(i * 7);
+        for (int i = 0; i < (int)sizeof l; i++) l[i] = (uint8_t)i;
+        /* the list's chances rise down the list in every band */
+        for (int b = 0; b < 10; b++) { l[4 + 2 * b] = 10; l[5 + 2 * b] = 0; l[24 + 4 + 2 * b] = 0x50; l[24 + 5 + 2 * b] = 0xC3; }
+        e[19] = 0; e[21] = 0; e[42 + 19] = 0; e[42 + 21] = 0;          /* meseta min <= max */
+        e[18] = 5; e[20] = 9; e[42 + 18] = 1; e[42 + 20] = 200;
+        static const char names[2][24] = { "PalShark", "Evil\"Shark" };   /* a quote: made safe */
+        char *j = loot_area_json("T21-Z8100-0000ABCD", e, 2, l, 2, names);
+        char doc[8192];
+        snprintf(doc, sizeof doc, "{\"version\":2,\"areas\":[%s]}", j ? j : "null");
+        loot_table *v2 = loot_parse(doc, err, sizeof err);
+        CHECK(v2 != NULL);
+        if (!v2) fprintf(stderr, "  %s\n", err);
+        const loot_area *a = v2 ? loot_area_find(v2, "T21-Z8100-0000ABCD") : NULL;
+        CHECK(a && a->n_e == 2 && a->n_l == 2 && !memcmp(a->e, e, sizeof e) && !memcmp(a->l, l, sizeof l));
+        loot_free(v2);
+        CHECK(rejects("{\"areas\":[{\"key\":\"T1-Z1-1\",\"enemies\":[{\"id\":1,\"group\":0,\"kinds\":[1,2],\"own\":[0,0,0,0,0],\"items\":[\"00000000\",\"00000000\",\"00000000\",\"00000000\",\"00000000\"]}]}]}",
+                      "array of 3"));
+        CHECK(rejects("{\"areas\":[{\"key\":\"T1-Z1-1\",\"area_list\":[{\"item\":\"0507000\",\"cumulative\":[0,0,0,0,0,0,0,0,0,0]}]}]}", "8 hex digits"));
+        CHECK(rejects("{\"areas\":[{\"key\":\"T1-Z1-1\",\"area_list\":[{\"item\":\"05070000\",\"cumulative\":[9,9,9,9,9,9,9,9,9,9]},"
+                      "{\"item\":\"05070000\",\"cumulative\":[9,9,9,8,9,9,9,9,9,9]}]}]}", "goes down"));
+        CHECK(rejects("{\"areas\":[{\"key\":\"T1-Z1-1\"},{\"key\":\"T1-Z1-1\"}]}", "is also areas[0]"));
+        /* added to a file once, and kept as it is after that */
+        char path[64];
+        snprintf(path, sizeof path, "/tmp/psp2i_test_drops_%d.json", (int)getpid());
+        remove(path);
+        CHECK(loot_add_area(path, "T21-Z8100-0000ABCD", j, err, sizeof err) == 1);
+        CHECK(loot_add_area(path, "T21-Z8100-0000ABCD", j, err, sizeof err) == 0);
+        /* the enemies an area uses: added to, never removed */
+        const uint8_t ids1[] = { 146, 6 }, ids2[] = { 6, 160 };
+        CHECK(loot_merge_present(path, "T21-Z8100-0000ABCD", ids1, 2, err, sizeof err) == 1);
+        CHECK(loot_merge_present(path, "T21-Z8100-0000ABCD", ids1, 2, err, sizeof err) == 0);
+        CHECK(loot_merge_present(path, "T21-Z8100-0000ABCD", ids2, 2, err, sizeof err) == 1);
+        CHECK(loot_merge_present(path, "T99-Z1-00000000", ids2, 2, err, sizeof err) == -1);
+        {
+            char *txt = NULL;
+            FILE *pf = fopen(path, "rb");
+            if (pf) { txt = calloc(1, 1 << 20); if (txt) { size_t got = fread(txt, 1, (1 << 20) - 1, pf); (void)got; } fclose(pf); }
+            char *flat = txt ? calloc(1, 1 << 20) : NULL;
+            for (size_t a = 0, b = 0; flat && txt[a]; a++) if (txt[a] != ' ' && txt[a] != '\n') flat[b++] = txt[a];
+            CHECK(flat && strstr(flat, "\"present\":[6,146,160]"));
+            free(flat); free(txt);
+        }
+        loot_table *f = loot_load(path, err, sizeof err);
+        CHECK(f && f->version == 2 && f->n_areas >= 1 && loot_area_find(f, "T21-Z8100-0000ABCD"));
+        loot_free(f);
+        remove(path);
+        free(j);
+    }
 
     loot_free(t);
     loot_free(t2);

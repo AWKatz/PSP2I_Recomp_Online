@@ -108,6 +108,13 @@ int  srv_ban_session(srv *s, uint64_t session, const char *reason, int64_t minut
 int  srv_kick_ip(srv *s, const char *ip, uint32_t reason);
 /* MSG_S2C_SYSTEM_NOTICE to every player. */
 int  srv_announce(srv *s, const char *text, uint32_t rgb);
+/* Drop an item (its 4-byte code) count times in the area of a player, for everyone there: sent to
+ * the player's party host (whose game runs the area's session), the player if not in a party.
+ * The host's name in host (cap bytes). 0 sent, -1 no such player. The host's game answers with
+ * MSG_C2S_SPAWN_RESULT (logged, and kept: srv_spawn_last). */
+int  srv_spawn_item(srv *s, uint64_t session, const uint8_t code[4], int count, char *host, size_t cap);
+/* The last spawn result: its text ("" none yet). */
+const char *srv_spawn_last(const srv *s);
 /* Seasonal events / lobby themes: a fixed list; changes reach every player
  * (MSG_S2C_SERVER_EVENTS), and new players on join. */
 #define SRV_EVENT_COUNT 6

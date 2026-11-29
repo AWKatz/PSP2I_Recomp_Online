@@ -124,6 +124,20 @@ int  psp_net_mmo_take_warp(psp_net_mmo_warp *out);
 enum { PSP_NET_MMO_RATE_EXP, PSP_NET_MMO_RATE_DROP, PSP_NET_MMO_RATE_RARE, PSP_NET_MMO_RATE_MESETA,
        PSP_NET_MMO_RATE_TYPE_POINTS, PSP_NET_MMO_RATE_COUNT };
 double psp_net_mmo_rate(int which);
+
+/* Drop tables. Send an area's tables as the game loaded them (key: see MSG_C2S_DROP_TABLE;
+ * enemies n_e x 42 bytes, the area's list n_l x 24). */
+void psp_net_mmo_send_drop_table(const char *key, const uint8_t *enemies, int n_e, const uint8_t *list, int n_l,
+                                 const char (*names)[24]);   /* names: n_e of them, or NULL */
+/* The server's tables for an area (NULL when it has none): pointers valid until the next
+ * call of psp_net_mmo_pump. *gen changes whenever the server sends its tables again. */
+int psp_net_mmo_drop_table(const char *key, const uint8_t **enemies, int *n_e, const uint8_t **list, int *n_l);
+unsigned psp_net_mmo_drop_gen(void);
+/* The enemy ids an area uses (n of them), for the admin panel. */
+void psp_net_mmo_send_drop_present(const char *key, const uint8_t *ids, int n);
+/* The item spawner: the next request from the server (1), or none (0); and the answer. */
+int  psp_net_mmo_take_spawn(uint8_t code[4], int *count, uint32_t *request);
+void psp_net_mmo_spawn_result(uint32_t request, int dropped, int status);
 int  psp_net_mmo_join_target(uint8_t mac[6]);      /* 1 when one is set */
 /* This client's role in the game's party (PSP_MMO_PARTY_*: 0 none, 1 leader, 2 member). */
 int  psp_net_mmo_party_role(void);
