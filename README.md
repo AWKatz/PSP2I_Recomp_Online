@@ -9,8 +9,6 @@
 
 </p>
 
-A fork of the recompilation project for **Phantasy Star Portable 2 Infinity (PSP2i)**, bringing the game PC/macOS/Linux environments while preserving the original game's functionality and feel.
-
 **This fork (PSP2I_Recomp_Online)** brings back the game's online play as it was on the original PSN and SEGA servers: 12 player Internet Multi Mode, and 4 player Multi Mode parties. To manage the dedicated server a simple web admin page runs locally for you as well give you access to change item drop rates, spawn items for players, and other common tasks. As a long time fan of PSO and PSU, this game really grew on me as a lover of PS Zero and prompted me to go through the effort of forking this recomp effort.
 
 The game always builds with online play, Story Mode and the dedicated server by default.
