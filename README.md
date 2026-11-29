@@ -11,16 +11,16 @@
 
 A fork of the recompilation project for **Phantasy Star Portable 2 Infinity (PSP2i)**, bringing the game PC/macOS/Linux environments while preserving the original game's functionality and feel.
 
-**This fork (PSP2I_Recomp_Online)** brings back the game's online play as it was on the original PSN and SEGA servers, as a standing reproduction for small groups of players. You run a small server of your own, on your LAN or for friends, and the game connects to it as it once did to the official services: the online Terms of Use and Notices, the matching server, Internet Multi Mode's lobby rooms, and Multi Mode parties. Player limits are the original servers': 12 players per lobby room and 4 per party, with up to 12 players on a server. A few extras sit on top: warping your party around the lobby, showing your weapons in the lobby, and a simple web admin panel.
+**This fork (PSP2I_Recomp_Online)** brings back the game's online play as it was on the original PSN and SEGA servers: 12 player Internet Multi Mode, and 4 player Multi Mode parties. To manage the dedicated server a simple web admin page runs locally for you as well give you access to change item drop rates, spawn items for players, and other common tasks. As a long time fan of PSO and PSU, this game really grew on me as a lover of PS Zero and prompted me to go through the effort of forking this recomp effort.
 
-The game always builds with online play; Story Mode plays as before.
+The game always builds with online play, Story Mode and the dedicated server by default.
 
-Online features at a glance:
+Online features:
 
 - **Party finder**: pick a party being hosted on the server, or start your own, from the Matching Counter.
 - **Lobby warps**: the party leader takes the whole party to any of ten rooms of the Multi Mode lobby (Bridge, Cafe, Battle Shop, Style Shop, Little Wing and more).
-- **Weapons in the lobby**: draw your weapons in the lobby to show off your gear, models and all, or keep the original game's look. In Multi Mode it's the party leader's choice for the party; in Internet Multi Mode each player's own.
-- **Character looks**: wear the look of any of the game's 87 partner characters (Emilia, Ethan, Nagisa and the other story characters, and the GH-series presets), and switch back to your own at any time. In the menu's Character tab, anywhere in the game.
+- **Weapons in the lobby**: draw your weapons in the lobby to show off your gear, models/animations and all, or keep the original game's look. In Multi Mode it's the party leader's choice for the party; in Internet Multi Mode each player's own choice to toggle.
+- **Character looks**: wear the look of any of the game's 87 partner characters (Emilia, Ethan, Nagisa and the other story characters, and the GH-series presets), and switch back to your own at any time.
 - **Player limits as on the original servers**: Internet Multi Mode lobby rooms hold 12 players and Multi Mode parties hold 4, 1:1 with the original game servers. The server runs several lobby rooms side by side to reach its total.
 - **Your own server**: stands in for the original PSN and SEGA services for up to 12 players, with server-side loot, SQLite persistence and a simple web admin panel.
 
