@@ -1564,6 +1564,11 @@ static int own_image(const char *img, const char *model) {
 }
 
 /* The model at `obj` rebuilt from `path`; the new object, or 0. */
+static int g_body_build, g_last_moved;   /* modelx_build_body: no texture replacements; nodes matched by position */
+/* modelx_build_body's part filter: the parts' joint masks, this part's index (-1: no filter); the
+ * triangles kept */
+static const uint64_t *g_part_mask;
+static int g_part_n, g_part_self = -1, g_part_tris;
 static uint32_t import_model(const char *path, uint32_t obj, const rec *r) {
     const char *name = r->name;
     glb g;
@@ -1631,6 +1636,8 @@ static uint32_t import_model(const char *path, uint32_t obj, const rec *r) {
     }
     const js *gmeshes = js_get(g.root, "meshes");
     const int by_order = gmeshes && gmeshes->n == nms_all;
+    int skin_sub = -1;                           /* the sub-object the game draws skinned meshsets in */
+    for (int k = 0; k < nms_all && skin_sub < 0; k++) if (psp_read32(ms_addr[k] + 20) == 0xFFFFFFFFu) skin_sub = ms_sub[k];
 
     /* glTF nodes -> game nodes; parents */
     const js *gn = js_get(g.root, "nodes");
@@ -1688,9 +1695,9 @@ static uint32_t import_model(const char *path, uint32_t obj, const rec *r) {
                 for (int c = 0; c < 3; c++) d += (gw[i][12 + c] - bindw[k][12 + c]) * (gw[i][12 + c] - bindw[k][12 + c]);
                 if (d <= tol * tol) continue;
             }
-            int best = -1;
+            int best = g_body_build && k >= 0 && k < nnode ? k : -1;   /* a body: its joint by name, moved (another build) */
             float bd = 0;
-            for (int n = 0; n < nnode; n++) {
+            for (int n = 0; n < nnode && !(g_body_build && best >= 0); n++) {
                 if (is_joint[i] && imatrix[n] < 0) continue;
                 float d = 0;
                 for (int c = 0; c < 3; c++) d += (gw[i][12 + c] - bindw[n][12 + c]) * (gw[i][12 + c] - bindw[n][12 + c]);
@@ -1700,6 +1707,7 @@ static uint32_t import_model(const char *path, uint32_t obj, const rec *r) {
             moved[i] = 1; nmoved++;
         }
         free(is_joint);
+        g_last_moved = nmoved;
         if (nmoved) fprintf(stderr, "models: %s: %d nodes are another model's; matched to this one's by position\n", name, nmoved);
     }
 
@@ -1764,6 +1772,16 @@ static uint32_t import_model(const char *path, uint32_t obj, const rec *r) {
                     if (src >= 0 ? mt == t && (pass || mi.alpha == want_alpha) : mi.tex < 0) pick = k;
                 }
             gmat_of[m] = pick >= 0 ? pick : named_mat >= 0 && named_mat < nmat ? named_mat : 0;
+            if (g_body_build) {          /* a body: the part's main material, the one its own geometry uses most */
+                static long used[1024];
+                memset(used, 0, sizeof(long) * (size_t)(nmat < 1024 ? nmat : 1024));
+                for (int k = 0; k < nms_all; k++)   /* (the skinned sub-object's, when there is one) */
+                    if (ms_mat[k] >= 0 && ms_mat[k] < nmat && ms_mat[k] < 1024 && (skin_sub < 0 || ms_sub[k] == skin_sub))
+                        used[ms_mat[k]] += (long)psp_read32(psp_read32(vls + (uint32_t)ms_vl[k] * 8 + 4) + 0x20);
+                int best = 0;
+                for (int k = 1; k < nmat && k < 1024; k++) if (used[k] > used[best]) best = k;
+                gmat_of[m] = best;
+            }
         }
         if (nforeign) fprintf(stderr, "models: %s: %d images are another model's; they replace this one's textures\n", name, nforeign);
     }
@@ -1832,6 +1850,21 @@ static uint32_t import_model(const char *path, uint32_t obj, const rec *r) {
                         for (int z = 0; z < ntb; z++) seen |= tb[z] == pal;
                         if (!seen && ntb < 12) tb[ntb++] = pal;
                     }
+                if (g_body_build && g_part_self >= 0 && skinned) {          /* a body part: its own triangles only */
+                    uint64_t need = 0;
+                    for (int q = 0; q < 3; q++)
+                        for (int k = 0; k < 4; k++) {
+                            if (wt[tv[q] * 4 + (uint32_t)k] <= 0.0f) continue;
+                            const int jnode = js_int(js_at(joints, (int)jn[tv[q] * 4 + (uint32_t)k]), -1);
+                            const int gn = jnode >= 0 && jnode < ngn ? game_of[jnode] : -1;
+                            if (gn >= 0 && gn < 64) need |= 1ull << gn;
+                        }
+                    int owner = -1;                                          /* the first part animating all its joints */
+                    for (int p = 0; p < g_part_n && owner < 0; p++) if (!(need & ~g_part_mask[p])) owner = p;
+                    if (owner < 0) owner = 0;                                /* none: the first part (joints fall back) */
+                    if (owner != g_part_self) continue;
+                    g_part_tris++;
+                }
                 int fits = cur >= 0;
                 if (fits) {
                     int need = lists[cur].nb;
@@ -1966,6 +1999,7 @@ static uint32_t import_model(const char *path, uint32_t obj, const rec *r) {
             const int k = lists[i].mesh;
             vidx[i] = same ? ms_vl[k] : i;
             sub_of[i] = same ? ms_sub[k] : lists[i].material < 1024 && mat_sub[lists[i].material] >= 0 ? mat_sub[lists[i].material] : 0;
+            if (g_body_build && lists[i].skinned && skin_sub >= 0) sub_of[i] = skin_sub;   /* a body: skinned with skinned */
             if (sub_of[i] < 0 || sub_of[i] >= 16) sub_of[i] = 0;
             const uint32_t tmpl = same ? psp_read32(vls + (uint32_t)vidx[i] * 8 + 4) : lists[i].skinned ? tmpl_skin : tmpl_rigid;
             const uint32_t v = write_vtxlist(&lists[i], tmpl, pscale);
@@ -2021,7 +2055,7 @@ static uint32_t import_model(const char *path, uint32_t obj, const rec *r) {
         for (int i = 0; imgs && i < imgs->n; i++) {
             const char *nm = js_str(js_get(js_at(imgs, i), "name"));
             const size_t l = nm ? strlen(nm) : 0;
-            if (l < 5 || l >= 32 || strcmp(nm + l - 4, ".uvr")) continue;
+            if (g_body_build || l < 5 || l >= 32 || strcmp(nm + l - 4, ".uvr")) continue;
             int ours = 0;                                             /* another model's: placed above */
             for (int k = 0; k < ntex; k++) ours |= !strcmp(nm, tnames[k]);
             if (!ours && ntex && !own_image(nm, name)) continue;
@@ -2100,3 +2134,20 @@ int modelx_is_file_object(uint32_t obj) {
     return 0;
 }
 uint32_t modelx_alloc(uint32_t n) { return pool_alloc(n); }
+uint32_t modelx_build_body(const char *path, uint32_t tmpl, const uint64_t *masks, int nmasks, int self, int *moved, int *tris) {
+    rec r;
+    memset(&r, 0, sizeof r);
+    r.tag = TAG_UNJ;
+    r.pkg = 0xFFFFFFFFu;                      /* no package: no texture names */
+    const char *b = strrchr(path, '/');
+    snprintf(r.name, sizeof r.name, "%s", b ? b + 1 : path);
+    g_body_build = 1;
+    g_last_moved = 0;
+    g_part_mask = masks; g_part_n = nmasks; g_part_self = masks ? self : -1; g_part_tris = 0;
+    const uint32_t o = ok_ptr(tmpl, 0x60) ? import_model(path, tmpl, &r) : 0;
+    g_body_build = 0;
+    g_part_self = -1;
+    if (moved) *moved = g_last_moved;
+    if (tris) *tris = g_part_tris;
+    return o;
+}

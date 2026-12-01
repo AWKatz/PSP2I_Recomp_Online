@@ -21,4 +21,11 @@ unsigned modelx_texture_gen(void);
 uint32_t modelx_object(const char *file, uint32_t *res);
 int      modelx_is_file_object(uint32_t obj);
 uint32_t modelx_alloc(uint32_t n);
+/* A body from a GLB (Data/body, tools/body_convert.py) built on `tmpl`'s skeleton and materials,
+ * in host memory: the new object, 0 if it failed; *moved = the GLB's joints not where tmpl has them
+ * (0: made for this skeleton). The object shares tmpl's nodes and materials. A character is drawn
+ * in parts, each animating some joints: masks[0..nmasks) are the parts' joints (bit = node), and
+ * part `self` gets the triangles whose joints the first such part animates (masks NULL: all);
+ * *tris = the triangles it got. */
+uint32_t modelx_build_body(const char *path, uint32_t tmpl, const uint64_t *masks, int nmasks, int self, int *moved, int *tris);
 #endif

@@ -32,11 +32,18 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <sys/stat.h>
+#ifdef _WIN32
+#include <io.h>
+#else
+#include <dirent.h>
+#endif
 
 #define FN_SET_TEXLIST  0x08D94D34u   /* set the current texture list */
 #define GAME_MODE       0x08ED2958u   /* *: the game mode; +536 the destination of a move under way, else -1 */
 #define RAM_LO 0x08800000u
 #define RAM_N  0x01800000u
+#define MEM_HI 0x0C000000u            /* the end of PSP RAM, the host's part included (bodies' textures) */
 #define MAXI 8
 
 static const int16_t SKEL[24] = { -1, 0, 1, 2, 3, 4, 2, 6, 7, 1, 9, 10, 11, 12, 11, 14, 15, 16, 17, 11, 19, 20, 21, 22 };
@@ -66,12 +73,52 @@ static const struct { const char *model, *name, *area; } NPCS[] = {
 };
 #define NNPCS ((int)(sizeof NPCS / sizeof NPCS[0]))
 
-int npcbody_count(void) { return NNPCS; }
-const char *npcbody_name(int i) { return i >= 0 && i < NNPCS ? NPCS[i].name : ""; }
+/* Converted bodies (Data/body, tools/body_convert.py): listed after the NPCs, by name. */
+static const struct { const char *model, *name; } BODY_NAMES[] = {
+    { "en_xxx_1uevi", "Evil Shark" },
+    { "en_xxx_2upal", "Pal Shark" },
+    { "en_xxx_1pgob", "Vahra" },
+};
+#define MAXBODIES 64
+static char g_bodies[MAXBODIES][48];
+static int g_nbodies;
+static void add_body(const char *file) {           /* "<stem>_w.glb" / "<stem>_m.glb" -> stem, once */
+    const size_t n = strlen(file);
+    if (n < 7 || n - 6 >= sizeof g_bodies[0] || file[n - 6] != '_' || (file[n - 5] != 'w' && file[n - 5] != 'm') || strcmp(file + n - 4, ".glb")) return;
+    char stem[48];
+    memcpy(stem, file, n - 6);
+    stem[n - 6] = 0;
+    for (int i = 0; i < g_nbodies; i++) if (!strcmp(g_bodies[i], stem)) return;
+    if (g_nbodies < MAXBODIES) snprintf(g_bodies[g_nbodies++], sizeof g_bodies[0], "%s", stem);
+}
+void npcbody_rescan(void) {
+    char dir[760];
+    snprintf(dir, sizeof dir, "%s/Data/body", g_base);
+    g_nbodies = 0;
+#ifdef _WIN32
+    char pat[800];
+    snprintf(pat, sizeof pat, "%s/*.glb", dir);
+    struct _finddata_t fd;
+    const intptr_t h = _findfirst(pat, &fd);
+    if (h != -1) { do add_body(fd.name); while (_findnext(h, &fd) == 0); _findclose(h); }
+#else
+    DIR *d = opendir(dir);
+    if (d) { const struct dirent *e; while ((e = readdir(d))) add_body(e->d_name); closedir(d); }
+#endif
+}
+
+int npcbody_count(void) { return NNPCS + g_nbodies; }
+const char *npcbody_model(int i) { return i >= 0 && i < NNPCS ? NPCS[i].model : i >= NNPCS && i < NNPCS + g_nbodies ? g_bodies[i - NNPCS] : ""; }
+const char *npcbody_name(int i) {
+    if (i >= 0 && i < NNPCS) return NPCS[i].name;
+    const char *m = npcbody_model(i);
+    for (size_t k = 0; k < sizeof BODY_NAMES / sizeof BODY_NAMES[0]; k++) if (!strcmp(m, BODY_NAMES[k].model)) return BODY_NAMES[k].name;
+    return m;
+}
 const char *npcbody_area(int i) { return i >= 0 && i < NNPCS ? NPCS[i].area : ""; }
-const char *npcbody_model(int i) { return i >= 0 && i < NNPCS ? NPCS[i].model : ""; }
+const char *npcbody_kind(int i) { return i >= 0 && i < NNPCS ? "Clad 6 NPC" : i < NNPCS + g_nbodies ? "Enemy" : ""; }
 int npcbody_current(void) {
-    for (int i = 0; i < NNPCS; i++) if (g_want[0] && !strcmp(g_want, NPCS[i].model)) return i;
+    for (int i = 0; i < npcbody_count(); i++) if (g_want[0] && !strcmp(g_want, npcbody_model(i))) return i;
     return -1;
 }
 static struct {
@@ -80,6 +127,8 @@ static struct {
     uint32_t inst[MAXI], orig[MAXI], put[MAXI], empty[MAXI], motion;   /* empty: each part's own header, no meshes */
     int n, body;                     /* instances; which one draws the body */
     uint32_t body_list, npc_list;    /* texture lists: the character's body's, the NPC's */
+    uint32_t built[MAXI];            /* a converted body: each part's object (0: that part shows nothing) */
+    uint32_t lists[4];               /* a converted body: the character's texture lists, all swapped */
 } g;
 
 static int player_skeleton(uint32_t obj) {
@@ -99,13 +148,154 @@ static int texlist_ok(uint32_t l) {
     if (n < 1 || n > 8 || psp_read32(l + 4) != l + 8 || !psp_mem_ptr(l, 8 + n * TEX_ENTRY)) return 0;
     for (uint32_t k = 0; k < n; k++) {
         const uint32_t e = l + 8 + k * TEX_ENTRY, fmt = psp_read32(e + 8), px = psp_read32(e + 20);
-        if ((fmt & 0xFFFFFFF8u) != 0x5000u || px < 0x08400000u || px >= RAM_LO + RAM_N) return 0;
+        if ((fmt & 0xFFFFFFF8u) != 0x5000u || px < 0x08400000u || px >= MEM_HI) return 0;
     }
     return 1;
 }
 
-/* The NPC's model still loaded where it was. */
-static int npc_loaded(void) { return psp_read32(g.npc_res + 0x10) == g.npc && player_skeleton(g.npc); }
+/* ---- converted bodies (tools/body_convert.py): Data/body/<name>_w.glb / _m.glb (the women's and
+ * men's skeletons) and <name>.uvr, its texture. Built on the character's own body object, in host
+ * memory; the texture list is ours too. The built object shares the character's nodes and materials,
+ * so it's built again when the character is (an area change). */
+static int g_isbody;                 /* g_want is a converted body */
+static void body_path(char *out, size_t cap, const char *suffix) { snprintf(out, cap, "%s/Data/body/%s%s", g_base, g_want, suffix); }
+static int file_exists(const char *p) { FILE *f = fopen(p, "rb"); if (f) fclose(f); return f != NULL; }
+static long long file_stamp(const char *p) { struct stat st; return stat(p, &st) ? 0 : (long long)st.st_mtime * 1000000000LL + (long long)st.st_size; }
+/* The body's files changed (converted again): a stamp of both. */
+static long long body_stamp(void) {
+    char a[800], b[800];
+    body_path(a, sizeof a, "_w.glb");
+    body_path(b, sizeof b, "_m.glb");
+    return file_stamp(a) ^ (file_stamp(b) << 1);
+}
+static int is_body(void) {
+    char p[800];
+    body_path(p, sizeof p, "_w.glb");
+    if (file_exists(p)) return 1;
+    body_path(p, sizeof p, "_m.glb");
+    return file_exists(p);
+}
+/* A part's joints: the nodes it animates (a matrix slot each). */
+static uint64_t part_mask(uint32_t obj) {
+    uint64_t m = 0;
+    const uint32_t n = psp_read32(obj + 0x28), nodes = psp_read32(obj + 0x30);
+    for (uint32_t k = 0; k < n && k < 64; k++) if ((int16_t)psp_read16(nodes + 0x90u * k + 4) >= 0) m |= 1ull << k;
+    return m;
+}
+/* The body built on the character's parts (the player-skeleton ones, in instance order): each part
+ * gets the triangles it animates. Kept while the parts are the same. 1 built. */
+static int body_build(void) {
+    static struct { uint32_t tmpl[MAXI], nodes[MAXI], obj[MAXI]; char name[48]; int n; long long stamp; } c;
+    const long long stamp = body_stamp();
+    int same = c.n == g.n && !strcmp(c.name, g_want) && c.stamp == stamp;
+    for (int i = 0; i < g.n && same; i++) same = c.tmpl[i] == g.orig[i] && c.nodes[i] == psp_read32(g.orig[i] + 0x30);
+    if (same) { memcpy(g.built, c.obj, sizeof g.built); return 1; }
+    uint64_t masks[MAXI];
+    int idx[MAXI], np = 0;
+    for (int i = 0; i < g.n; i++) if (player_skeleton(g.orig[i])) { idx[np] = i; masks[np++] = part_mask(g.orig[i]); }
+    if (!np) return 0;
+    /* the file made for this skeleton: the women's or the men's (no joint matched by position) */
+    static const char *const SEX[2] = { "_w.glb", "_m.glb" };
+    /* (the version found is kept for this body, its files and this skeleton: no trial builds) */
+    static char path[800], path_for[48];
+    static long long path_stamp;
+    static uint32_t path_nodes;
+    const uint32_t nodes0 = psp_read32(g.orig[idx[0]] + 0x30);
+    if (strcmp(path_for, g_want) || path_stamp != stamp || path_nodes != nodes0) path[0] = 0;
+    static uint32_t refused_nodes;                     /* a skeleton no version fits: not tried again */
+    static long long refused_stamp;
+    if (!path[0] && refused_nodes == nodes0 && refused_stamp == stamp) return 0;
+    int best = path[0] ? 0 : 1 << 30;
+    for (int k = 0; k < 2 && best; k++) {
+        char p[800];
+        body_path(p, sizeof p, SEX[k]);
+        if (!file_exists(p)) continue;
+        int moved = 0, tris = 0;
+        modelx_build_body(p, g.orig[idx[0]], masks, np, 0, &moved, &tris);   /* (a trial: its memory stays) */
+        if (moved < best) { best = moved; snprintf(path, sizeof path, "%s", p); }
+    }
+    if (!path[0]) return 0;
+    if (best > 28) {   /* (joints keep their names: any player build fits, the closest version chosen) */
+        fprintf(stderr, "npcbody: %s: no version fits this skeleton (%d joints off)\n", g_want, best);
+        path[0] = 0;
+        refused_nodes = nodes0; refused_stamp = stamp;
+        return 0;
+    }
+    snprintf(path_for, sizeof path_for, "%s", g_want);
+    path_stamp = stamp;
+    path_nodes = nodes0;
+    memset(g.built, 0, sizeof g.built);
+    int any = 0;
+    for (int q = 0; q < np; q++) {
+        int moved = 0, tris = 0;
+        const uint32_t o = modelx_build_body(path, g.orig[idx[q]], masks, np, q, &moved, &tris);
+        fprintf(stderr, "npcbody: %s: part %d (instance %08X, joints %llx): %d triangles -> %08X\n", path, q, g.inst[idx[q]],
+                (unsigned long long)masks[q], tris, o);
+        if (o && tris) { g.built[idx[q]] = o; any = 1; }
+    }
+    if (!any) return 0;
+    c.n = g.n;
+    for (int i = 0; i < g.n; i++) { c.tmpl[i] = g.orig[i]; c.nodes[i] = psp_read32(g.orig[i] + 0x30); }
+    memcpy(c.obj, g.built, sizeof c.obj);
+    snprintf(c.name, sizeof c.name, "%s", g_want);
+    c.stamp = stamp;
+    return 1;
+}
+/* Its texture (8 bits, a 32-bit palette, as the converter writes) in every slot of a list like the
+ * body's: n entries as the game makes them for such a file; the GE commands the game caches in an
+ * entry (+36..) are left for it to fill. Kept: the file once per body, the list per count. */
+static uint32_t body_texlist(uint32_t n) {
+    static char name[48];
+    static uint32_t file, list, list_n, w, h;
+    if (strcmp(name, g_want)) {
+        name[0] = 0; file = list = list_n = 0;
+        char p[800];
+        body_path(p, sizeof p, ".uvr");
+        FILE *f = fopen(p, "rb");
+        if (!f) return 0;
+        uint8_t hdr[32];
+        const size_t got = fread(hdr, 1, sizeof hdr, f);
+        w = got == 32 ? (uint32_t)(hdr[28] | hdr[29] << 8) : 0;
+        h = got == 32 ? (uint32_t)(hdr[30] | hdr[31] << 8) : 0;
+        if (memcmp(hdr + 16, "UVRT", 4) || hdr[24] != 3 || (hdr[25] & 0x7F) != 12 || !w || !h || w > 512 || h > 512) {
+            fprintf(stderr, "npcbody: %s: not an 8-bit texture with a 32-bit palette\n", p);
+            fclose(f);
+            return 0;
+        }
+        const uint32_t size = 32 + 1024 + w * h;
+        file = modelx_alloc(size);
+        uint8_t *dst = file ? (uint8_t *)psp_mem_ptr(file, size) : NULL;
+        fseek(f, 0, SEEK_SET);
+        const int ok = dst && fread(dst, 1, size, f) == size;
+        fclose(f);
+        if (!ok) { file = 0; return 0; }
+        snprintf(name, sizeof name, "%s", g_want);
+    }
+    if (n < 1) n = 1;
+    if (n > 8) n = 8;
+    if (list && list_n == n) return list;
+    list = modelx_alloc(8 + n * TEX_ENTRY);
+    if (!list) return 0;
+    list_n = n;
+    psp_write32(list, n);
+    psp_write32(list + 4, list + 8);
+    for (uint32_t k = 0; k < n; k++) {
+        const uint32_t e = list + 8 + k * TEX_ENTRY, pal = file + 32;
+        psp_write32(e + 8, 0x5005);                   /* 8-bit indices */
+        psp_write32(e + 12, w | h << 16);
+        psp_write32(e + 16, w * h);
+        psp_write32(e + 20, pal + 1024);              /* pixels */
+        psp_write32(e + 24, pal);                     /* palette */
+        psp_write32(e + 28, 0x08050320);              /* 8 bits, format 5, palette 8888, 32 palette blocks */
+        psp_write32(e + 32, 0x01000000 | w);          /* buffer width */
+        psp_write32(e + 84, file);                    /* the file */
+        psp_write32(e + 100, 0x01040001);
+    }
+    return list;
+}
+
+/* The NPC's model still loaded where it was (a converted body: ours, always). */
+static int npc_loaded(void) { return g_isbody ? 1 : psp_read32(g.npc_res + 0x10) == g.npc && player_skeleton(g.npc); }
 /* Instance i still the character's: its motion, and the object we put there or its own. */
 static int inst_ours(int i) {
     const uint32_t v = psp_read32(g.inst[i]);
@@ -117,33 +307,48 @@ static void put_in(void);
 /* Find the character and the NPC: 1 found (the swap is on), 0 not (yet). */
 static int find(void) {
     memset(&g, 0, sizeof g);
-    char file[80];
-    snprintf(file, sizeof file, "%s.unj", g_want);
-    uint32_t res = 0;
-    const uint32_t npc = modelx_object(file, &res);
-    if (!npc || !player_skeleton(npc)) return 0;
     const uint8_t *ram = (const uint8_t *)psp_mem_ptr(RAM_LO, RAM_N);
     if (!ram) return 0;
-    /* the NPC really here: its own draw instance {npc, ?, 0, its motion} (a file record can outlive
-     * its area by a moment; its object's memory is then being reused) */
-    int live = 0;
-    for (uint32_t off = 0; off + 16 < RAM_N && !live; off += 4) {
-        uint32_t w[4];
-        memcpy(w, ram + off, 16);
-        live = w[0] == npc && w[2] == 0 && w[3] >= RAM_LO && w[3] < RAM_LO + RAM_N && psp_mem_ptr(w[3], 4);
+    g_isbody = is_body();
+    uint32_t res = 0, npc = 0;
+    if (!g_isbody) {
+        char file[80];
+        snprintf(file, sizeof file, "%s.unj", g_want);
+        npc = modelx_object(file, &res);
+        if (!npc || !player_skeleton(npc)) return 0;
+        /* the NPC really here: its own draw instance {npc, ?, 0, its motion} (a file record can outlive
+         * its area by a moment; its object's memory is then being reused) */
+        int live = 0;
+        for (uint32_t off = 0; off + 16 < RAM_N && !live; off += 4) {
+            uint32_t w[4];
+            memcpy(w, ram + off, 16);
+            live = w[0] == npc && w[2] == 0 && w[3] >= RAM_LO && w[3] < RAM_LO + RAM_N && psp_mem_ptr(w[3], 4);
+        }
+        if (!live) return 0;
     }
-    if (!live) return 0;
-    /* the character's body parts: player-skeleton objects no file holds (the NPCs' are files) */
-    uint32_t parts[MAXI];
+    /* the character: its model structure {4, ?, 4 texture lists, its parts (0 between)}, the first
+     * three parts on the player skeleton and no file's (an NPC's are files). Several characters (a
+     * mission's partners): the one worn last, else the first */
+    static uint32_t last_body;
+    uint32_t parts[MAXI], st = 0;
     int np = 0;
-    for (uint32_t off = 0; off + 0x40 < RAM_N && np < MAXI; off += 4) {
-        uint32_t nn;
-        memcpy(&nn, ram + off + 0x28, 4);
-        if (nn < 24 || nn > 60) continue;
-        const uint32_t a = RAM_LO + off;
-        if (player_skeleton(a) && !modelx_is_file_object(a)) parts[np++] = a;
+    for (uint32_t off = 0; off + 0x40 < RAM_N; off += 4) {
+        uint32_t w[9];
+        memcpy(w, ram + off, sizeof w);
+        if (w[0] != 4 || !player_skeleton(w[6]) || !player_skeleton(w[7]) || !player_skeleton(w[8])) continue;
+        int lists_ok = 1;
+        for (int k = 2; k < 6 && lists_ok; k++) lists_ok = psp_mem_ptr(w[k], 8) && psp_read32(w[k] + 4) == w[k] + 8;
+        if (!lists_ok || modelx_is_file_object(w[6])) continue;
+        if (!st || w[6] == last_body) st = RAM_LO + off;
+        if (w[6] == last_body) break;
     }
-    if (!np) return 0;
+    if (!st) return 0;
+    for (uint32_t k = 0; k < 8 && np < MAXI; k++) {          /* its parts: body parts, then head, hair, ... */
+        const uint32_t o = psp_read32(st + 24 + 4 * k);
+        if (o >= RAM_LO && o < RAM_LO + RAM_N && psp_mem_ptr(o, 0x40)) parts[np++] = o;
+    }
+    g.body_list = psp_read32(st + 8);
+    for (int k = 0; k < 4; k++) g.lists[k] = psp_read32(st + 8 + 4u * (uint32_t)k);
     /* its motion: the one the first part's instance {part, ?, 0, motion} has */
     uint32_t motion = 0;
     for (uint32_t off = 0; off + 16 < RAM_N && !motion; off += 4) {
@@ -152,29 +357,26 @@ static int find(void) {
         if (w[0] == parts[0] && w[2] == 0 && w[3] >= RAM_LO && w[3] < RAM_LO + RAM_N) motion = w[3];
     }
     if (!motion) return 0;
-    /* every instance with that motion and an object no file holds: body parts, head, hair */
+    /* the instances drawing its parts (with that motion): body parts, head, hair */
     for (uint32_t off = 0; off + 16 < RAM_N && g.n < MAXI; off += 4) {
         uint32_t w[4];
         memcpy(w, ram + off, 16);
-        if (w[2] != 0 || w[3] != motion || !psp_mem_ptr(w[0], 0x40) || modelx_is_file_object(w[0])) continue;
+        if (w[2] != 0 || w[3] != motion) continue;
+        int mine = 0;
+        for (int k = 0; k < np && !mine; k++) mine = w[0] == parts[k];
+        if (!mine) continue;
         if (w[0] == parts[0]) g.body = g.n;
         g.inst[g.n] = RAM_LO + off;
         g.orig[g.n] = w[0];
         g.n++;
     }
     if (!g.n) return 0;
-    /* textures: the character's model structure {n, ?, 4 lists, the parts in a row} gives the
-     * body's list; the NPC's list is the one holding its body texture (found by name) */
-    for (uint32_t off = 0x18; np >= 3 && off + 12 < RAM_N && !g.body_list; off += 4) {
-        uint32_t w[3];
-        memcpy(w, ram + off, 12);
-        if (w[0] == parts[0] && w[1] == parts[1] && w[2] == parts[2]) g.body_list = psp_read32(RAM_LO + off - 0x10);
-    }
+    last_body = parts[0];
     char tname[80];
-    snprintf(tname, sizeof tname, "%s_body.uvr", g_want);
+    snprintf(tname, sizeof tname, "%s_body.uvr", g_isbody ? "" : g_want);
     const size_t tl = strlen(tname) + 1;
     uint32_t tex = 0;
-    for (uint32_t off = 0; off + 48 < RAM_N && !tex; off += 4) {
+    for (uint32_t off = 0; !g_isbody && off + 48 < RAM_N && !tex; off += 4) {
         if (memcmp(ram + off, tname, tl)) continue;
         uint32_t data, toff;
         memcpy(&data, ram + off + 32, 4);
@@ -199,6 +401,14 @@ static int find(void) {
         for (uint32_t k = 0; k < 0x48; k += 4) psp_write32(g.empty[i] + k, psp_read32(g.orig[i] + k));
         psp_write32(g.empty[i] + 0x38, 0);
     }
+    if (g_isbody) {   /* a converted body: built on the character's body, with its own texture list */
+        if (!body_build()) { fprintf(stderr, "npcbody: %s: no body built\n", g_want); return 0; }
+        npc = g.built[g.body] ? g.built[g.body] : g.empty[g.body];
+        /* (the character's own list holds textures built in memory: format word 4 / 5, not 0x500x) */
+        const uint32_t bl = g.body_list, bn = bl && psp_mem_ptr(bl, 8) ? psp_read32(bl) : 0;
+        g.npc_list = bn >= 1 && bn <= 8 && psp_read32(bl + 4) == bl + 8 ? body_texlist(8) : 0;   /* (8: any slot a material names) */
+        if (!g.npc_list) fprintf(stderr, "npcbody: %s: no texture list (the body's %08X, %u entries)\n", g_want, bl, bn);
+    }
     /* the NPC's body: no more nodes than the character's body (the same buffers) */
     if (psp_read32(npc + 0x28) > psp_read32(g.orig[g.body] + 0x28)) {
         fprintf(stderr, "npcbody: %s has %u nodes, the character's body %u: not worn\n", g_want, psp_read32(npc + 0x28), psp_read32(g.orig[g.body] + 0x28));
@@ -217,7 +427,10 @@ static int find(void) {
 
 /* The NPC in; the character's own back (only where an instance still holds what was put there). */
 static void put_in(void) {
-    for (int i = 0; i < g.n; i++) { g.put[i] = i == g.body ? g.npc : g.empty[i]; psp_write32(g.inst[i], g.put[i]); }
+    for (int i = 0; i < g.n; i++) {
+        g.put[i] = g_isbody ? (g.built[i] ? g.built[i] : g.empty[i]) : i == g.body ? g.npc : g.empty[i];
+        psp_write32(g.inst[i], g.put[i]);
+    }
 }
 static void take_out(void) {
     for (int i = 0; i < g.n; i++)
@@ -227,7 +440,9 @@ static void take_out(void) {
 /* The body's texture list -> the NPC's, as the game sets it. */
 static void hook_set_texlist(void (*original)(void)) {
     /* the body's list -> the NPC's, while the swap is on and both still look like lists */
-    if (g.active && g.body_list && g.npc_list && psp_cpu.r[4] == g.body_list && texlist_ok(g.npc_list)) psp_cpu.r[4] = g.npc_list;
+    const uint32_t l = psp_cpu.r[4];
+    if (g.active && g.npc_list && l && (l == g.body_list || l == g.lists[0] || l == g.lists[1] || l == g.lists[2] || l == g.lists[3]) &&
+        texlist_ok(g.npc_list)) psp_cpu.r[4] = g.npc_list;
     original();
 }
 static void trigger(void) {
@@ -307,6 +522,7 @@ void npcbody_frame(void) {
 
 void npcbody_init(const char *base_dir) {
     snprintf(g_base, sizeof g_base, "%s", base_dir);
+    npcbody_rescan();
     char path[760], line[64];
     snprintf(path, sizeof path, "%s/npc_body.txt", g_base);
     FILE *f = fopen(path, "rb");
