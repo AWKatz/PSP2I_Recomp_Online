@@ -181,7 +181,7 @@ int main(int argc, char **argv) {
         e[19] = 0; e[21] = 0; e[42 + 19] = 0; e[42 + 21] = 0;          /* meseta min <= max */
         e[18] = 5; e[20] = 9; e[42 + 18] = 1; e[42 + 20] = 200;
         static const char names[2][24] = { "PalShark", "Evil\"Shark" };   /* a quote: made safe */
-        char *j = loot_area_json("T21-Z8100-0000ABCD", e, 2, l, 2, names);
+        char *j = loot_area_json("T21-Z8100-0000ABCD", e, 2, l, 2, names, NULL, 0);
         char doc[8192];
         snprintf(doc, sizeof doc, "{\"version\":2,\"areas\":[%s]}", j ? j : "null");
         loot_table *v2 = loot_parse(doc, err, sizeof err);
@@ -220,6 +220,37 @@ int main(int argc, char **argv) {
         loot_table *f = loot_load(path, err, sizeof err);
         CHECK(f && f->version == 2 && f->n_areas >= 1 && loot_area_find(f, "T21-Z8100-0000ABCD"));
         loot_free(f);
+
+        /* the breakable objects' table: 4 groups; 0 empty, 1 the same in every level band, 3 different */
+        uint8_t o[4 * 72];
+        memset(o, 0, sizeof o);
+        static const uint8_t col[18] = { 3, 1, 2, 0, 3, 1, 1, 0, 3, 1, 0, 0, 0x28, 0x23, 0x50, 0x46, 0x78, 0x69 };
+        for (int c = 0; c < 4; c++) memcpy(o + 72 + 18 * c, col, 18);
+        for (int c = 0; c < 4; c++) { memcpy(o + 3 * 72 + 18 * c, col, 18); o[3 * 72 + 18 * c + 12] = (uint8_t)(10 + c); }
+        char *oj = loot_objects_json(o, 4);
+        CHECK(oj && strstr(oj, "\"object_groups\":4") && strstr(oj, "\"group\":1,\"items\"") && strstr(oj, "\"group\":3,\"columns\"") &&
+              !strstr(oj, "\"group\":0") && !strstr(oj, "\"group\":2"));
+        /* given to the area that has none, then kept (it may be edited) */
+        CHECK(loot_set_objects(path, "T21-Z8100-0000ABCD", oj, err, sizeof err) == 1);
+        CHECK(loot_set_objects(path, "T21-Z8100-0000ABCD", oj, err, sizeof err) == 0);
+        CHECK(loot_set_objects(path, "T99-Z1-00000000", oj, err, sizeof err) == -1);
+        f = loot_load(path, err, sizeof err);
+        if (!f) fprintf(stderr, "  %s\n", err);
+        const loot_area *fa = f ? loot_area_find(f, "T21-Z8100-0000ABCD") : NULL;
+        CHECK(fa && fa->n_o == 4 && !memcmp(fa->o, o, sizeof o) && fa->n_e == 2);
+        loot_free(f);
+        /* a new area with its objects, in one */
+        char *j2 = loot_area_json("T21-Z8100-0000BEEF", e, 2, l, 2, NULL, o, 4);
+        snprintf(doc, sizeof doc, "{\"version\":2,\"areas\":[%s]}", j2 ? j2 : "null");
+        loot_table *v3 = loot_parse(doc, err, sizeof err);
+        const loot_area *a3 = v3 ? loot_area_find(v3, "T21-Z8100-0000BEEF") : NULL;
+        CHECK(a3 && a3->n_o == 4 && !memcmp(a3->o, o, sizeof o));
+        loot_free(v3);
+        CHECK(rejects("{\"areas\":[{\"key\":\"T1-Z1-1\",\"object_groups\":2,\"objects\":[{\"group\":2,\"items\":[\"00000000\",\"00000000\",\"00000000\"],\"chances\":[0,0,0]}]}]}",
+                      "group"));
+        CHECK(rejects("{\"areas\":[{\"key\":\"T1-Z1-1\",\"object_groups\":2,\"objects\":[{\"group\":0,\"items\":[\"00000000\",\"00000000\",\"00000000\"],\"chances\":[0,0,60000]}]}]}",
+                      "50000"));
+        free(oj); free(j2);
         remove(path);
         free(j);
     }

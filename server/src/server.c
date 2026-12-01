@@ -89,6 +89,8 @@ struct srv {
         uint64_t from;                    /* the session; 0 = free */
         char     key[PSP_MMO_DROP_KEY_LEN];
         int      n_e, n_l, got_e, got_l;  /* -1 total: that part not seen yet */
+        int      n_o, got_o;              /* the breakable objects' table (sent first; -1: none) */
+        uint8_t  o[PSP_MMO_DROP_MAX_RECORDS * PSP_MMO_DROP_OBJECT_LEN];
         int      has_names;
         char     names[PSP_MMO_DROP_MAX_RECORDS][PSP_MMO_DROP_NAME_LEN];
         uint8_t  e[PSP_MMO_DROP_MAX_RECORDS * PSP_MMO_DROP_ENEMY_LEN];
@@ -227,10 +229,13 @@ static void send_drop_tables(srv *s, uint64_t id) {
     t->send_packet(t->ctx, &to, PSP_NET_CH_RELIABLE, PSP_MMO_CTRL_PORT, m, PSP_MMO_DROP_HDR_LEN);
     for (int a = 0; s->loot && a < s->loot->n_areas; a++) {
         const loot_area *ar = &s->loot->areas[a];
-        for (int part = 0; part < 2; part++) {
-            const int total = part ? ar->n_l : ar->n_e, rec = part ? PSP_MMO_DROP_LIST_LEN : PSP_MMO_DROP_ENEMY_LEN;
-            const int per = part ? PSP_MMO_DROP_LIST_PER_MSG : PSP_MMO_DROP_ENEMIES_PER_MSG;
-            const uint8_t *src = part ? ar->l : ar->e;
+        for (int k = 0; k < 3; k++) {   /* the enemies, the area's list, the objects' table (if it has one) */
+            const int part = k == 2 ? PSP_MMO_DROP_PART_OBJECTS : k;
+            if (k == 2 && ar->n_o <= 0) continue;
+            const int total = k == 2 ? ar->n_o : k ? ar->n_l : ar->n_e;
+            const int rec = k == 2 ? PSP_MMO_DROP_OBJECT_LEN : k ? PSP_MMO_DROP_LIST_LEN : PSP_MMO_DROP_ENEMY_LEN;
+            const int per = k == 2 ? PSP_MMO_DROP_OBJECTS_PER_MSG : k ? PSP_MMO_DROP_LIST_PER_MSG : PSP_MMO_DROP_ENEMIES_PER_MSG;
+            const uint8_t *src = k == 2 ? ar->o : k ? ar->l : ar->e;
             for (int first = 0; first < total || (first == 0 && total == 0); first += per) {
                 const int n = total - first < per ? total - first : per;
                 memset(m, 0, PSP_MMO_DROP_HDR_LEN);
@@ -258,7 +263,7 @@ static void on_drop_table(srv *s, session *ss, const psp_net_packet *p) {
     const uint8_t *d = p->data;
     const int part = d[40];
     if (part != PSP_MMO_DROP_PART_ENEMIES && part != PSP_MMO_DROP_PART_LIST && part != PSP_MMO_DROP_PART_NAMES &&
-        part != PSP_MMO_DROP_PART_PRESENT) return;
+        part != PSP_MMO_DROP_PART_PRESENT && part != PSP_MMO_DROP_PART_OBJECTS) return;
     char key[PSP_MMO_DROP_KEY_LEN];
     memcpy(key, d + 8, sizeof key);
     key[sizeof key - 1] = 0;
@@ -272,10 +277,12 @@ static void on_drop_table(srv *s, session *ss, const psp_net_packet *p) {
         else if (rc < 0) slog(s, "drop tables: area %s: %s", key, err);
         return;
     }
-    if (!key[0] || (s->loot && loot_area_find(s->loot, key))) return;                         /* known: nothing to keep */
+    /* a known area: nothing to keep, except an objects' table it doesn't have yet (areas from before them) */
+    const loot_area *known = key[0] && s->loot ? loot_area_find(s->loot, key) : NULL;
+    if (!key[0] || (known && (part != PSP_MMO_DROP_PART_OBJECTS || known->n_o > 0))) return;
     const int total = psp_mmo_get_u16(d + 42), first = psp_mmo_get_u16(d + 44), n = psp_mmo_get_u16(d + 46);
     const int rec = part == PSP_MMO_DROP_PART_LIST ? PSP_MMO_DROP_LIST_LEN : part == PSP_MMO_DROP_PART_NAMES ? PSP_MMO_DROP_NAME_LEN
-                                                                                                         : PSP_MMO_DROP_ENEMY_LEN;
+                  : part == PSP_MMO_DROP_PART_OBJECTS ? PSP_MMO_DROP_OBJECT_LEN : PSP_MMO_DROP_ENEMY_LEN;
     if (total > PSP_MMO_DROP_MAX_RECORDS || first + n > total || p->len < (uint32_t)(PSP_MMO_DROP_HDR_LEN + n * rec)) return;
     int c = -1;
     for (int i = 0; i < 4; i++) if (s->capture[i].from == ss->id && !strcmp(s->capture[i].key, key)) c = i;
@@ -285,8 +292,8 @@ static void on_drop_table(srv *s, session *ss, const psp_net_packet *p) {
     if (s->capture[c].from != ss->id || strcmp(s->capture[c].key, key)) {
         s->capture[c].from = ss->id;
         snprintf(s->capture[c].key, sizeof s->capture[c].key, "%s", key);
-        s->capture[c].n_e = s->capture[c].n_l = -1;
-        s->capture[c].got_e = s->capture[c].got_l = 0;
+        s->capture[c].n_e = s->capture[c].n_l = s->capture[c].n_o = -1;
+        s->capture[c].got_e = s->capture[c].got_l = s->capture[c].got_o = 0;
         s->capture[c].has_names = 0;
         s->capture[c].started_ms = s->now_ms;
     }
@@ -296,17 +303,33 @@ static void on_drop_table(srv *s, session *ss, const psp_net_packet *p) {
         s->capture[c].has_names = 1;
         return;
     }
+    if (part == PSP_MMO_DROP_PART_OBJECTS) {
+        s->capture[c].n_o = total;
+        memcpy(s->capture[c].o + (size_t)first * (size_t)rec, d + PSP_MMO_DROP_HDR_LEN, (size_t)n * (size_t)rec);
+        s->capture[c].got_o += n;
+        if (!known || s->capture[c].got_o < total) return;   /* a new area: saved with its enemies, which follow */
+        char *json = loot_objects_json(s->capture[c].o, total);
+        char err[320] = "";
+        const int rc = json ? loot_set_objects(s->cfg.drop_tables_path, key, json, err, sizeof err) : -1;
+        free(json);
+        s->capture[c].from = 0;
+        if (rc > 0) slog(s, "drop tables: area %s: its object drop table (%d groups) from '%s' added", key, total, ss->name);
+        else if (rc < 0) slog(s, "drop tables: area %s: object drop table not added: %s", key, err[0] ? err : "out of memory");
+        return;
+    }
     if (part) { s->capture[c].n_l = total; memcpy(s->capture[c].l + (size_t)first * (size_t)rec, d + PSP_MMO_DROP_HDR_LEN, (size_t)n * (size_t)rec); s->capture[c].got_l += n; }
     else      { s->capture[c].n_e = total; memcpy(s->capture[c].e + (size_t)first * (size_t)rec, d + PSP_MMO_DROP_HDR_LEN, (size_t)n * (size_t)rec); s->capture[c].got_e += n; }
     if (s->capture[c].n_e < 0 || s->capture[c].n_l < 0 || s->capture[c].got_e < s->capture[c].n_e || s->capture[c].got_l < s->capture[c].n_l) return;
+    if (s->capture[c].n_o > 0 && s->capture[c].got_o < s->capture[c].n_o) return;
     char *json = loot_area_json(key, s->capture[c].e, s->capture[c].n_e, s->capture[c].l, s->capture[c].n_l,
-                                s->capture[c].has_names ? (const char (*)[24])s->capture[c].names : NULL);
+                                s->capture[c].has_names ? (const char (*)[24])s->capture[c].names : NULL,
+                                s->capture[c].n_o > 0 ? s->capture[c].o : NULL, s->capture[c].n_o > 0 ? s->capture[c].n_o : 0);
     char err[320] = "";
     const int rc = json ? loot_add_area(s->cfg.drop_tables_path, key, json, err, sizeof err) : -1;
     free(json);
     s->capture[c].from = 0;
-    if (rc > 0) slog(s, "drop tables: area %s (%d enemies, %d in its list) from '%s' added to %s", key, s->capture[c].n_e,
-                     s->capture[c].n_l, ss->name, s->cfg.drop_tables_path);
+    if (rc > 0) slog(s, "drop tables: area %s (%d enemies, %d in its list, %d object groups) from '%s' added to %s", key, s->capture[c].n_e,
+                     s->capture[c].n_l, s->capture[c].n_o > 0 ? s->capture[c].n_o : 0, ss->name, s->cfg.drop_tables_path);
     else if (rc < 0) slog(s, "drop tables: area %s from '%s' not added: %s", key, ss->name, err[0] ? err : "out of memory");
 }
 

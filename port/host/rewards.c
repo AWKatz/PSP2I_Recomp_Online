@@ -7,6 +7,14 @@
  * (kind 16, through 0x0882FF54), which the member's game stores (0x08A34558) and shows as
  * "+N EXP". The gain is scaled there, so the whole party gets the server's rate.
  *
+ * Type points. A cleared mission gives each member's active type a fixed amount of type points
+ * (not per kill; a failed mission none): 0x088303E4(session player, amount), from the clear
+ * (0x08809B98), adds it to the record's character data (a type's level and points at +300 +
+ * 4 x type, the points 24-bit: high byte +301, low 16 bits +302; the record's +130 is the active
+ * type), works the type level out again from the thresholds at 0x08E00444 (51 u16: 0, 500, ...
+ * 60000) and writes the record back; the member's save gets it at the result screen. The amount
+ * is scaled there by the server's type points rate.
+ *
  * Drops. An enemy's drop is rolled by the item system's drop lottery (its vtable 0x08E3D3D0,
  * method +8 = 0x08ABD6B4(lottery, out item, enemy)) from the area's drop data,
  * su_ItemAreaDrop.pac: e.unr (lottery +312; a 42-byte entry per enemy), a.unr (+316; the
@@ -23,8 +31,14 @@
  *      area's list (a.unr, 0x08ABDAC8: 24-byte entries, an item and a cumulative chance per
  *      level band: the area's discs and the like), 2 meseta. None: nothing drops.
  *   3. Meseta: the amount is the lottery's result (the out item's code +4 is 0x12).
+ * Breakable objects (boxes, crates) roll the lottery's method +12, 0x08ABDBD4(lottery, out item,
+ * object: its drop group +0, level +4) from o.unr: a row per drop group (u32 count +0, rows +4),
+ * 4 columns (level bands) of 18 bytes: 3 item codes, then their 3 chances of 50000 (u16), tried
+ * in turn ("rand(50000) < chance", returning to 0x08ABDD10); none: meseta, the amount again the
+ * result. (With the lottery's flag +349, a different table at +324 is used: 10 columns.)
  * The rare drop rate divides the random number of 1, the drop rate those of the kinds (a rate
- * of 2: each roll twice as likely, up to always); the meseta rate scales the amount, so the
+ * of 2: each roll twice as likely, up to always), and those of a breakable object's items;
+ * the meseta rate scales the amount (an enemy's or an object's), so the
  * drop on the ground, the pickup's "+N Meseta" and every player's total agree. Enemies the
  * game boosts (their roll's multipliers 2.0 and 11.0 instead of 1.0) keep that on top.
  *
@@ -33,12 +47,13 @@
  * the loader 0x08ABD5AC first). Every frame, inside the area manager's update, the loader is
  * called here too once the area's drop data is there (+328), so the tables load on entering
  * the area (the loader does nothing once they have: +348). As soon as they have (the lottery
- * is *0x08ED8CE0), its tables (e.unr's enemies and a.unr's list, as
- * the game loaded them) go to the server, which keeps them in drop_tables.json for the admin
+ * is *0x08ED8CE0), its tables (e.unr's enemies, a.unr's list and o.unr's objects, as
+ * the game loaded them; the objects first) go to the server, which keeps them in drop_tables.json for the admin
  * panel, under a key: "T<area type>-Z<zone>-<CRC-32 of those tables>". When the server has an
  * area of that key (edited or not), its values are written over the loaded tables before the
  * roll; when it no longer has one, the game's own come back. The records keep their count:
- * an area whose counts differ from the game's is left alone.
+ * an area whose counts differ from the game's is left alone (the objects' table on its own:
+ * the key leaves it out, and the server adds it to areas it saved before objects were sent).
  *
  * PSP2I_REWARD_TRACE=1 logs every award and every drop roll. */
 #include "rewards.h"
@@ -55,12 +70,15 @@
 #include <string.h>
 
 #define FN_ADD_EXP    0x0882F86Cu   /* session: (player, gain, source) add experience */
+#define FN_ADD_TYPE_POINTS 0x088303E4u   /* session: (player, amount) add type points to the active type */
 #define FN_RAND       0x0881FA50u   /* the game's rand(n): 0..n-1 */
 #define FN_DROP_ROLL  0x08ABD6B4u   /* the drop lottery's roll: (lottery, out item, enemy) -> 1 / meseta / 0 */
+#define FN_OBJECT_ROLL 0x08ABDBD4u  /* its roll for a breakable object (method +12): (lottery, out item, object) */
 #define ITEM_MESETA   0x12u
 
 static const uint32_t RA_OWN_ROLL[] = { 0x08ABD7E8u, 0x08ABD87Cu };
 #define RA_KIND_ROLL  0x08ABD8E4u
+#define RA_OBJECT_ROLL 0x08ABDD10u   /* a breakable object's item chances (the lottery's method +12, 0x08ABDBD4): the drop rate */
 
 static int g_trace;
 
@@ -89,19 +107,31 @@ static void hook_add_exp(void (*original)(void)) {
     original();
 }
 
+/* 0x088303E4(session player, amount): a mission's type points to the player's active type, the type
+ * level then worked out again from the thresholds (0x08E00444) -- the amount scaled by the server's
+ * type points rate. A cleared mission's points come this way (0x08809B98). */
+static void hook_add_type_points(void (*original)(void)) {
+    const uint32_t gain = psp_cpu.r[5];
+    const double rate = psp_net_mmo_rate(PSP_NET_MMO_RATE_TYPE_POINTS);
+    psp_cpu.r[5] = scaled(gain, rate);
+    psp_net_log("rewards: type points %u -> %u (rate %.2f; session player %08X, from %08X)", gain, psp_cpu.r[5], rate,
+                psp_cpu.r[4], psp_cpu.r[31]);
+    original();
+}
+
 static void hook_rand(void (*original)(void)) {
     const uint32_t ra = psp_cpu.r[31], n = psp_cpu.r[4];
     original();
     int roll = -1;   /* 0 the enemy's own items, 1 a kind (in $s1: 0 item, 1 the area's list, 2 meseta) */
     for (size_t i = 0; i < sizeof RA_OWN_ROLL / sizeof RA_OWN_ROLL[0]; i++) if (ra == RA_OWN_ROLL[i]) roll = 0;
-    if (ra == RA_KIND_ROLL) roll = 1;
+    if (ra == RA_KIND_ROLL || ra == RA_OBJECT_ROLL) roll = 1;
     if (roll < 0) return;
     const int rare = roll == 0;   /* the enemy's own items: its rare drops (their higher grades rarest) */
     const double rate = psp_net_mmo_rate(rare ? PSP_NET_MMO_RATE_RARE : PSP_NET_MMO_RATE_DROP);
     const uint32_t r = psp_cpu.r[2];
     psp_cpu.r[2] = roll_scaled(r, n, rate);
     if (g_trace)   /* the enemy-list loop: $s3 the slot, $s0 its level factor, $s1 its weight (u16) */
-        psp_net_log("rewards: %s roll %u of %u -> %u (rate %.2f)", roll == 0 ? "own item" : psp_cpu.r[17] == 0 ? "kind 0 (item)" :
+        psp_net_log("rewards: %s roll %u of %u -> %u (rate %.2f)", roll == 0 ? "own item" : ra == RA_OBJECT_ROLL ? "object item" : psp_cpu.r[17] == 0 ? "kind 0 (item)" :
                     psp_cpu.r[17] == 1 ? "kind 1 (area list)" : "kind 2 (meseta)", r, n, psp_cpu.r[2], rate);
 }
 
@@ -120,14 +150,15 @@ static uint32_t drop_entry(uint32_t lottery, uint32_t enemy) {
 #define ENEMY_NAMES_N 214
 #define REC_E 42
 #define REC_L 24
+#define REC_O 72   /* the breakable objects' table (o.unr, lottery +320): a row per object drop group, 4 columns of 18 bytes */
 #define MAX_REC 255
 static struct {
-    uint32_t e_tab, a_tab, e_ptr, a_ptr;   /* the tables now loaded */
-    int n_e, n_l;
-    uint8_t orig_e[MAX_REC * REC_E], orig_l[MAX_REC * REC_L];
-    uint8_t now_e[MAX_REC * REC_E], now_l[MAX_REC * REC_L];   /* what is in the game's memory now (ours or its own) */
+    uint32_t e_tab, a_tab, e_ptr, a_ptr, o_ptr;   /* the tables now loaded */
+    int n_e, n_l, n_o;
+    uint8_t orig_e[MAX_REC * REC_E], orig_l[MAX_REC * REC_L], orig_o[MAX_REC * REC_O];
+    uint8_t now_e[MAX_REC * REC_E], now_l[MAX_REC * REC_L], now_o[MAX_REC * REC_O];   /* what is in the game's memory now (ours or its own) */
     char key[32];
-    int patched;
+    int patched, patched_o;
     unsigned gen;
     uint32_t stale_e, stale_a;   /* tables found changed under us (freed): ignored until others load */
 } g_tab;
@@ -149,7 +180,9 @@ static void put_bytes(uint32_t addr, const uint8_t *src, size_t n) {
 static int tables_intact(void) {
     const uint8_t *e = (const uint8_t *)psp_mem_ptr(g_tab.e_ptr, (uint32_t)(g_tab.n_e * REC_E));
     const uint8_t *l = g_tab.n_l ? (const uint8_t *)psp_mem_ptr(g_tab.a_ptr, (uint32_t)(g_tab.n_l * REC_L)) : NULL;
-    return e && !memcmp(e, g_tab.now_e, (size_t)g_tab.n_e * REC_E) && (!g_tab.n_l || (l && !memcmp(l, g_tab.now_l, (size_t)g_tab.n_l * REC_L)));
+    const uint8_t *o = g_tab.n_o ? (const uint8_t *)psp_mem_ptr(g_tab.o_ptr, (uint32_t)(g_tab.n_o * REC_O)) : NULL;
+    return e && !memcmp(e, g_tab.now_e, (size_t)g_tab.n_e * REC_E) && (!g_tab.n_l || (l && !memcmp(l, g_tab.now_l, (size_t)g_tab.n_l * REC_L))) &&
+           (!g_tab.n_o || (o && !memcmp(o, g_tab.now_o, (size_t)g_tab.n_o * REC_O)));
 }
 
 static void drop_tables_step(uint32_t lottery) {
@@ -177,6 +210,16 @@ static void drop_tables_step(uint32_t lottery) {
         if (l) memcpy(g_tab.orig_l, l, (size_t)g_tab.n_l * REC_L); else g_tab.n_l = 0;
         memcpy(g_tab.now_e, g_tab.orig_e, (size_t)g_tab.n_e * REC_E);
         memcpy(g_tab.now_l, g_tab.orig_l, (size_t)g_tab.n_l * REC_L);
+        /* the breakable objects' table: the usual one (+320; not the +324 kind, used with flag +349) */
+        g_tab.n_o = 0; g_tab.o_ptr = 0;
+        const uint32_t ot = psp_read8(lottery + 349) ? 0 : psp_read32(lottery + 320);
+        if (ot) {
+            const int n = (int)psp_read32(ot);
+            const uint32_t op = psp_read32(ot + 4);
+            const uint8_t *o = n > 0 && n <= MAX_REC && op ? (const uint8_t *)psp_mem_ptr(op, (uint32_t)(n * REC_O)) : NULL;
+            if (o) { g_tab.n_o = n; g_tab.o_ptr = op; memcpy(g_tab.orig_o, o, (size_t)n * REC_O); memcpy(g_tab.now_o, o, (size_t)n * REC_O); }
+        }
+        g_tab.patched_o = 0;
         const uint32_t crc = crc32_bytes(crc32_bytes(0, g_tab.orig_e, (size_t)g_tab.n_e * REC_E), g_tab.orig_l, (size_t)g_tab.n_l * REC_L);
         const uint32_t m = psp_read32(AREA_MANAGER);
         snprintf(g_tab.key, sizeof g_tab.key, "T%u-Z%d-%08X", m ? psp_read32(m + 40) : 0, m ? (int16_t)psp_read16(m + 44) : -1, crc);
@@ -191,9 +234,11 @@ static void drop_tables_step(uint32_t lottery) {
                 memset(names[i], 0, sizeof names[i]);
                 for (int k = 0; str && k < 23 && (names[i][k] = (char)psp_read8(str + (uint32_t)k)); k++) {}
             }
+            if (g_tab.n_o) psp_net_mmo_send_drop_objects(g_tab.key, g_tab.orig_o, g_tab.n_o);   /* before the enemies: the server saves the area when they're in */
             psp_net_mmo_send_drop_table(g_tab.key, g_tab.orig_e, g_tab.n_e, g_tab.orig_l, g_tab.n_l, (const char (*)[24])names);
             if (g_nsent < 64) snprintf(g_sent[g_nsent++], sizeof g_sent[0], "%s", g_tab.key);
-            psp_net_log("rewards: drop tables of area %s (%d enemies, %d in its list) sent to the server", g_tab.key, g_tab.n_e, g_tab.n_l);
+            psp_net_log("rewards: drop tables of area %s (%d enemies, %d in its list, %d object groups) sent to the server", g_tab.key, g_tab.n_e,
+                        g_tab.n_l, g_tab.n_o);
         }
     }
     const unsigned gen = psp_net_mmo_drop_gen();
@@ -226,6 +271,36 @@ static void drop_tables_step(uint32_t lottery) {
         g_tab.patched = 0;
         psp_net_log("rewards: area %s uses the game's own drop tables again", g_tab.key);
     }
+    /* the breakable objects' table, on its own: the server's if it has one of the same size */
+    const uint8_t *so;
+    int sn_o;
+    if (g_tab.n_o && psp_net_mmo_drop_objects(g_tab.key, &so, &sn_o) && sn_o == g_tab.n_o) {
+        put_bytes(g_tab.o_ptr, so, (size_t)sn_o * REC_O);
+        memcpy(g_tab.now_o, so, (size_t)sn_o * REC_O);
+        if (!g_tab.patched_o) psp_net_log("rewards: area %s uses the server's object drop table", g_tab.key);
+        g_tab.patched_o = 1;
+    } else if (g_tab.patched_o) {
+        put_bytes(g_tab.o_ptr, g_tab.orig_o, (size_t)g_tab.n_o * REC_O);
+        memcpy(g_tab.now_o, g_tab.orig_o, (size_t)g_tab.n_o * REC_O);
+        g_tab.patched_o = 0;
+        psp_net_log("rewards: area %s uses the game's own object drop table again", g_tab.key);
+    }
+}
+
+/* A breakable object's roll (the lottery's method +12, 0x08ABDBD4: lottery, out item, the object's
+ * drop group +0 and level +4): an item from the object table's row (o.unr), or meseta when none of its
+ * three chances hits -- that amount (the result) scaled by the server's meseta rate. */
+static void hook_object_roll(void (*original)(void)) {
+    const uint32_t lottery = psp_cpu.r[4], out = psp_cpu.r[5], obj = psp_cpu.r[6];
+    drop_tables_step(lottery);
+    original();
+    const uint32_t result = psp_cpu.r[2];
+    const uint8_t code = out ? psp_read8(out + 4) : 0;
+    if (result && code == ITEM_MESETA) psp_cpu.r[2] = scaled(result, psp_net_mmo_rate(PSP_NET_MMO_RATE_MESETA));
+    if (g_trace)
+        psp_net_log("rewards: object roll (group %u) -> %s%u (item %02X %02X %02X %02X)", obj ? psp_read32(obj) : 0,
+                    !result ? "nothing " : code == ITEM_MESETA ? "meseta " : "item ", code == ITEM_MESETA ? psp_cpu.r[2] : result,
+                    code, out ? psp_read8(out + 5) : 0, out ? psp_read8(out + 6) : 0, out ? psp_read8(out + 7) : 0);
 }
 
 /* The item spawner: while set, the next drop roll's result is this item (see rewards_frame). */
@@ -385,6 +460,8 @@ static void spawn_step(void) {
 
 /* Every frame, from the area manager's update (the game's own thread): the area's tables
  * loaded, sent to the server once, and the server's applied at once; spawned items dropped. */
+
+
 void rewards_frame(void) {
     spawn_step();
     const uint32_t lottery = psp_read32(DROP_LOTTERY);
@@ -399,6 +476,8 @@ void rewards_init(const char *base_dir) {
     g_trace = getenv("PSP2I_REWARD_TRACE") != NULL;
     psp_hook_set(FN_ENEMY_DROP, hook_enemy_drop);   /* the area session, for the spawner */
     psp_hook_set(FN_ADD_EXP, hook_add_exp);
+    psp_hook_set(FN_ADD_TYPE_POINTS, hook_add_type_points);
     psp_hook_set(FN_RAND, hook_rand);
     psp_hook_set(FN_DROP_ROLL, hook_drop_roll);
+    psp_hook_set(FN_OBJECT_ROLL, hook_object_roll);
 }

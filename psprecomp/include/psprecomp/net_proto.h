@@ -122,14 +122,17 @@ enum { PSP_MMO_RATES_LEN = 8 + 5 * 4, PSP_MMO_RATE_ONE = 1000 };
  * enemies (e.unr, 42 bytes each), part 1 the area's list (a.unr, 24 bytes each). The game's
  * part 3, sent first: the enemies' names (24 bytes each, NUL-padded; the game's internal
  * names, in the enemies' order). The game's part 4: the enemy ids the area uses (1 byte each),
- * whenever they change. The server's part 2 (no records) is a reset: forget every area it sent
- * before; then all its areas. */
+ * whenever they change. Part 5 (both ways; the game sends it before the enemies): the breakable
+ * objects' table (o.unr), a row per object drop group: 4 columns (level bands) of 18 bytes (3 item
+ * codes, then their 3 chances out of 50000, u16), 72 bytes a row. The server's part 2 (no records)
+ * is a reset: forget every area it sent before; then all its areas. */
 enum { PSP_MMO_DROP_KEY_LEN = 32, PSP_MMO_DROP_HDR_LEN = 8 + 32 + 8,
        PSP_MMO_DROP_ENEMY_LEN = 42, PSP_MMO_DROP_LIST_LEN = 24,
        PSP_MMO_DROP_ENEMIES_PER_MSG = 40, PSP_MMO_DROP_LIST_PER_MSG = 80, PSP_MMO_DROP_MAX_RECORDS = 255,
        PSP_MMO_DROP_PART_ENEMIES = 0, PSP_MMO_DROP_PART_LIST = 1, PSP_MMO_DROP_PART_RESET = 2,
        PSP_MMO_DROP_PART_NAMES = 3, PSP_MMO_DROP_NAME_LEN = 24, PSP_MMO_DROP_NAMES_PER_MSG = 80,
-       PSP_MMO_DROP_PART_PRESENT = 4 };
+       PSP_MMO_DROP_PART_PRESENT = 4, PSP_MMO_DROP_PART_OBJECTS = 5, PSP_MMO_DROP_OBJECT_LEN = 72,
+       PSP_MMO_DROP_OBJECTS_PER_MSG = 24 };
 /* MSG_S2C_SPAWN_ITEM: hdr, the item code (4 bytes, as the game keeps it), u8 count (1..20),
  * 3 bytes 0, u32 request id. MSG_C2S_SPAWN_RESULT: hdr, u32 request id, u8 dropped (how many),
  * u8 status (PSP_MMO_SPAWN_*), 2 bytes 0. */

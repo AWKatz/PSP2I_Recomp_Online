@@ -280,8 +280,62 @@ static int item_code(P *p, const char *obj, const char *path, const char *where,
     return 0;
 }
 
+/* One column of an object row: 3 item codes at "$.items", their 3 chances (out of 50000) at "$.chances". */
+static int object_column(P *p, const char *obj, const char *w, uint8_t *col) {
+    if (array_len(p, obj, "$.items") != 3) return perr(p, w, "\"items\" must be an array of 3 item codes");
+    for (int k = 0; k < 3; k++) {
+        char path[24];
+        snprintf(path, sizeof path, "$.items[%d]", k);
+        if (item_code(p, obj, path, w, col + 4 * k)) return -1;
+    }
+    if (u16s(p, obj, "$.chances", w, 3, col + 12, 0)) return -1;
+    for (int k = 0; k < 3; k++)
+        if (rd16(col + 12 + 2 * k) > 50000) return perr(p, w, "\"chances\" are out of 50000");
+    return 0;
+}
+
+/* The breakable objects' table (optional): "object_groups" rows; "objects" the rows that aren't empty,
+ * {"group", "items", "chances"} (the same in every level band) or {"group", "columns": 4 x {"items", "chances"}}. */
+static int parse_objects(P *p, const char *a, const char *w, loot_area *x) {
+    static const char *const OKEYS[] = { "group", "items", "chances", "columns", NULL };
+    static const char *const CKEYS[] = { "items", "chances", NULL };
+    double ng = 0;
+    if (num(p, a, "$.object_groups", w, 0, 1, 0, 255, 0, &ng)) return -1;
+    const int no = array_len(p, a, "$.objects");
+    if (no < 0) return perr(p, w, "\"objects\" must be an array");
+    if (no && !ng) return perr(p, w, "\"objects\" needs \"object_groups\" (the table's number of rows)");
+    x->n_o = (int)ng;
+    x->o = calloc((size_t)(x->n_o ? x->n_o : 1), 72);
+    if (!x->o) return perr(p, w, "out of memory");
+    for (int i = 0; i < no; i++) {
+        char ww[96];
+        snprintf(ww, sizeof ww, "%s.objects[%d]", w, i);
+        char *e = element(p, a, "$.objects", i);
+        if (!e) return perr(p, ww, "must be an object");
+        double g;
+        int rc = keys_ok(p, e, ww, OKEYS) || num(p, e, "$.group", ww, 1, 1, 0, x->n_o - 1, 0, &g);
+        const int nc = rc ? 0 : array_len(p, e, "$.columns");
+        if (!rc && nc > 0) {
+            if (nc != 4) rc = perr(p, ww, "\"columns\" must be an array of 4 (one per level band)");
+            for (int c = 0; !rc && c < 4; c++) {
+                char wc[120];
+                snprintf(wc, sizeof wc, "%s.columns[%d]", ww, c);
+                char *col = element(p, e, "$.columns", c);
+                rc = !col ? perr(p, wc, "must be an object") : keys_ok(p, col, wc, CKEYS) || object_column(p, col, wc, x->o + 72 * (int)g + 18 * c);
+                sqlite3_free(col);
+            }
+        } else if (!rc) {
+            rc = object_column(p, e, ww, x->o + 72 * (int)g);
+            for (int c = 1; !rc && c < 4; c++) memcpy(x->o + 72 * (int)g + 18 * c, x->o + 72 * (int)g, 18);
+        }
+        sqlite3_free(e);
+        if (rc) return -1;
+    }
+    return 0;
+}
+
 static int parse_area(P *p, const char *a, const char *w, loot_area *x) {
-    static const char *const KEYS[] = { "key", "name", "enemies", "area_list", "present", NULL };
+    static const char *const KEYS[] = { "key", "name", "enemies", "area_list", "present", "object_groups", "objects", NULL };
     static const char *const EKEYS[] = { "id", "name", "group", "kinds", "own", "meseta", "items", NULL };
     static const char *const LKEYS[] = { "item", "cumulative", NULL };
     jval k;
@@ -329,6 +383,7 @@ static int parse_area(P *p, const char *a, const char *w, loot_area *x) {
         r[0] = (uint8_t)id; r[1] = (uint8_t)group;
         wr16(r + 18, mn); wr16(r + 20, mx);
     }
+    if (parse_objects(p, a, w, x)) return -1;
     for (int i = 0; i < nl; i++) {
         char ww[96];
         snprintf(ww, sizeof ww, "%s.area_list[%d]", w, i);
@@ -354,7 +409,7 @@ void loot_free(loot_table *t) {
     if (!t) return;
     for (int i = 0; i < t->n_enemies; i++) { free(t->enemies[i].items); free(t->enemies[i].rares); }
     for (int i = 0; i < t->n_missions; i++) free(t->missions[i].rewards);
-    for (int i = 0; i < t->n_areas; i++) { free(t->areas[i].e); free(t->areas[i].l); }
+    for (int i = 0; i < t->n_areas; i++) { free(t->areas[i].e); free(t->areas[i].l); free(t->areas[i].o); }
     free(t->areas);
     free(t->enemies);
     free(t->missions);
@@ -483,7 +538,40 @@ static size_t cat(char **buf, size_t *len, size_t *cap, const char *fmt, ...) {
     }
 }
 
-char *loot_area_json(const char *key, const uint8_t *e, int n_e, const uint8_t *l, int n_l, const char (*names)[24]) {
+/* The objects' table as JSON: "object_groups":N,"objects":[...] (the rows that aren't empty). */
+static void objects_json(char **b, size_t *len, size_t *cap, const uint8_t *o, int n_o) {
+    static const uint8_t ZERO[72];
+    cat(b, len, cap, "\"object_groups\":%d,\"objects\":[", n_o);
+    for (int g = 0, first = 1; g < n_o; g++) {
+        const uint8_t *r = o + 72 * g;
+        if (!memcmp(r, ZERO, 72)) continue;
+        const int same = !memcmp(r, r + 18, 18) && !memcmp(r, r + 36, 18) && !memcmp(r, r + 54, 18);
+        cat(b, len, cap, "%s{\"group\":%d,", first ? "" : ",", g);
+        first = 0;
+        for (int c = 0; c < (same ? 1 : 4); c++) {
+            const uint8_t *col = r + 18 * c;
+            if (!same) cat(b, len, cap, "%s{", c ? "," : "\"columns\":[");
+            cat(b, len, cap, "\"items\":[\"%02X%02X%02X%02X\",\"%02X%02X%02X%02X\",\"%02X%02X%02X%02X\"],\"chances\":[%u,%u,%u]",
+                col[0], col[1], col[2], col[3], col[4], col[5], col[6], col[7], col[8], col[9], col[10], col[11],
+                rd16(col + 12), rd16(col + 14), rd16(col + 16));
+            if (!same) cat(b, len, cap, "}");
+        }
+        cat(b, len, cap, "%s}", same ? "" : "]");
+    }
+    cat(b, len, cap, "]");
+}
+
+char *loot_objects_json(const uint8_t *o, int n_o) {
+    char *b = NULL;
+    size_t len = 0, cap = 0;
+    cat(&b, &len, &cap, "{");
+    objects_json(&b, &len, &cap, o, n_o);
+    cat(&b, &len, &cap, "}");
+    return b;
+}
+
+char *loot_area_json(const char *key, const uint8_t *e, int n_e, const uint8_t *l, int n_l, const char (*names)[24],
+                     const uint8_t *o, int n_o) {
     char *b = NULL;
     size_t len = 0, cap = 0;
     cat(&b, &len, &cap, "{\"key\":\"%s\",\"name\":\"\",\"enemies\":[", key);
@@ -505,7 +593,9 @@ char *loot_area_json(const char *key, const uint8_t *e, int n_e, const uint8_t *
         for (int k = 0; k < 10; k++) cat(&b, &len, &cap, "%s%u", k ? "," : "", rd16(r + 4 + 2 * k));
         cat(&b, &len, &cap, "]}");
     }
-    cat(&b, &len, &cap, "]}");
+    cat(&b, &len, &cap, "]");
+    if (o && n_o > 0) { cat(&b, &len, &cap, ","); objects_json(&b, &len, &cap, o, n_o); }
+    cat(&b, &len, &cap, "}");
     return b;
 }
 
@@ -581,6 +671,45 @@ int loot_merge_present(const char *path, const char *key, const uint8_t *ids, in
     free(src);
     if (!out) { snprintf(err, cap, "cannot update the area"); return -1; }
     rc = write_atomic(path, out, err, cap);
+    sqlite3_free(out);
+    return rc ? -1 : 1;
+}
+
+int loot_set_objects(const char *path, const char *key, const char *objects_json, char *err, size_t cap) {
+    char *src = read_all(path);
+    if (!src) { snprintf(err, cap, "%s: cannot read", path); return -1; }
+    sqlite3 *h = NULL;
+    if (sqlite3_open_v2(":memory:", &h, SQLITE_OPEN_READWRITE | SQLITE_OPEN_MEMORY, NULL) != SQLITE_OK) {
+        snprintf(err, cap, "cannot open SQLite"); sqlite3_close(h); free(src); return -1;
+    }
+    int idx = -1, has = 0;
+    sqlite3_stmt *st;
+    if (sqlite3_prepare_v2(h, "SELECT key, json_type(value, '$.object_groups') IS NOT NULL FROM json_each(?1, '$.areas') WHERE json_extract(value, '$.key') = ?2",
+                           -1, &st, NULL) == SQLITE_OK) {
+        sqlite3_bind_text(st, 1, src, -1, SQLITE_STATIC);
+        sqlite3_bind_text(st, 2, key, -1, SQLITE_STATIC);
+        if (sqlite3_step(st) == SQLITE_ROW) { idx = sqlite3_column_int(st, 0); has = sqlite3_column_int(st, 1); }
+        sqlite3_finalize(st);
+    }
+    if (idx < 0) { snprintf(err, cap, "no area %s", key); sqlite3_close(h); free(src); return -1; }
+    if (has) { sqlite3_close(h); free(src); return 0; }
+    char pg[48], po[48];
+    snprintf(pg, sizeof pg, "$.areas[%d].object_groups", idx);
+    snprintf(po, sizeof po, "$.areas[%d].objects", idx);
+    char *out = NULL;
+    if (sqlite3_prepare_v2(h, "SELECT json_pretty(json_set(?1, ?2, json_extract(?4, '$.object_groups'), ?3, json_extract(?4, '$.objects')))",
+                           -1, &st, NULL) == SQLITE_OK) {
+        sqlite3_bind_text(st, 1, src, -1, SQLITE_STATIC);
+        sqlite3_bind_text(st, 2, pg, -1, SQLITE_STATIC);
+        sqlite3_bind_text(st, 3, po, -1, SQLITE_STATIC);
+        sqlite3_bind_text(st, 4, objects_json, -1, SQLITE_STATIC);
+        if (sqlite3_step(st) == SQLITE_ROW && sqlite3_column_text(st, 0)) out = sqlite3_mprintf("%s\n", (const char *)sqlite3_column_text(st, 0));
+        sqlite3_finalize(st);
+    }
+    sqlite3_close(h);
+    free(src);
+    if (!out) { snprintf(err, cap, "cannot update the area"); return -1; }
+    const int rc = write_atomic(path, out, err, cap);
     sqlite3_free(out);
     return rc ? -1 : 1;
 }

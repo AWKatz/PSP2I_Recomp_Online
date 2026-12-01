@@ -133,6 +133,10 @@ void psp_net_mmo_send_drop_table(const char *key, const uint8_t *enemies, int n_
  * call of psp_net_mmo_pump. *gen changes whenever the server sends its tables again. */
 int psp_net_mmo_drop_table(const char *key, const uint8_t **enemies, int *n_e, const uint8_t **list, int *n_l);
 unsigned psp_net_mmo_drop_gen(void);
+/* The breakable objects' table of an area (n rows of 72 bytes: see MSG_C2S_DROP_TABLE part 5),
+ * sent before the area's other tables; and the server's (1, or 0 when it has none). */
+void psp_net_mmo_send_drop_objects(const char *key, const uint8_t *rows, int n);
+int  psp_net_mmo_drop_objects(const char *key, const uint8_t **rows, int *n);
 /* The enemy ids an area uses (n of them), for the admin panel. */
 void psp_net_mmo_send_drop_present(const char *key, const uint8_t *ids, int n);
 /* The item spawner: the next request from the server (1), or none (0); and the answer. */

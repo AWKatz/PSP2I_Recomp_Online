@@ -63,13 +63,14 @@ typedef struct {
     loot_entry *rewards; int n_rewards; double total_weight;
 } loot_mission;
 
-/* An area's drop tables as the game keeps them: e (n_e x 42 bytes), l (n_l x 24). */
+/* An area's drop tables as the game keeps them: e (n_e x 42 bytes), l (n_l x 24), and the breakable
+ * objects' table o (n_o x 72: 4 level bands of 3 item codes and their 3 chances; n_o 0 = none). */
 #define LOOT_AREA_KEY_LEN 32
 typedef struct {
     char key[LOOT_AREA_KEY_LEN];
     char name[LOOT_NAME_LEN];
-    int n_e, n_l;
-    uint8_t *e, *l;
+    int n_e, n_l, n_o;
+    uint8_t *e, *l, *o;
 } loot_area;
 
 typedef struct loot_table {
@@ -104,7 +105,12 @@ const loot_mission *loot_mission_find(const loot_table *t, uint32_t id);
 const loot_area    *loot_area_find(const loot_table *t, const char *key);
 
 /* A captured area as a JSON object ("areas" element); malloc'd. */
-char *loot_area_json(const char *key, const uint8_t *e, int n_e, const uint8_t *l, int n_l, const char (*names)[24]);   /* names: NULL or n_e */
+char *loot_area_json(const char *key, const uint8_t *e, int n_e, const uint8_t *l, int n_l, const char (*names)[24],   /* names: NULL or n_e */
+                     const uint8_t *o, int n_o);                                                                     /* o: NULL or n_o rows */
+/* The objects' table alone, {"object_groups":N,"objects":[...]}; malloc'd. */
+char *loot_objects_json(const uint8_t *o, int n_o);
+/* Give an area that has none its objects' table: 1 added, 0 it has one (kept: it may be edited), -1 an error. */
+int loot_set_objects(const char *path, const char *key, const char *objects_json, char *err, size_t err_cap);
 /* Add an area to the drop tables file (written whole, atomically) unless one of that key is
  * there: 1 added, 0 already there, -1 an error (in err). A missing file is created. */
 int loot_add_area(const char *path, const char *key, const char *area_json, char *err, size_t err_cap);
