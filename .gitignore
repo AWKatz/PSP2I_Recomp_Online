@@ -134,3 +134,6 @@ TEXTURES/
 # psp2i_server container data (docker/README.md)
 docker/data/*
 !docker/data/.gitkeep
+
+# The guidebook scan the item spawner's thumbnails come from (server/config/item_icons.*)
+PSP2i Weapons.pdf

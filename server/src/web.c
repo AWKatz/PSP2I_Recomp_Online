@@ -507,12 +507,36 @@ static void api(web *w, conn *c, const request *r) {
     respond_msg(w, c, 404, 0, "no such API");
 }
 
+/* Files next to the drop tables (config/ by default): the item spawner's thumbnails
+ * (item_icons.jpg, a sheet of them, and item_icons.json: where each is, its rarity and
+ * required levels), from the official guidebook's rare weapons pages. 404 without them. */
+static void serve_config_file(web *w, conn *c, const char *name, const char *type) {
+    const char *dt = w->cfg.admin ? srv_drop_tables_path(w->cfg.admin->s) : NULL;
+    char path[600];
+    const char *slash = dt ? strrchr(dt, '/') : NULL;
+    if (slash) snprintf(path, sizeof path, "%.*s/%s", (int)(slash - dt), dt, name);
+    else snprintf(path, sizeof path, "%s", name);
+    FILE *f = fopen(path, "rb");
+    if (!f) { respond(c, 404, "text/plain", "not found", 9); return; }
+    fseek(f, 0, SEEK_END);
+    const long n = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    char *buf = n > 0 && n < 16L * 1024 * 1024 ? malloc((size_t)n) : NULL;
+    const size_t got = buf ? fread(buf, 1, (size_t)n, f) : 0;
+    fclose(f);
+    if (!buf || got != (size_t)n) { free(buf); respond(c, 404, "text/plain", "not found", 9); return; }
+    respond(c, 200, type, buf, (size_t)n);
+    free(buf);
+}
+
 static void route(web *w, conn *c, const request *r) {
     if (!strncmp(r->path, "/api/", 5)) { api(w, c, r); return; }
     if (strcmp(r->method, "GET")) { respond(c, 405, "text/plain", "", 0); return; }
     if (!strcmp(r->path, "/") || !strcmp(r->path, "/index.html")) respond(c, 200, "text/html; charset=utf-8", (const char *)WEB_INDEX_HTML, WEB_INDEX_HTML_LEN);
     else if (!strcmp(r->path, "/app.js")) respond(c, 200, "text/javascript; charset=utf-8", (const char *)WEB_APP_JS, WEB_APP_JS_LEN);
     else if (!strcmp(r->path, "/app.css")) respond(c, 200, "text/css; charset=utf-8", (const char *)WEB_APP_CSS, WEB_APP_CSS_LEN);
+    else if (!strcmp(r->path, "/item_icons.jpg")) serve_config_file(w, c, "item_icons.jpg", "image/jpeg");
+    else if (!strcmp(r->path, "/item_icons.json")) serve_config_file(w, c, "item_icons.json", "application/json; charset=utf-8");
     else respond(c, 404, "text/plain", "not found", 9);
 }
 

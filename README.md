@@ -183,9 +183,9 @@ Web admin panel:
 - From the panel you can:
   - watch live telemetry and the player list;
   - kick, ban and unban players, IPs and accounts, and promote or demote admins;
-  - change rates (Type points and the event switches are shown but off for now: they don't reach the game yet);
-  - see and edit the game's drop tables, by area, with the enemies in the area and every item's English name;
-  - drop any item where a player stands (Item Spawner): every item the game names, by category, with the Visiphone password items marked;
+  - change rates (the event switches are shown but off for now: lobby events don't reach the game yet);
+  - see and edit the game's drop tables, by area (enemies, the area's list and breakable objects), with the enemies in the area and every item's English name;
+  - drop any item where a player stands (Item Spawner): every item the game names, by category, with the Visiphone password items marked, and for 855 rare weapons a thumbnail, rarity and required levels (`server/config/item_icons.jpg` / `.json`, from the official guidebook's rare weapons pages, preserved here);
   - send announcements;
   - search the audit log;
   - use a console.
@@ -220,10 +220,11 @@ Signals:
 
 Config files:
 
-- **`server/config/rates.toml`:** `exp_rate`, `drop_rate`, `rare_drop_rate`, `meseta_rate`, `type_points_rate` (each 0–100, default 1.0). The server sends them to every player when they connect and again whenever they change (the file, the console or the web panel). In the game: **`exp_rate`** scales the experience every kill gives the party; **`drop_rate`** how often enemies drop an item; **`rare_drop_rate`** how often they drop their own rare items; **`meseta_rate`** the meseta in meseta drops (shop prices and sales are not scaled). `type_points_rate` doesn't reach the game yet.
+- **`server/config/rates.toml`:** `exp_rate`, `drop_rate`, `rare_drop_rate`, `meseta_rate`, `type_points_rate` (each 0–100, default 1.0). The server sends them to every player when they connect and again whenever they change (the file, the console or the web panel). In the game: **`exp_rate`** scales the experience every kill gives the party; **`drop_rate`** how often enemies drop an item; **`rare_drop_rate`** how often they drop their own rare items; **`meseta_rate`** the meseta in meseta drops (shop prices and sales are not scaled); **`type_points_rate`** the type points a cleared mission gives your active type.
 - **`server/config/drop_tables.json`:** the game's own drop tables, by area. A game sends an area's tables the first time it rolls a drop there; the server adds them here, and every game then uses the values here for that area (an area already here is kept as it is). Edit them in the panel's Drop Tables tab or here; edit the values, not the number of enemies or list entries. For each area (`areas[]`: `key`, `name`):
   - `enemies[]`: `id`, `name`, `kinds` (the chances of an item of the enemy's group, one from the area's list, and meseta), `own` (the chances of its five own items, its rare drops by grade), `items` (those five item codes), `meseta` `[min, max]`;
   - `area_list[]`: `item` and `cumulative` chances by level band;
+  - `object_groups` and `objects[]`: breakable objects (boxes, crates). Each drop group (`group`) tries its three `items` in turn, each with its own chance in `chances`, and gives meseta when none hits; `columns` (four, one per level band) instead when the bands differ. The drop rate scales those chances and the meseta rate the meseta;
   - chances are out of 50000, as in the game; item codes are 8 hex digits (server/data/item_names.tsv names them all);
   - `present`: the enemies the area uses, as the games report them.
   The file ships empty. The older format (`enemies[]` / `missions[]` of the server's own loot) is still read.

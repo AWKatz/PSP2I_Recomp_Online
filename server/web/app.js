@@ -7,7 +7,7 @@ const RATES = [
   ['exp_rate', 'Experience'], ['drop_rate', 'Drop rate'], ['rare_drop_rate', 'Rare drop rate'],
   ['meseta_rate', 'Meseta'], ['type_points_rate', 'Type points'],
 ];
-const RATE_NOT_IN_GAME = ['type_points_rate'];
+const RATE_NOT_IN_GAME = [];   // rates shown but not editable (none: all five reach the game)
 let token = sessionStorage.getItem('psp2i_token') || '';
 let user = sessionStorage.getItem('psp2i_user') || '';
 let stream = null;
@@ -218,7 +218,7 @@ function renderRates(s) {
       const num = el('input', { type: 'number', min: '0', max: '100', step: '0.1', id: 'n-' + k });
       range.addEventListener('input', () => { num.value = range.value; });
       num.addEventListener('input', () => { range.value = num.value; });
-      // Type points don't reach the game yet (docs: rates the game applies): shown, not editable.
+      // A rate that doesn't reach the game yet would be shown, not editable.
       const off = RATE_NOT_IN_GAME.includes(k);
       if (off) for (const x of [range, num]) { x.disabled = true; x.title = 'Not in the game yet'; }
       rows.append(el('div', { class: 'rate' + (off ? ' off' : '') }, el('label', { for: 'n-' + k }, label, off ? el('span', { class: 'muted' }, ' (not in the game yet)') : ''), range, num));
@@ -281,6 +281,16 @@ function withNames(text) {
       return o;
     });
     a.area_list = (a.area_list || []).map((x) => { const { name, ...rest } = x; return { item: rest.item, name: itemName(String(rest.item)) || '?', ...rest }; });
+    const named = (c) => {   // an object column: its items' names after its codes
+      const o = {};
+      for (const [k, v] of Object.entries(c)) {
+        if (k === 'item_names') continue;
+        o[k] = k === 'columns' && Array.isArray(v) ? v.map(named) : v;
+        if (k === 'items' && Array.isArray(v)) o.item_names = v.map((x) => x === '00000000' ? '(none)' : itemName(String(x)) || '?');
+      }
+      return o;
+    };
+    if (Array.isArray(a.objects)) a.objects = a.objects.map(named);
   }
   return fmtJson(t) + '\n';
 }
@@ -291,6 +301,7 @@ function withoutNames(text) {
   for (const a of t.areas) {
     for (const e of a.enemies || []) delete e.item_names;
     for (const x of a.area_list || []) delete x.name;
+    for (const o of a.objects || []) { delete o.item_names; for (const c of o.columns || []) delete c.item_names; }
   }
   return JSON.stringify(t, null, 2);
 }
@@ -355,6 +366,19 @@ function renderAreas(areas, q) {
       let prev = 0;
       const list = a.area_list.flatMap((x, i) => { const c = (x.cumulative || [0])[0]; const s = el('span', { title: x.item }, `${itemLabel(x.item)} ${pct(c - prev)}`); prev = c; return [i ? ', ' : '', s]; });
       rows.push(el('tr', {}, el('td', { class: 'muted' }, 'Area list'), el('td', { colspan: '5' }, ...list)));
+    }
+    // Breakable objects (boxes, crates): each drop group tries its 3 items in turn, else gives meseta;
+    // a column per level band, shown once when they're all the same.
+    if ((a.objects || []).length) {
+      const chain = (c) => [...(c.items || []).map((it, i) => (c.chances || [])[i] ? `${itemLabel(it)} ${pct(c.chances[i])}` : null).filter(Boolean), 'else meseta'].join(' → ');
+      const objs = a.objects.filter((o) => !q || `${o.group} ${JSON.stringify(o)} ${[o, ...(o.columns || [])].flatMap((c) => (c.items || []).map(itemName)).join(' ')}`.toLowerCase().includes(q));
+      if (objs.length) {
+        const body = el('table', { class: 'grid small' }, el('tbody', {}, ...objs.map((o) => el('tr', {},
+          el('td', { class: 'muted' }, `Group ${o.group}`),
+          el('td', {}, o.columns ? o.columns.map((c, i) => `Level band ${i + 1}: ${chain(c)}`).join(' · ') : chain(o))))));
+        rows.push(el('tr', {}, el('td', { colspan: '6' }, el('details', {}, el('summary', {},
+          `Breakable objects: ${a.objects.length} drop groups (of ${a.object_groups || a.objects.length})`), body))));
+      }
     }
   }
   if (!rows.length) rows.push(el('tr', {}, el('td', { colspan: '6', class: 'muted' },
@@ -480,6 +504,24 @@ async function loadSpawnDrops() {
 function renderSpawnCats() {
   $('spawn-cat').replaceChildren(...ITEM_CATS.map(([k, label]) => el('option', { value: k }, label)));
 }
+// Thumbnails, rarity and level requirements (config/item_icons.json and item_icons.jpg on the server: the
+// guidebook's rare weapons pages, matched to the game's items). {cell: [w, h], cols, items: {code: {i, jp, rarity, lv}}}
+let ITEM_ICONS = null;
+fetch('/item_icons.json').then((r) => (r.ok ? r.json() : null)).then((x) => { if (x && x.items) { ITEM_ICONS = x; renderSpawnItems(); } }).catch(() => {});
+const THUMB_SCALE = 0.5;
+function itemThumb(code) {
+  const it = ITEM_ICONS && ITEM_ICONS.items[code];
+  const s = el('span', { class: 'thumb' });
+  if (!it) return s;
+  const [w, h] = ITEM_ICONS.cell, k = THUMB_SCALE;
+  s.style.width = w * k + 'px'; s.style.height = h * k + 'px';
+  s.style.backgroundImage = 'url(/item_icons.jpg)';
+  s.style.backgroundSize = ITEM_ICONS.cols * w * k + 'px auto';
+  s.style.backgroundPosition = `-${(it.i % ITEM_ICONS.cols) * w * k}px -${Math.floor(it.i / ITEM_ICONS.cols) * h * k}px`;
+  s.title = it.jp || '';
+  return s;
+}
+const itemInfo = (code) => (ITEM_ICONS && ITEM_ICONS.items[code]) || null;
 // The game's order: by class or group, then line (maker), then number.
 const gameOrder = (code) => code.slice(0, 4) + code.slice(6, 8) + code.slice(4, 6);
 function renderSpawnItems() {
@@ -492,14 +534,17 @@ function renderSpawnItems() {
   sub.replaceChildren(el('option', { value: '' }, 'All'), ...keys.map((k) => el('option', { value: k }, subName(all.find((x) => subOf(x.code) === k).code))));
   if ([...sub.options].some((o) => o.value === keep)) sub.value = keep;
   const rows = all.filter((x) => (!sub.value || subOf(x.code) === sub.value) &&
-    (!q || `${x.name} ${x.kind} ${subName(x.code)} ${x.from} ${x.code}`.toLowerCase().includes(q)));
+    (!q || `${x.name} ${x.kind} ${subName(x.code)} ${x.from} ${x.code} ${(itemInfo(x.code) || {}).jp || ''}`.toLowerCase().includes(q)));
   rows.sort((x, y) => gameOrder(x.code).localeCompare(gameOrder(y.code)));
   const kindOf = (x) => cat === '01' ? `${subName(x.code)} · ${MAKERS[x.code.slice(6, 8)] || ''}` : x.kind || subName(x.code);
   $('spawn-count-n').textContent = `${rows.length} item${rows.length === 1 ? '' : 's'}`;
   $('spawn-items').replaceChildren(...(rows.length ? rows.map((x) => el('tr', { class: 'pick', onclick: () => {
       $('spawn-code').value = x.code; $('spawn-msg').textContent = `${x.name} (${kindOf(x)})`; $('spawn-msg').className = 'note'; } },
-    el('td', {}, x.name), el('td', {}, kindOf(x)), el('td', { class: 'muted' }, x.from || 'Game data'),
-    el('td', { class: 'mono' }, x.code))) : [el('tr', {}, el('td', { colspan: '4', class: 'muted' }, 'No items match.'))]));
+    el('td', { class: 'thumbcell' }, itemThumb(x.code)), el('td', {}, x.name), el('td', {}, kindOf(x)),
+    el('td', {}, itemInfo(x.code) && itemInfo(x.code).rarity ? '★' + itemInfo(x.code).rarity : ''),
+    el('td', { title: 'Required level: normal / extended / infinity' }, itemInfo(x.code) ? itemInfo(x.code).lv.filter((v) => v != null).join(' / ') : ''),
+    el('td', { class: 'muted' }, x.from || 'Game data'),
+    el('td', { class: 'mono' }, x.code))) : [el('tr', {}, el('td', { colspan: '7', class: 'muted' }, 'No items match.'))]));
 }
 $('spawn-cat').addEventListener('change', renderSpawnItems);
 $('spawn-sub').addEventListener('change', renderSpawnItems);

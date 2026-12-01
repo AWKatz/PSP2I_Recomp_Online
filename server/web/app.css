@@ -137,3 +137,6 @@ tr.pick { cursor: pointer; } tr.pick:hover td { background: var(--panel2); }
   .scroll { max-height: 70vh; }
   .tab.fill textarea#drop-json { min-height: 420px; }
 }
+/* item spawner thumbnails (a sprite sheet; position and size set by app.js) */
+td.thumbcell { width: 56px; padding: 2px 6px; }
+.thumb { display: block; border-radius: 6px; background-color: #fff; background-repeat: no-repeat; }
