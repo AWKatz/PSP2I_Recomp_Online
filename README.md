@@ -18,7 +18,7 @@ Online features:
 - **Party finder**: pick a party being hosted on the server, or start your own, from the Matching Counter.
 - **Lobby warps**: the party leader takes the whole party to any of ten rooms of the Multi Mode lobby (Bridge, Cafe, Battle Shop, Style Shop, Little Wing and more).
 - **Weapons in the lobby**: draw your weapons in the lobby to show off your gear, models/animations and all, or keep the original game's look. In Multi Mode it's the party leader's choice for the party; in Internet Multi Mode each player's own choice to toggle.
-- **Character looks**: wear the look of any of the game's 87 partner characters (Emilia, Ethan, Nagisa and the other story characters, and the GH-series presets), and switch back to your own at any time.
+- **Character looks**: wear the look of any of the game's 87 partner characters (Emilia, Ethan, Nagisa and the other story characters, and the GH-series presets), and switch back to your own at any time. Or wear a hub NPC's body: 17 of Clad 6's NPCs, from Naia and Curtz to the shop staff (Windows and macOS).
 - **Player limits as on the original servers**: Internet Multi Mode lobby rooms hold 12 players and Multi Mode parties hold 4, 1:1 with the original game servers. The server runs several lobby rooms side by side to reach its total.
 - **Your own server**: stands in for the original PSN and SEGA services for up to 12 players, with server-side loot, SQLite persistence and a simple web admin panel.
 
@@ -244,7 +244,7 @@ Config files:
 
 - **SETTINGS:** graphics, sound, controls and the rest (F1, R3 or Guide; MENU on Android).
 - **PARTY:** the party finder, warping the party between the lobby's rooms, and lobby weapons (F2, L3; the cyan button on Android).
-- **CHARACTER:** My own character, then the 87 partner characters with their race and sex.
+- **CHARACTER:** My own character, the 87 partner characters with their race and sex, then the hub NPCs' bodies (Windows and macOS).
 
 L and R (Q and W on the keyboard) move between the tabs, wrapping round; on a touch screen, tap a tab. The key that opened the menu closes it, as does Cross. Rows that don't apply where you are, such as the rooms outside the Multi Mode lobby, are greyed out, and the selected one says why. On the Party tab the cursor starts where it's most useful: on the rooms in the Multi Mode lobby, on lobby weapons in Internet Multi Mode's lobby, else on the party finder.
 
@@ -264,6 +264,13 @@ While the menu is open the game gets no input.
 - Your own look is saved to `character_backup.txt` in the game folder before your first swap. The game saves the look you wear with your character, so if it saves while you wear someone else's, you keep that look after a restart, and My own character still brings yours back. Leave that file where it is: it's how the menu finds your look again, including after a restart.
 - Pick a character of another race and you play as that race's body. Race may also change your stats; switch back if you'd rather not.
 - The partner characters are part of the game's data once it's loaded (the lobby, missions). On the title screen the list is empty and says so.
+
+**NPC bodies** (Windows and macOS). After the partners, the CHARACTER tab lists 17 of Clad 6's NPCs: Naia, Ilias, Pit, Laurette, Vanque, Fit, Grande, Ravence, Curtz, and the weapon, shield, item, type counter, costume, salon, design shop and cafe staff. Pick one and your character is drawn with that NPC's body and textures, moving with your own animations. It shows within half a second, with no area reload.
+
+- It works where that NPC is loaded: in Clad 6. Elsewhere, missions included, you look like yourself, and back in Clad 6 the NPC's body comes back by itself.
+- Only the drawing changes: your character, save and stats stay as they are. Other players still see your own look.
+- The choice is kept across restarts in `npc_body.txt` in the game folder. **My own character**, or picking a partner, takes it off.
+- Grande is bigger than a player and is shown at your size. Sayo the Mystic (in the salon) is built on a different skeleton and isn't offered yet. The models and names are listed in [docs/npc_bodies.tsv](docs/npc_bodies.tsv).
 
 **Party finder.** In Multi Mode, the Matching Counter opens a panel listing the parties being hosted on the server (leader, members, free slots), plus START A PARTY and CHOOSE MYSELF. It also opens from the Party tab's Party finder row, and Cross takes you back to the tab. Pick a party and the client joins it for you: it presses Join Party, shows the game only that leader's party, and confirms. START A PARTY presses Form Party; Begin Party Play stays with the leader. If a step doesn't happen in time, the finder hands control back with a notice.
 

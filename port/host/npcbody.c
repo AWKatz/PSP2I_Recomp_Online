@@ -43,6 +43,37 @@ static const int16_t SKEL[24] = { -1, 0, 1, 2, 3, 4, 2, 6, 7, 1, 9, 10, 11, 12, 
 
 static char g_base[700] = ".";
 static char g_want[48];              /* the NPC to wear; "" = none */
+
+/* The wearable NPCs, for the F2 menu (docs/npc_bodies.tsv: Sayo the Mystic's skeleton differs). */
+static const struct { const char *model, *name, *area; } NPCS[] = {
+    { "np_xxx_039_wh", "Naia", "Clad 6" },
+    { "np_xxx_008_wc", "Ilias", "Clad 6" },
+    { "np_xxx_009_mm", "Pit", "Clad 6" },
+    { "np_xxx_010_mh", "Laurette", "Clad 6" },
+    { "np_xxx_014_mc", "Vanque", "Clad 6" },
+    { "np_xxx_037_wc", "Fit", "Clad 6" },
+    { "np_xxx_038_mh", "Grande", "Clad 6" },
+    { "np_xxx_040_mc", "Ravence", "Clad 6" },
+    { "np_xxx_605_mc", "Curtz", "Clad 6" },
+    { "np_xxx_019_wm", "Weapon Shop Employee", "Clad 6" },
+    { "np_xxx_020_mn", "Shield Shop Employee", "Clad 6" },
+    { "np_xxx_021_mh", "Item Shop Employee", "Clad 6" },
+    { "np_xxx_022_wh", "Type Counter Employee", "Clad 6" },
+    { "np_xxx_023_wh", "Costume Shop Employee", "Clad 6" },
+    { "np_xxx_024_wn", "Salon Employee", "Clad 6" },
+    { "np_xxx_025_mm", "Design Shop Employee", "Clad 6" },
+    { "np_xxx_027_wm", "Cafe Employee", "Clad 6" },
+};
+#define NNPCS ((int)(sizeof NPCS / sizeof NPCS[0]))
+
+int npcbody_count(void) { return NNPCS; }
+const char *npcbody_name(int i) { return i >= 0 && i < NNPCS ? NPCS[i].name : ""; }
+const char *npcbody_area(int i) { return i >= 0 && i < NNPCS ? NPCS[i].area : ""; }
+const char *npcbody_model(int i) { return i >= 0 && i < NNPCS ? NPCS[i].model : ""; }
+int npcbody_current(void) {
+    for (int i = 0; i < NNPCS; i++) if (g_want[0] && !strcmp(g_want, NPCS[i].model)) return i;
+    return -1;
+}
 static struct {
     int active;
     uint32_t npc, npc_res;           /* the NPC's object and its resource */
@@ -212,11 +243,25 @@ static void trigger(void) {
     remove(path);
 }
 
-void npcbody_set(const char *model) {
+/* The choice is kept in <base>/npc_body.txt (a model name), so it lasts across restarts. */
+static void keep(void) {
+    char path[760];
+    snprintf(path, sizeof path, "%s/npc_body.txt", g_base);
+    if (!g_want[0]) { remove(path); return; }
+    FILE *f = fopen(path, "wb");
+    if (f) { fprintf(f, "%s\n", g_want); fclose(f); }
+}
+
+static void wear(const char *model) {
     if (g.active) take_out();
     memset(&g, 0, sizeof g);
     snprintf(g_want, sizeof g_want, "%s", model ? model : "");
     fprintf(stderr, "npcbody: %s\n", g_want[0] ? g_want : "own body");
+}
+
+void npcbody_set(const char *model) {
+    wear(model);
+    keep();
 }
 
 /* Twice a second: the NPC's model gone -> the character's own back; an instance no longer the
@@ -262,5 +307,12 @@ void npcbody_frame(void) {
 
 void npcbody_init(const char *base_dir) {
     snprintf(g_base, sizeof g_base, "%s", base_dir);
+    char path[760], line[64];
+    snprintf(path, sizeof path, "%s/npc_body.txt", g_base);
+    FILE *f = fopen(path, "rb");
+    if (f) {
+        if (fgets(line, sizeof line, f)) { line[strcspn(line, "\r\n")] = 0; if (line[0]) wear(line); }
+        fclose(f);
+    }
     psp_hook_set(FN_SET_TEXLIST, hook_set_texlist);
 }

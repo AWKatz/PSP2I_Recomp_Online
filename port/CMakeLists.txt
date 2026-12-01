@@ -56,6 +56,7 @@ add_executable(psp2i
     host/logfile.c
     host/modelx.c
     host/glbread.c
+    host/npcbody.c
     host/functrace.c
     host/rateaudit.c
     host/prod.c
@@ -72,6 +73,7 @@ if(BUILD_DEDICATED_SERVER)   # the dedicated server, next to the game
     add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../server ${CMAKE_BINARY_DIR}/server)
 endif()
 target_link_libraries(psp2i PRIVATE psprecomp psp2i_savecrypt)
+target_compile_definitions(psp2i PRIVATE PSP2I_NPCBODY)   # NPC bodies (host/npcbody.c): F2 > CHARACTER
 if(ENABLE_MMO_NET)   # psprecomp's option: the MMO client (client_config.toml next to the exe)
     target_sources(psp2i PRIVATE host/mmo_client.c host/party_ui.c host/charswap.c host/lobby.c host/infra.c host/rewards.c)
 endif()

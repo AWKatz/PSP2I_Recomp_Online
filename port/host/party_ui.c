@@ -2,6 +2,9 @@
 #include "party_ui.h"
 
 #include "charswap.h"
+#ifdef PSP2I_NPCBODY
+#include "npcbody.h"
+#endif
 #include "lobby.h"
 
 #include <psprecomp/net.h>
@@ -112,7 +115,19 @@ static const char *finder_closed(const psp_net_mmo_status *st, int role) {
     return NULL;
 }
 
-static int char_rows(void) { return U.nchars + 1; }    /* MY OWN CHARACTER, then the partners */
+/* NPC bodies (host/npcbody.c): builds with them list the hub NPCs after the partners */
+#ifdef PSP2I_NPCBODY
+static int npc_rows(void) { return npcbody_count(); }
+static int npc_worn(void) { return npcbody_current(); }
+#else
+static int npc_rows(void) { return 0; }
+static int npc_worn(void) { return -1; }
+#endif
+/* MY OWN CHARACTER, the partners, then the NPCs */
+static int char_rows(void) { return U.nchars + 1 + npc_rows(); }
+static int npc_row(int row) { return row > U.nchars ? row - U.nchars - 1 : -1; }   /* an NPC's index, else -1 */
+/* the row worn: an NPC's, a partner's, or MY OWN CHARACTER */
+static int worn_row(void) { return npc_worn() >= 0 ? U.nchars + 1 + npc_worn() : U.cur_char + 1; }
 
 static void open_panel(void);
 
@@ -123,7 +138,7 @@ void party_ui_open_tab(int tab) {
     U.fresh = 1;
     U.nchars = charswap_count();
     U.cur_char = U.nchars ? charswap_current() : -1;
-    U.rsel = U.cur_char + 1;
+    U.rsel = worn_row();
     U.rtop = U.rsel - CHAR_ROWS / 2;
     if (U.rtop > char_rows() - CHAR_ROWS) U.rtop = char_rows() - CHAR_ROWS;
     if (U.rtop < 0) U.rtop = 0;
@@ -145,6 +160,18 @@ static int tab_step(uint32_t pressed) {
 static void choose_char(int row) {
     char m[96];
     int ok;
+#ifdef PSP2I_NPCBODY
+    if (npc_row(row) >= 0) {   /* worn at once wherever that NPC is loaded; no area reload */
+        const int n = npc_row(row);
+        npcbody_set(npcbody_model(n));
+        snprintf(m, sizeof m, "Now %s: shown in %s (where this NPC is), your own body elsewhere.",
+                 npcbody_name(n), npcbody_area(n));
+        notice(m, 6);
+        U.state = ST_HIDDEN;
+        return;
+    }
+    npcbody_set(NULL);         /* your own character or a partner: the NPC body off */
+#endif
     if (row == 0) ok = charswap_restore(m, sizeof m) == 0;
     else if (!U.nchars) { snprintf(m, sizeof m, "The partner characters aren't loaded here: try in the lobby."); ok = 0; }
     else ok = charswap_apply(row - 1, m, sizeof m) == 0;
@@ -491,15 +518,23 @@ int party_ui_draw(menu_image *img, int *bx, int *by, int *bw, int *bh) {
         const int n = char_rows();
         for (int r = 0; r < CHAR_ROWS && U.rtop + r < n; r++) {
             const int i = U.rtop + r, ly = char_row_y(y, r);
-            const int worn = i == U.cur_char + 1;
+            const int worn = i == worn_row(), npc = npc_row(i);
             uint32_t col = WHITE;
+            char kind[48] = "";
             if (i == 0) snprintf(line, sizeof line, "%sMy own character", worn ? "* " : "  ");
-            else snprintf(line, sizeof line, "%s%s", worn ? "* " : "  ", charswap_name(i - 1));
+#ifdef PSP2I_NPCBODY
+            else if (npc >= 0) {
+                snprintf(line, sizeof line, "%s%s", worn ? "* " : "  ", npcbody_name(npc));
+                snprintf(kind, sizeof kind, "%s NPC", npcbody_area(npc));
+            }
+#endif
+            else { snprintf(line, sizeof line, "%s%s", worn ? "* " : "  ", charswap_name(i - 1)); snprintf(kind, sizeof kind, "%s", charswap_kind(i - 1)); }
+            (void)npc;
             if (i == U.rsel) { fill(img, x + 6, ly - 2, w - 12, 11, MENU_C_BAR); col = YELLOW; }
             menu_text(img, x + 12, ly, line, col);
-            if (i) menu_text(img, x + w - 12 - menu_text_width(charswap_kind(i - 1)), ly, charswap_kind(i - 1), GREY);
+            if (kind[0]) menu_text(img, x + w - 12 - menu_text_width(kind), ly, kind, GREY);
         }
-        if (!U.nchars) {
+        if (!U.nchars && !npc_rows()) {
             menu_text(img, x + 12, char_row_y(y, 2), "The partner characters load in the lobby and in missions.", GREY);
         }
         menu_text(img, x + 10, y + h - 12, "Circle: wear   Cross: close   Left / Right: page   L / R: tab", GREY);

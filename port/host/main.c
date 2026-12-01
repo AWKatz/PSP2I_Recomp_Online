@@ -156,6 +156,7 @@ int  d3d11_present(uint32_t addr, uint32_t stride, int fmt, uint32_t *out, int w
 #endif
 #include "gl_ge.h"
 #include "modelx.h"
+#include "npcbody.h"
 #include "texpack.h"
 static void exe_dir(char *out, size_t cap);
 
@@ -1793,6 +1794,7 @@ static void net_line(const char *line) {
 
 static void on_vblank(void) {
     uint64_t vb = psp_sched_vblank_count();
+    npcbody_frame();                      /* NPC bodies */
 #ifdef PSPRECOMP_MMO_NET
     mmo_client_frame();                   /* server messages, matching and room callbacks */
 #endif
@@ -3016,6 +3018,7 @@ int main(int argc, char **argv) {
     }
 #endif
     modelx_init();                        /* model names as packages load (EXTRACT MODELS) */
+    npcbody_init(dir);                    /* NPC bodies (F2 > CHARACTER; needs modelx's names) */
     {
         char xd[600];
         exe_dir(xd, sizeof xd);

@@ -7,8 +7,15 @@ void npcbody_init(const char *base_dir);
 /* The NPC to wear: its model's name ("np_xxx_039_wh"); NULL or "" = the character's own body.
  * Kept: whenever that NPC's model is loaded (its hub), the character wears it. */
 void npcbody_set(const char *model);
-/* Every frame (the host's vblank): the swap off at an area change, found again after it. Until the
- * F2 menu offers NPC bodies: logs/npc_swap holding a model name (np_xxx_039_wh) or "off" picks one. */
+/* The wearable NPCs (the F2 menu's CHARACTER tab): name ("Naia"), the area it's loaded in
+ * ("Clad 6"), model name; the one chosen, or -1. The choice is kept across restarts. */
+int npcbody_count(void);
+const char *npcbody_name(int i);
+const char *npcbody_area(int i);
+const char *npcbody_model(int i);
+int npcbody_current(void);
+/* Every frame (the host's vblank): the swap off at an area change, found again after it. Also for
+ * scripts: logs/npc_swap holding a model name (np_xxx_039_wh) or "off" picks one. */
 void npcbody_frame(void);
 
 #endif
