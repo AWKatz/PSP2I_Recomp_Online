@@ -18,7 +18,8 @@ Online features:
 - **Party finder**: pick a party being hosted on the server, or start your own, from the Matching Counter.
 - **Lobby warps**: the party leader takes the whole party to any of ten rooms of the Multi Mode lobby (Bridge, Cafe, Battle Shop, Style Shop, Little Wing and more).
 - **Weapons in the lobby**: draw your weapons in the lobby to show off your gear, models/animations and all, or keep the original game's look. In Multi Mode it's the party leader's choice for the party; in Internet Multi Mode each player's own choice to toggle.
-- **Character looks**: wear the look of any of the game's 87 partner characters (Emilia, Ethan, Nagisa and the other story characters, and the GH-series presets), and switch back to your own at any time. Or wear a hub NPC's body: 17 of Clad 6's NPCs, from Naia and Curtz to the shop staff (Windows and macOS).
+- **Character looks**: wear the look of any of the game's 87 partner characters (Emilia, Ethan, Nagisa and the other story characters, and the GH-series presets), and switch back to your own at any time. Or wear a hub NPC's body: 17 of Clad 6's NPCs, from Naia and Curtz to the shop staff, or an enemy's: the Evil Shark, Pal Shark and Vahra, anywhere, missions included (Windows and macOS).
+- **Enemy health bar**: the targeted enemy's HP as a bar under its name card, green to yellow to red, an option in the Party tab (Windows and macOS).
 - **Player limits as on the original servers**: Internet Multi Mode lobby rooms hold 12 players and Multi Mode parties hold 4, 1:1 with the original game servers. The server runs several lobby rooms side by side to reach its total.
 - **Your own server**: stands in for the original PSN and SEGA services for up to 12 players, with server-side loot, SQLite persistence and a simple web admin panel.
 
@@ -243,8 +244,8 @@ Config files:
 <img width="1072" height="684" alt="Screenshot 2026-11-28 at 4 36 32 PM" src="https://github.com/user-attachments/assets/119ffef5-d87c-4be9-a852-8c60395beb7a" />
 
 - **SETTINGS:** graphics, sound, controls and the rest (F1, R3 or Guide; MENU on Android).
-- **PARTY:** the party finder, warping the party between the lobby's rooms, and lobby weapons (F2, L3; the cyan button on Android).
-- **CHARACTER:** My own character, the 87 partner characters with their race and sex, then the hub NPCs' bodies (Windows and macOS).
+- **PARTY:** the party finder, warping the party between the lobby's rooms, lobby weapons, and the enemy health bar (F2, L3; the cyan button on Android).
+- **CHARACTER:** My own character, the 87 partner characters with their race and sex, then the hub NPCs' bodies and the enemies' (Windows and macOS).
 
 L and R (Q and W on the keyboard) move between the tabs, wrapping round; on a touch screen, tap a tab. The key that opened the menu closes it, as does Cross. Rows that don't apply where you are, such as the rooms outside the Multi Mode lobby, are greyed out, and the selected one says why. On the Party tab the cursor starts where it's most useful: on the rooms in the Multi Mode lobby, on lobby weapons in Internet Multi Mode's lobby, else on the party finder.
 
@@ -271,6 +272,20 @@ While the menu is open the game gets no input.
 - Only the drawing changes: your character, save and stats stay as they are. Other players still see your own look.
 - The choice is kept across restarts in `npc_body.txt` in the game folder. **My own character**, or picking a partner, takes it off.
 - Grande is bigger than a player and is shown at your size. Sayo the Mystic (in the salon) is built on a different skeleton and isn't offered yet. The models and names are listed in [docs/npc_bodies.tsv](docs/npc_bodies.tsv).
+
+**Enemy bodies** (Windows and macOS). Enemies built like a person can be worn too: they're listed after the NPCs on a red background (the Evil Shark, Pal Shark and Vahra so far). Unlike an NPC's, an enemy body shows everywhere, missions included, at the enemy's own size, moving with your own animations; only you see it. Enemy bodies are made from the game's own models, so they aren't in this repository; make them once:
+
+1. In a mission with that enemy, open SETTINGS and choose **EXTRACT MODELS**. The enemy's model lands in `Data/creature/` in the game folder (for example `en_xxx_1uevi.glb`, the Evil Shark).
+2. Convert it onto the player skeleton with [tools/body_convert.py](tools/body_convert.py) (Python 3; Pillow for PNG textures). It takes the texture saved in the model; if EXTRACT MODELS didn't save one, give it with `--texture` (a `.uvr` from the game, or a `.png` of 256 colours or fewer):
+
+   ```
+   python3 tools/body_convert.py Data/creature/en_xxx_2upal.glb --player-dir Data/player --out Data/body --exact
+   ```
+
+   `--exact` keeps the enemy's own size and proportions; without it the body is fitted to the player's (narrower torso, shorter arms). `--arm-spread` (degrees) holds the arms out from the body so they clear it.
+3. It appears in the CHARACTER tab the next time the menu opens. The converter knows the Evil Shark and Pal Shark (`en_xxx_1uevi`, `en_xxx_2upal`) and Vahra (`en_xxx_1pgob`); another enemy needs its joint map added.
+
+**Enemy health bar.** The Party tab's **Enemy health bars** row (your own setting, kept in `enemy_hp_bars.txt`) shows the targeted enemy's HP as a bar under its name card at the top left: green, yellow below half, red below a quarter. It appears and goes with the card and follows the enemy the targeting is locked onto.
 
 **Party finder.** In Multi Mode, the Matching Counter opens a panel listing the parties being hosted on the server (leader, members, free slots), plus START A PARTY and CHOOSE MYSELF. It also opens from the Party tab's Party finder row, and Cross takes you back to the tab. Pick a party and the client joins it for you: it presses Join Party, shows the game only that leader's party, and confirms. START A PARTY presses Form Party; Begin Party Play stays with the leader. If a step doesn't happen in time, the finder hands control back with a notice.
 

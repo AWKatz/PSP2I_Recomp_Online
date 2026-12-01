@@ -5,6 +5,9 @@
 #ifdef PSP2I_NPCBODY
 #include "npcbody.h"
 #endif
+#ifdef PSP2I_ENEMYHP
+#include "enemyhp.h"
+#endif
 #include "lobby.h"
 
 #include <psprecomp/net.h>
@@ -44,7 +47,12 @@ enum { S_SETTLE, S_PRESS_JOIN, S_WAIT_MATCHING, S_WAIT_TARGET, S_PICK, S_CONFIRM
 #define L_FINDER  0
 #define L_ROOM0   1
 #define L_WEAPONS (L_ROOM0 + NROOMS)
+#ifdef PSP2I_ENEMYHP
+#define L_HPBARS  (L_WEAPONS + 1)   /* enemy health bars: your own setting (host/enemyhp.c) */
+#define L_CLOSE   (L_HPBARS + 1)
+#else
 #define L_CLOSE   (L_WEAPONS + 1)
+#endif
 #define L_ROWS    (L_CLOSE + 1)
 
 static struct {
@@ -136,6 +144,9 @@ static void open_panel(void);
  * CHARACTER's starts on the look worn. */
 void party_ui_open_tab(int tab) {
     U.fresh = 1;
+#ifdef PSP2I_NPCBODY
+    npcbody_rescan();                  /* bodies converted since */
+#endif
     U.nchars = charswap_count();
     U.cur_char = U.nchars ? charswap_current() : -1;
     U.rsel = worn_row();
@@ -164,9 +175,15 @@ static void choose_char(int row) {
     if (npc_row(row) >= 0) {   /* worn at once wherever that NPC is loaded; no area reload */
         const int n = npc_row(row);
         npcbody_set(npcbody_model(n));
-        snprintf(m, sizeof m, "Now %s: shown in %s (where this NPC is), your own body elsewhere.",
-                 npcbody_name(n), npcbody_area(n));
-        notice(m, 6);
+        if (npcbody_area(n)[0]) snprintf(m, sizeof m, "Now %s (%s only)", npcbody_name(n), npcbody_area(n));
+        else snprintf(m, sizeof m, "Now %s", npcbody_name(n));
+        notice(m, 3);
+        U.state = ST_HIDDEN;
+        return;
+    }
+    if (row == 0 && npc_worn() >= 0 && U.cur_char < 0) {   /* only a body worn: off at once, no area reload */
+        npcbody_set(NULL);
+        notice("Your own body", 3);
         U.state = ST_HIDDEN;
         return;
     }
@@ -193,6 +210,13 @@ static void choose_left(int row, const psp_net_mmo_status *st, int role) {
         return;
     }
     if (row == L_CLOSE) { U.state = ST_HIDDEN; return; }
+#ifdef PSP2I_ENEMYHP
+    if (row == L_HPBARS) {
+        enemyhp_set(!enemyhp_enabled());
+        notice(enemyhp_enabled() ? "Enemy health bars: on" : "Enemy health bars: off", 3);
+        return;
+    }
+#endif
     if (row == L_WEAPONS && lobby_internet_lobby()) {
         /* Internet Multi Mode: each player's own setting (no party warp there); applied by
          * entering the area again, without the character data going out again */
@@ -409,6 +433,7 @@ int party_ui_update(uint32_t held, uint32_t latched, uint32_t *inject) {
 #define YELLOW MENU_C_PICK
 #define CYAN   MENU_C_TITLE
 
+#define C_ENEMY_ROW 0xFF2E141Cu      /* the CHARACTER tab's enemy bodies: dark red on the navy panel */
 static void fill(menu_image *img, int x, int y, int w, int h, uint32_t argb) {
     for (int j = y; j < y + h; j++)
         for (int i = x; i < x + w; i++)
@@ -500,7 +525,14 @@ int party_ui_draw(menu_image *img, int *bx, int *by, int *bw, int *bh) {
                 snprintf(line, sizeof line, "Lobby weapons: %s", lobby_weapons() ? "ON" : "OFF");
                 if (lobby_internet_lobby()) why = "your own setting";
                 else if (!lobby || !leader) { col = GREY; why = lobby ? "the party leader only" : "in a lobby"; }
-            } else snprintf(line, sizeof line, "Close");
+            }
+#ifdef PSP2I_ENEMYHP
+            else if (i == L_HPBARS) {
+                snprintf(line, sizeof line, "Enemy health bars: %s", enemyhp_enabled() ? "ON" : "OFF");
+                why = "your own setting";
+            }
+#endif
+            else snprintf(line, sizeof line, "Close");
             if (i == U.lsel) { fill(img, x + 6, ly - 2, w - 12, 11, MENU_C_BAR); if (col == WHITE) col = YELLOW; }
             menu_text(img, x + 12, ly, line, col);
             if (*why && i == U.lsel) menu_text(img, x + w - 12 - menu_text_width(why), ly, why, GREY);   /* the chosen row's */
@@ -525,12 +557,13 @@ int party_ui_draw(menu_image *img, int *bx, int *by, int *bw, int *bh) {
 #ifdef PSP2I_NPCBODY
             else if (npc >= 0) {
                 snprintf(line, sizeof line, "%s%s", worn ? "* " : "  ", npcbody_name(npc));
-                snprintf(kind, sizeof kind, "%s NPC", npcbody_area(npc));
+                snprintf(kind, sizeof kind, "%s", npcbody_kind(npc));
             }
 #endif
             else { snprintf(line, sizeof line, "%s%s", worn ? "* " : "  ", charswap_name(i - 1)); snprintf(kind, sizeof kind, "%s", charswap_kind(i - 1)); }
             (void)npc;
             if (i == U.rsel) { fill(img, x + 6, ly - 2, w - 12, 11, MENU_C_BAR); col = YELLOW; }
+            else if (!strcmp(kind, "Enemy")) fill(img, x + 6, ly - 2, w - 12, 11, C_ENEMY_ROW);   /* enemies: a red tint */
             menu_text(img, x + 12, ly, line, col);
             if (kind[0]) menu_text(img, x + w - 12 - menu_text_width(kind), ly, kind, GREY);
         }

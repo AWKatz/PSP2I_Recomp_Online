@@ -66,6 +66,9 @@
 #ifdef PSP2I_MODELX
 #include "modelx.h"
 #include "npcbody.h"
+#ifdef PSPRECOMP_MMO_NET
+#include "enemyhp.h"
+#endif
 #endif
 #include "menu.h"
 #include "savecrypt.h"
@@ -573,6 +576,18 @@ static void draw_menu(void) {
 }
 
 #ifdef PSPRECOMP_MMO_NET
+/* Enemy health bars (F2 > PARTY): the target's, under its name at the top left, below the menus. */
+static void draw_enemy_bars(void) {
+    float frac;
+    if (g_vw <= 0 || !enemyhp_target(&frac)) return;
+    int cw = 0, ch = 0;
+    SDL_GetWindowSizeInPixels(g_win, &cw, &ch);
+    static uint32_t px[ENEMYHP_W * ENEMYHP_H];
+    enemyhp_draw_bar(px, ENEMYHP_W, ENEMYHP_H, frac);
+    gl_draw_overlay(px, ENEMYHP_W, ENEMYHP_H, g_vx + ENEMYHP_X * g_vw / SCREEN_W, g_vy + ENEMYHP_Y * g_vh / SCREEN_H,
+                    ENEMYHP_W * g_vw / SCREEN_W, ENEMYHP_H * g_vh / SCREEN_H, cw, ch);
+}
+
 /* The party finder's panel or notice, drawn like the settings menu. */
 static void draw_party(void) {
     if (g_menu.open || g_vw <= 0) return;
@@ -635,6 +650,9 @@ static void present(void) {
     g_vx = (cw - vw) / 2; g_vy = (ch - vh) / 2; g_vw = vw; g_vh = vh;
     draw_fps((cw - vw) / 2, (ch - vh) / 2, vw, cw, ch);
     draw_controls(cw, ch);
+#ifdef PSPRECOMP_MMO_NET
+    draw_enemy_bars();
+#endif
     draw_menu();
 #ifdef PSPRECOMP_MMO_NET
     draw_party();
@@ -709,7 +727,21 @@ static void test_area(void) {
 #define AT_SLOTS (1u << 17)
 static struct { uint32_t addr, count; } *g_at;
 static int g_at_on = -1, g_at_n, g_at_rec;
+/* watchfn<hex addr> (test input, trace builds; each adds one, up to 128): those functions' arguments
+ * ($a0-$a3) and caller logged at each call, 40 lines a function, to logs/watchfn.txt (what a function is given);
+ * watchclear: none watched. */
+static uint32_t g_watch_fn[128];
+static int g_watch_nfn, g_watch_cnt[128];
+static FILE *g_watch_f;
+static int g_watch_n;
 static void at_enter(uint32_t addr) {
+    int w = -1;
+    for (int k = 0; k < g_watch_nfn && w < 0; k++) if (g_watch_fn[k] == addr) w = k;
+    if (w >= 0 && g_watch_f && g_watch_n < 20000 && g_watch_cnt[w]++ < 40) {     /* (40 lines a function) */
+        fprintf(g_watch_f, "%08X a0 %08X a1 %08X a2 %08X a3 %08X ra %08X\n", addr, psp_cpu.r[4], psp_cpu.r[5], psp_cpu.r[6],
+                psp_cpu.r[7], psp_cpu.r[31]);
+        if (++g_watch_n % 50 == 0) fflush(g_watch_f);
+    }
     if (!g_at_rec) return;
     uint32_t i = (addr * 2654435761u) & (AT_SLOTS - 1);
     while (g_at[i].addr && g_at[i].addr != addr) i = (i + 1) & (AT_SLOTS - 1);
@@ -772,6 +804,17 @@ static void test_input(uint32_t *buttons) {
     if (!strcmp(c, "f2")) { g_ti.f2 = 1; g_ti.gap = 12; return; }
     if (!strcmp(c, "shot")) { g_ti.shot = 1; return; }
     if (!strcmp(c, "dump")) { ram_dump(); return; }
+    if (!strcmp(c, "watchclear")) { g_watch_nfn = 0; memset(g_watch_cnt, 0, sizeof g_watch_cnt); return; }
+    if (!strncmp(c, "watchfn", 7)) {                     /* watchfn<hex addr> (trace builds): its arguments logged */
+        if (g_watch_nfn < 128) { g_watch_cnt[g_watch_nfn] = 0; g_watch_fn[g_watch_nfn++] = (uint32_t)strtoul(c + 7, NULL, 16); }   /* (each adds one) */
+        if (!g_watch_f) {
+            char path[1200];
+            snprintf(path, sizeof path, "%s/logs/watchfn.txt", g_base);
+            g_watch_f = fopen(path, "w");
+        }
+        if (g_at_on < 0) at_start(), g_at_rec = 0;       /* the enter hook installed (PSP2I_TRACE_AREAS) */
+        return;
+    }
     if (!strncmp(c, "watchevery", 10)) { g_tw.every = atoi(c + 10); return; }
     if (!strncmp(c, "watch", 5) && c[5]) {           /* watch<hex addr>: log the float triple there */
         if (g_tw.n < 8) g_tw.a[g_tw.n++] = (uint32_t)strtoul(c + 5, NULL, 16);
@@ -820,6 +863,9 @@ static void menu_apply(int fx);
 static void on_vblank(void) {
 #ifdef PSP2I_MODELX
     npcbody_frame();                /* NPC bodies */
+#endif
+#ifdef PSPRECOMP_MMO_NET
+    enemyhp_frame();                /* enemy health bars */
 #endif
     pump_events();
     uint8_t ax = 128, ay = 128, rx = 128, ry = 128, tx, ty;
@@ -1282,6 +1328,9 @@ int main(int argc, char **argv) {
 #ifdef PSP2I_MODELX
     modelx_init();                                           /* model names as packages load (EXTRACT MODELS) */
     npcbody_init(g_base);                                    /* NPC bodies (needs modelx's names) */
+#endif
+#ifdef PSPRECOMP_MMO_NET
+    enemyhp_init(g_base);                                    /* enemy health bars: the setting */
 #endif
     psp_sysmem_set_heap(mi.load_hi, USER_PARTITION_TOP);
     psp_recomp_register();

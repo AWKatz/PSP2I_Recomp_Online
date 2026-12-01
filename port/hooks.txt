@@ -71,3 +71,5 @@
 0x0886C91C   # session server: an enemy's drop (session, enemy, level, block, ..., x y z): the item spawner calls it; a real one gives the spawner the area's session (host/rewards.c)
 0x08ABDBD4   # the drop lottery's roll for a breakable object (lottery, out item, object): the server's object table applied first, a meseta result scaled by the meseta rate (host/rewards.c)
 0x08D94D34   # set the current texture list before a draw item: an NPC body's textures in place of the character's (host/npcbody.c)
+0x089B1174   # draws the target name card: the enemy health bar shows with it (host/enemyhp.c)
+0x08A2C570   # the local player's target (player): its lock-on entry, the name card's enemy, for the enemy health bar (host/enemyhp.c)

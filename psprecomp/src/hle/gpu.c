@@ -1495,12 +1495,37 @@ static int tl_draw(uint32_t type, uint32_t n, uint32_t vaddr, uint32_t iaddr, ui
     return 1;
 }
 
+/* The scene camera: the view, projection and viewport of the last transformed draw with a
+ * perspective projection (the 3D scene, not the HUD's flat one), for psp_gpu_scene_to_screen. */
+static struct { float view[12], proj[16], vs[2], vc[2]; int have; } g_cam;
+int psp_gpu_scene_to_screen(const float world[3], float *x, float *y) {
+    if (!g_cam.have) return 0;
+    const float *m = g_cam.view, *p = g_cam.proj;
+    const float v[3] = { world[0] * m[0] + world[1] * m[3] + world[2] * m[6] + m[9],
+                         world[0] * m[1] + world[1] * m[4] + world[2] * m[7] + m[10],
+                         world[0] * m[2] + world[1] * m[5] + world[2] * m[8] + m[11] };
+    const float cx = v[0] * p[0] + v[1] * p[4] + v[2] * p[8] + p[12], cy = v[0] * p[1] + v[1] * p[5] + v[2] * p[9] + p[13];
+    const float cw = v[0] * p[3] + v[1] * p[7] + v[2] * p[11] + p[15];
+    if (cw <= 0.001f) return 0;                       /* behind the camera */
+    *x = cx / cw * g_cam.vs[0] + g_cam.vc[0];
+    *y = cy / cw * g_cam.vs[1] + g_cam.vc[1];
+    return 1;
+}
+
 void psp_gpu_prim(uint32_t type, uint32_t count, uint32_t vaddr, uint32_t iaddr) {
     const uint32_t vt = R[0x12];
     layout L;
     make_layout(vt, &L);
     if (L.p_off < 0 || !L.stride || !count) return;
     g_through = (int)VT_THROUGH(vt);
+    if (!g_through && g_proj[11] != 0.0f) {           /* a perspective draw: the scene camera */
+        memcpy(g_cam.view, g_view, sizeof g_view);
+        memcpy(g_cam.proj, g_proj, sizeof g_proj);
+        g_cam.vs[0] = ge_float(R[0x42]); g_cam.vs[1] = ge_float(R[0x43]);
+        g_cam.vc[0] = ge_float(R[0x45]) - (float)(R[0x4C] & 0xFFFF) / 16.0f;
+        g_cam.vc[1] = ge_float(R[0x46]) - (float)(R[0x4D] & 0xFFFF) / 16.0f;
+        g_cam.have = 1;
+    }
     g_prims++;
     if (g_null_backend()) return;
     setup_draw();

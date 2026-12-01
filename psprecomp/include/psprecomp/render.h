@@ -179,6 +179,10 @@ typedef struct {
 
 void psp_gpu_set_backend(const psp_gpu_backend *be);   /* NULL = software */
 
+/* A world position on screen (480x272 pixels) through the scene camera: the view, projection and
+ * viewport of the last perspective draw. 0 when there was none, or the point is behind it. */
+int psp_gpu_scene_to_screen(const float world[3], float *x, float *y);
+
 /* Vertex work for transformed triangles on the GPU when the backend can
  * (draw_tl): on by default; 0 keeps it all on the CPU (A/B testing). */
 void psp_gpu_set_gpu_transform(int on);

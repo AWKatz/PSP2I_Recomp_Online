@@ -59,7 +59,8 @@ if(TARGET psp2i_atrac)
 endif()
 
 if(ENABLE_MMO_NET)   # psprecomp's option: the MMO client start-up
-    target_sources(psp2i PRIVATE ${PORT}/host/mmo_client.c ${PORT}/host/party_ui.c ${PORT}/host/charswap.c ${PORT}/host/lobby.c ${PORT}/host/infra.c ${PORT}/host/rewards.c)
+    target_sources(psp2i PRIVATE ${PORT}/host/mmo_client.c ${PORT}/host/party_ui.c ${PORT}/host/charswap.c ${PORT}/host/lobby.c ${PORT}/host/infra.c ${PORT}/host/rewards.c ${PORT}/host/enemyhp.c)
+    target_compile_definitions(psp2i PRIVATE PSP2I_ENEMYHP)   # F2 > PARTY > Enemy health bars
 endif()
 
 option(PSP2I_LIBAV "Decode movie video with FFmpeg" ON)

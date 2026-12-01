@@ -157,6 +157,9 @@ int  d3d11_present(uint32_t addr, uint32_t stride, int fmt, uint32_t *out, int w
 #include "gl_ge.h"
 #include "modelx.h"
 #include "npcbody.h"
+#ifdef PSPRECOMP_MMO_NET
+#include "enemyhp.h"
+#endif
 #include "texpack.h"
 static void exe_dir(char *out, size_t cap);
 
@@ -408,8 +411,24 @@ static uint32_t g_party_hide;              /* buttons still held from the panel,
 static uint32_t g_party_inject;            /* buttons the automation presses this vblank */
 #endif
 
+#ifdef PSPRECOMP_MMO_NET
+/* Enemy health bars (F2 > PARTY): the target's bar drawn into a 480x272 picture; 1 if drawn. */
+static int draw_enemy_bar(uint32_t *pic) {
+    float frac;
+    if (!enemyhp_target(&frac)) return 0;
+    uint32_t bar[ENEMYHP_W * ENEMYHP_H];
+    enemyhp_draw_bar(bar, ENEMYHP_W, ENEMYHP_H, frac);
+    for (int y = 0; y < ENEMYHP_H; y++)
+        memcpy(pic + (ENEMYHP_Y + y) * SCREEN_W + ENEMYHP_X, bar + y * ENEMYHP_W, ENEMYHP_W * 4);
+    return 1;
+}
+#endif
+
 static void draw_overlay(void) {
     menu_image img = { g_rgba, SCREEN_W, SCREEN_H };
+#ifdef PSPRECOMP_MMO_NET
+    draw_enemy_bar(g_rgba);
+#endif
     if (g_menu.show_fps) fps_draw(&g_fpsm, &img);
 #ifndef PSP2I_PROD
     {   /* F7's frame-rate audit, while it runs */
@@ -923,6 +942,9 @@ static int window_show_hd(void) {
         fps_draw(&g_fpsm, &img);
         hd_overlay_box(px, 2, 2, menu_text_width("ACTUAL 000.0 FPS") + 5, 12, x, y, w, h, cw, ch);
     }
+#ifdef PSPRECOMP_MMO_NET
+    if (draw_enemy_bar(px)) hd_overlay_box(px, ENEMYHP_X, ENEMYHP_Y, ENEMYHP_W, ENEMYHP_H, x, y, w, h, cw, ch);
+#endif
     if (g_menu.open) {
         for (int i = 0; i < SCREEN_W * SCREEN_H; i++) px[i] = 0xFF000000u;
         menu_draw(&g_menu, &img, framerate_game_fps(), g_menu_key_name);
@@ -1797,6 +1819,7 @@ static void on_vblank(void) {
     npcbody_frame();                      /* NPC bodies */
 #ifdef PSPRECOMP_MMO_NET
     mmo_client_frame();                   /* server messages, matching and room callbacks */
+    enemyhp_frame();                      /* enemy health bars */
 #endif
     g_prof_on = g_prof_keyed ? g_prof_keyon : vb >= g_prof_from && (!g_prof_to || vb < g_prof_to);
     {   /* PSP2I_DRAW_DUMP_AT=VBLANK: F12's dump at that vblank (scripted runs) */
@@ -3015,6 +3038,7 @@ int main(int argc, char **argv) {
         g_net_log = log_open_rotated(np);
         psp_net_set_log(net_line);
         mmo_client_init(dir);
+        enemyhp_init(dir);                /* enemy health bars: the setting */
     }
 #endif
     modelx_init();                        /* model names as packages load (EXTRACT MODELS) */
