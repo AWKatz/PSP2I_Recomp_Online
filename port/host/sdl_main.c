@@ -63,6 +63,10 @@
 #include "framerate.h"
 #include "gl_ge.h"
 #include "gl_load.h"
+#ifdef PSP2I_MODELX
+#include "modelx.h"
+#include "npcbody.h"
+#endif
 #include "menu.h"
 #include "savecrypt.h"
 #include "texpack.h"
@@ -814,6 +818,9 @@ static void test_input(uint32_t *buttons) {
 static void menu_apply(int fx);
 
 static void on_vblank(void) {
+#ifdef PSP2I_MODELX
+    npcbody_frame();                /* NPC bodies */
+#endif
     pump_events();
     uint8_t ax = 128, ay = 128, rx = 128, ry = 128, tx, ty;
     uint32_t pad = pad_state(&ax, &ay, &rx, &ry);
@@ -1062,6 +1069,12 @@ static void write_ini(void) {
 static void menu_apply(int fx) {
     if (!fx) return;
     int save = 0;
+#ifdef PSP2I_MODELX
+    if (fx & MFX_EXTRACT) {   /* EXTRACT MODELS: the loaded models to Data/<group>/ in the game folder */
+        snprintf(g_menu.model_note, sizeof g_menu.model_note, "WORKING...");
+        modelx_extract(g_base, g_menu.model_note, sizeof g_menu.model_note);
+    }
+#endif
     if (fx & MFX_FPS_CHANGED) { framerate_set(g_menu.fps); save = 1; }
     if (fx & MFX_SHOW_FPS) { g_fps_on = g_menu.show_fps; save = 1; }
     if (fx & MFX_RS_SPEED) { camera_set_speed(menu_rs_speed(&g_menu)); save = 1; }
@@ -1266,6 +1279,10 @@ int main(int argc, char **argv) {
 #ifdef PSPRECOMP_MMO_NET
     mmo_client_init(g_base);                                 /* MMO build: the network back on, through the server */
 #endif
+#ifdef PSP2I_MODELX
+    modelx_init();                                           /* model names as packages load (EXTRACT MODELS) */
+    npcbody_init(g_base);                                    /* NPC bodies (needs modelx's names) */
+#endif
     psp_sysmem_set_heap(mi.load_hi, USER_PARTITION_TOP);
     psp_recomp_register();
     psp_audio_set_sink(audio_sink);
@@ -1286,6 +1303,9 @@ int main(int argc, char **argv) {
                   | MENU_BIT(MENU_BRIGHTNESS) | MENU_BIT(MENU_SATURATION);   /* post-processing: Windows for now */
 #ifndef SDL_PLATFORM_ANDROID
     g_menu.hidden |= MENU_BIT(MENU_TOUCH_COLOR) | MENU_BIT(MENU_TOUCH_ALPHA);
+#endif
+#ifdef PSP2I_MODELX
+    g_menu.hidden &= ~MENU_BIT(MENU_EXTRACT_MODELS);         /* EXTRACT MODELS (LOAD MODELS stays Windows-only) */
 #endif
     menu_set_rs_speed(&g_menu, g_rs_speed);
     g_menu.rs_on = g_rs_on;

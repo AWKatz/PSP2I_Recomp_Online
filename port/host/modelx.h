@@ -16,4 +16,9 @@ void modelx_set_load(int on);
 void modelx_vblank(void);
 const uint8_t *modelx_texture(uint32_t addr, int *w, int *h);
 unsigned modelx_texture_gen(void);
+/* For npcbody.c: a loaded model's object by file name ("np_xxx_039_wh.unj"; 0 when not loaded) and its
+ * resource; whether an object belongs to a loaded file; a small block of host memory (above the game's). */
+uint32_t modelx_object(const char *file, uint32_t *res);
+int      modelx_is_file_object(uint32_t obj);
+uint32_t modelx_alloc(uint32_t n);
 #endif

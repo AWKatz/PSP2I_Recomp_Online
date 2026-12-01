@@ -1,0 +1,20 @@
+# Hub NPC bodies: the game's model (np_xxx_NNN_<sex><race>) and the NPC's name in game, found by wearing each (the NPC body swap prototype).
+model	name	area	notes
+np_xxx_039_wh	Naia	Clad 6	
+np_xxx_008_wc	Ilias	Clad 6	
+np_xxx_009_mm	Pit	Clad 6	
+np_xxx_010_mh	Laurette	Clad 6	
+np_xxx_014_mc	Vanque	Clad 6	
+np_xxx_019_wm	Weapon Shop Employee	Clad 6	
+np_xxx_020_mn	Shield Shop Employee	Clad 6	
+np_xxx_021_mh	Item Shop Employee	Clad 6	
+np_xxx_022_wh	Type Counter Employee	Clad 6	
+np_xxx_023_wh	Costume Shop Employee	Clad 6	
+np_xxx_024_wn	Salon Employee	Clad 6	
+np_xxx_025_mm	Design Shop Employee	Clad 6	
+np_xxx_027_wm	Cafe Employee	Clad 6	
+np_xxx_037_wc	Fit	Clad 6	
+np_xxx_038_mh	Grande	Clad 6	big build (1.31x), shown at your size
+np_xxx_040_mc	Ravence	Clad 6	
+np_xxx_605_mc	Curtz	Clad 6	2 extra bones (unused), fine
+np_xxx_026_wh	Sayo the Mystic	Clad 6 (salon)	different skeleton (43 bones, 1.5x): not wearable yet; named by elimination

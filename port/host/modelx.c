@@ -2085,3 +2085,18 @@ void modelx_start(const char *base_dir, int load) {
     if (load) read_ahead();
     psp_hook_set(0x08D59624u, hook_model_setup);
 }
+
+/* For npcbody.c: a loaded model's object by file name (0: not loaded) and its resource (to check it
+ * still is); whether an object belongs to a loaded file; host memory for a small object. */
+uint32_t modelx_object(const char *file, uint32_t *res) {
+    const rec *r = find_rec(file, TAG_UNJ);
+    if (!r || !rec_data(r)) return 0;
+    if (res) *res = r->res;
+    return psp_read32(r->res + 0x10);
+}
+int modelx_is_file_object(uint32_t obj) {
+    for (int i = 0; i < g_nrec; i++)
+        if (g_rec[i].tag == TAG_UNJ && psp_read32(g_rec[i].res + 0x10) == obj && rec_data(&g_rec[i])) return 1;
+    return 0;
+}
+uint32_t modelx_alloc(uint32_t n) { return pool_alloc(n); }

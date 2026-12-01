@@ -34,6 +34,9 @@ add_executable(psp2i ${PORT}/host/sdl_main.c ${PORT}/host/gl_ge.c ${PORT}/host/p
     ${PORT}/host/gamelog.c ${PORT}/host/logfile.c ${GEN_PARTS} ${PSP2I_GEN_DIR}/recomp_imports.c)
 target_include_directories(psp2i PRIVATE ${PORT}/host ${PSP2I_GEN_DIR} ${SPLIT_DIR}
     ${PORT}/third_party/xxhash ${PORT}/third_party/stb)
+# EXTRACT MODELS (the settings menu): the loaded models to Data/<group>/*.glb, as on Windows
+target_sources(psp2i PRIVATE ${PORT}/host/modelx.c ${PORT}/host/glbread.c ${PORT}/host/npcbody.c)
+target_compile_definitions(psp2i PRIVATE PSP2I_MODELX)
 option(PSP2I_TRACE "Build the generated code with function-entry tracing (area traces: PSP2I_TRACE_AREAS=1)" OFF)
 if(PSP2I_TRACE)
     target_compile_definitions(psp2i PRIVATE PSPRECOMP_TRACE)
