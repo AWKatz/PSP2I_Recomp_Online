@@ -17,7 +17,11 @@ the square root of that), and placed at the player joint; weights blend those. L
 hands, feet) keep their shape; feet are scaled to stand on the ground. Every mesh uses the body's
 material 0: the game side gives the body a texture list holding only this texture.
 
-The texture: the one saved in the model, or --texture: the game's .uvr (as is), or a .png (up to 256
+Meshes without weights (rigid, in model space: 1mgob's head, blades and feet) follow the skinned
+joint nearest their centre. A model on the player's own skeleton (SAME: 067_mn) keeps every joint
+in place, scaled to the player's height.
+
+The texture: the one saved in the model (several are packed into one, their UVs moved), or --texture: the game's .uvr (as is), or a .png (up to 256
 colours: written as an 8-bit .uvr with a 32-bit palette, swizzled, as the game's own).
 """
 import argparse, json, math, os, struct, sys, zlib
@@ -71,7 +75,16 @@ PGOB = {
               'r_clav': (12, 13), 'r_upper': (13, 14), 'r_fore': (14, 15),
               'l_thigh': (16, 17), 'l_calf': (17, 18), 'r_thigh': (19, 20), 'r_calf': (20, 21)},
 }
-MAPS = {'en_xxx_1uevi': SHARK, 'en_xxx_2upal': SHARK, 'en_xxx_1pgob': PGOB}
+# en_xxx_1mgob: the shark's layout without the last (unweighted) joint
+MGOB = {'names': SHARK['names'][:22], 'map': {e: v for e, v in SHARK['map'].items() if e < 22}, 'bones': SHARK['bones']}
+# A model on the player's own skeleton (en_xxx_067_mn: the same 28 joints, taller): every joint stays
+# where the player's is, the geometry scaled to the player's height ('at:<joint>': placed at that player
+# joint, moving with the mapped one). Joints no body part animates move with a neighbour.
+SAME_MOVES = {0: 1, 2: 1, 11: 10, 18: 17, 23: 22, 27: 1}
+SAME = {'names': [f'node{i}' for i in range(28)], 'same': True,
+        'map': {e: (SAME_MOVES.get(e, e), f'at:{e}') for e in range(28)}, 'bones': {}}
+MAPS = {'en_xxx_1uevi': SHARK, 'en_xxx_2upal': SHARK, 'en_xxx_1pgob': PGOB, 'en_xxx_1nsha': SHARK,
+        'en_xxx_4mudel': SHARK, 'en_xxx_1mgob': MGOB, 'en_xxx_067_mn': SAME}
 
 # ---- GLB in / out
 def glb_read(path):
@@ -205,6 +218,40 @@ def png_rgba(rgba, w, h):
     def chunk(t, d): return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xFFFFFFFF)
     return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b'')
 
+def atlas(j, pngs, out_path):
+    """The model's textures packed into one power-of-two image (rows, tallest first), reduced to 256
+    colours if they have more, written to out_path. Returns {material: (u offset, v offset, u scale,
+    v scale)} for the texture each material uses (its UVs must stay inside 0..1)."""
+    import io
+    from PIL import Image
+    ims = [Image.open(io.BytesIO(p)).convert('RGBA') for p in pngs]
+    order = sorted(range(len(ims)), key=lambda i: (-ims[i].height, -ims[i].width))
+    best = None
+    for W in (16, 32, 64, 128, 256, 512):
+        if max(im.width for im in ims) > W: continue
+        x = y = row = 0; place = {}
+        for i in order:
+            w, h = ims[i].size
+            if x + w > W: x, y, row = 0, y + row, 0
+            place[i] = (x, y); x += w; row = max(row, h)
+        H = 8
+        while H < y + row: H *= 2
+        if H <= 512 and (best is None or W * H < best[0] * best[1]): best = (W, H, place)
+    if not best: sys.exit('textures: too large to pack into 512x512')
+    W, H, place = best
+    out = Image.new('RGBA', (W, H))
+    for i, (x, y) in place.items(): out.paste(ims[i], (x, y))
+    if len(set(out.getdata())) > 256: out = out.quantize(256, method=Image.Quantize.FASTOCTREE).convert('RGBA')
+    out.save(out_path)
+    print(f'atlas {W}x{H}: ' + ', '.join(f'{j["images"][i].get("name", i)} at {place[i]}' for i in sorted(place)))
+    uvmap = {}
+    for m, mat in enumerate(j.get('materials', [])):
+        t = mat.get('pbrMetallicRoughness', {}).get('baseColorTexture')
+        if t is None: continue
+        i = j['textures'][t['index']]['source']; (x, y), (w, h) = place[i], ims[i].size
+        uvmap[m] = (x / W, y / H, w / W, h / H)
+    return uvmap
+
 def png_read(path):
     try:
         from PIL import Image
@@ -219,14 +266,15 @@ TORSO = {1, 2, 9, 10, 11, 26, 27}   # player joints of the torso (Navel .. Neck_
 
 ARM_BONES = {'l_clav', 'l_upper', 'l_fore', 'r_clav', 'r_upper', 'r_fore'}
 
-def convert(enemy_path, player_path, spec, out_path, uvr_png, girth_pow, scale, chest, spread, forearm, own_arms, log):
+def convert(enemy_path, player_path, spec, out_path, uvr_png, girth_pow, scale, chest, spread, forearm, own_arms, log, uvmap=None):
     ej, eb = glb_read(enemy_path)
     pj, pb = glb_read(player_path)
     _, S = joint_positions(ej)
     pjoints, P = joint_positions(pj)
+    if spec.get('same'): scale *= P[13][1] / S[13][1]      # the player's skeleton: fitted to its height
     nE = len(ej['skins'][0]['joints'])
     if nE != len(spec['names']): sys.exit(f'{enemy_path}: {nE} joints, the map has {len(spec["names"])}')
-    groundE = min(p[1] for p in S)
+    groundE = min(0.0, min(p[1] for p in S))     # the ground: y 0 (or a joint below it)
     # each enemy joint: rotation, scale along the bone (axis in player space), girth
     xf = {}
     for e, (p, how) in spec['map'].items():
@@ -251,7 +299,7 @@ def convert(enemy_path, player_path, spec, out_path, uvr_png, girth_pow, scale, 
             src = xf[int(v[5][3:])]; v[0], v[3] = src[0], src[3]; v[1], v[2] = None, 1.0
     # where each joint's geometry hangs: at its player joint; with the enemy's own arms, the arm chain
     # where its parent carries the enemy's joint (the shoulders keep their width), parents first
-    anchor = {e: P[xf[e][4]] for e in xf}
+    anchor = {e: P[int(xf[e][5][3:]) if xf[e][5].startswith('at:') else xf[e][4]] for e in xf}
     epar = {}
     for i, nd in enumerate(ej['nodes']):
         for c in nd.get('children', []): epar[c] = i
@@ -269,7 +317,7 @@ def convert(enemy_path, player_path, spec, out_path, uvr_png, girth_pow, scale, 
         return add(anchor[e], d)
     if own_arms:
         # the arm chain and the spine (its own shape: hunched), each where its parent carries it
-        arm = [e for e in sorted(xf) if spec['map'][e][1] in ARM_BONES or spec['map'][e][1].startswith('as:') or
+        arm = [] if spec.get('same') else [e for e in sorted(xf) if spec['map'][e][1] in ARM_BONES or spec['map'][e][1].startswith('as:') or
                (spec['map'][e][1].startswith('turn:') and spec['map'][e][1][5:] not in ARM_BONES) or spec['map'][e][0] == 13]
         for e in arm:                                  # (sorted: the enemy's parents come first)
             pe = eparent(e)
@@ -278,6 +326,14 @@ def convert(enemy_path, player_path, spec, out_path, uvr_png, girth_pow, scale, 
         R, axis, k, g, p, how = xf[e]
         log(f'  {spec["names"][e]:<12} -> player joint {p:>2} ({how}{f", length x{k:.2f}, girth x{g:.2f}" if axis else ""})')
 
+    # joints the skinned geometry uses: a mesh without weights (rigid: 1mgob's head, blades and feet,
+    # in model space) follows the one of these nearest its centre
+    used = set()
+    for mesh in ej['meshes']:
+        for pr in mesh['primitives']:
+            if 'JOINTS_0' in pr['attributes']:
+                for jn, wt in zip(accessor(ej, eb, pr['attributes']['JOINTS_0']), accessor(ej, eb, pr['attributes']['WEIGHTS_0'])):
+                    used.update(j for j, w in zip(jn, wt) if w > 0)
     W = Writer()
     out = {'asset': {'version': '2.0', 'generator': 'PSP2i body_convert.py'}, 'scene': 0}
     nodes = [dict(n) for n in pj['nodes'][:len(pjoints)]]   # the player's skeleton, as extracted (node0..)
@@ -291,7 +347,16 @@ def convert(enemy_path, player_path, spec, out_path, uvr_png, girth_pow, scale, 
             pos = accessor(ej, eb, at['POSITION'])
             nrm = accessor(ej, eb, at['NORMAL']) if 'NORMAL' in at else None
             uv = accessor(ej, eb, at['TEXCOORD_0']) if 'TEXCOORD_0' in at else None
-            jn = accessor(ej, eb, at['JOINTS_0']); wt = accessor(ej, eb, at['WEIGHTS_0'])
+            if uv and uvmap and pr.get('material') in uvmap:       # its texture's place in the atlas
+                ox, oy, sx, sy = uvmap[pr['material']]
+                uv = [(ox + u * sx, oy + v * sy) for u, v in uv]
+            if 'JOINTS_0' in at:
+                jn = accessor(ej, eb, at['JOINTS_0']); wt = accessor(ej, eb, at['WEIGHTS_0'])
+            else:
+                c = mulv([sum(v[k] for v in pos) for k in range(3)], 1 / max(len(pos), 1))
+                near = min(used or xf, key=lambda e: length(sub(S[e], c)))
+                log(f'  mesh {mi} (rigid, {len(pos)} vertices) -> {spec["names"][near]}')
+                jn = [(near, 0, 0, 0)] * len(pos); wt = [(1.0, 0.0, 0.0, 0.0)] * len(pos)
             idx = [i[0] for i in accessor(ej, eb, pr['indices'])] if 'indices' in pr else list(range(len(pos)))
             npos, nnrm, njn, nwt = [], [], [], []
             for vi in range(len(pos)):
@@ -368,15 +433,19 @@ def main():
     spec = MAPS.get(stem)
     if not spec: sys.exit(f'{stem}: no joint map for this model yet (known: {", ".join(sorted(MAPS))})')
     os.makedirs(a.out, exist_ok=True)
-    tex = None
+    tex, uvmap = None, None
     if not a.texture:                  # the texture saved in the model (EXTRACT MODELS), if any
         j, b = glb_read(a.enemy)
         if j.get('images'):
-            bv = j['bufferViews'][j['images'][0]['bufferView']]
-            png = b[bv.get('byteOffset', 0):bv.get('byteOffset', 0) + bv['byteLength']]
+            pngs = []
+            for im in j['images']:
+                bv = j['bufferViews'][im['bufferView']]
+                pngs.append(b[bv.get('byteOffset', 0):bv.get('byteOffset', 0) + bv['byteLength']])
             a.texture = os.path.join(a.out, stem + '.from_model.png')
-            os.makedirs(a.out, exist_ok=True)
-            open(a.texture, 'wb').write(png)
+            if len(pngs) == 1:
+                open(a.texture, 'wb').write(pngs[0])
+            else:                      # several: packed into one (the body has one texture)
+                uvmap = atlas(j, pngs, a.texture)
     if a.texture:
         if a.texture.lower().endswith('.png'):
             w, h, rgba = png_read(a.texture); uvr = uvr_write(w, h, rgba)
@@ -392,7 +461,7 @@ def main():
         if not os.path.exists(path): print(f'{path}: missing, skipped'); continue
         out = os.path.join(a.out, f'{stem}_{sex}.glb')
         print(f'{out}: on {pl}')
-        convert(a.enemy, path, spec, out, tex, a.girth, a.scale, a.chest, a.arm_spread, a.forearm, a.arm_length == 'own', print)
+        convert(a.enemy, path, spec, out, tex, a.girth, a.scale, a.chest, a.arm_spread, a.forearm, a.arm_length == 'own', print, uvmap)
 
 if __name__ == '__main__':
     main()

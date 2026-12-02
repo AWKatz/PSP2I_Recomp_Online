@@ -78,6 +78,10 @@ static const struct { const char *model, *name; } BODY_NAMES[] = {
     { "en_xxx_1uevi", "Evil Shark" },
     { "en_xxx_2upal", "Pal Shark" },
     { "en_xxx_1pgob", "Vahra" },
+    { "en_xxx_1nsha", "Zeulmon" },
+    { "en_xxx_4mudel", "Delsaban" },
+    { "en_xxx_1mgob", "Vanda" },
+    { "en_xxx_067_mn", "Armed Servant (Basta)" },
 };
 #define MAXBODIES 64
 static char g_bodies[MAXBODIES][48];
