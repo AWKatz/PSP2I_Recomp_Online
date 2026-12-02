@@ -83,9 +83,39 @@ static const struct { const char *model, *name; } BODY_NAMES[] = {
     { "en_xxx_1mgob", "Vanda" },
     { "en_xxx_067_mn", "Armed Servant (Basta)" },
 };
-#define MAXBODIES 64
+#define MAXBODIES 1024
 static char g_bodies[MAXBODIES][48];
 static int g_nbodies;
+/* Data/body/bodies.tsv (tools/body_batch.py): model, name, category (NPC, Human, Creature, Beast,
+ * Large), kind. Names in BODY_NAMES above win (the names seen in game). */
+static struct { char model[48], name[48], cat[16]; } g_meta[MAXBODIES];
+static int g_nmeta;
+/* the hub NPCs listed (those with a converted body are listed as that: worn anywhere) */
+static int g_live[NNPCS > 0 ? NNPCS : 1], g_nlive = NNPCS;
+static void read_meta(void) {
+    char path[800], line[300];
+    snprintf(path, sizeof path, "%s/Data/body/bodies.tsv", g_base);
+    g_nmeta = 0;
+    FILE *f = fopen(path, "rb");
+    if (!f) return;
+    while (fgets(line, sizeof line, f) && g_nmeta < MAXBODIES) {
+        line[strcspn(line, "\r\n")] = 0;
+        char *a = line, *b = strchr(a, '\t'), *c = b ? strchr(b + 1, '\t') : NULL;
+        if (!b || !c || !strcmp(a, "model")) continue;
+        *b++ = 0; *c++ = 0;
+        char *d = strchr(c, '\t');
+        if (d) *d = 0;
+        snprintf(g_meta[g_nmeta].model, sizeof g_meta[0].model, "%s", a);
+        snprintf(g_meta[g_nmeta].name, sizeof g_meta[0].name, "%s", b);
+        snprintf(g_meta[g_nmeta].cat, sizeof g_meta[0].cat, "%s", c);
+        g_nmeta++;
+    }
+    fclose(f);
+}
+static int meta_of(const char *model) {
+    for (int i = 0; i < g_nmeta; i++) if (!strcmp(g_meta[i].model, model)) return i;
+    return -1;
+}
 static void add_body(const char *file) {           /* "<stem>_w.glb" / "<stem>_m.glb" -> stem, once */
     const size_t n = strlen(file);
     if (n < 7 || n - 6 >= sizeof g_bodies[0] || file[n - 6] != '_' || (file[n - 5] != 'w' && file[n - 5] != 'm') || strcmp(file + n - 4, ".glb")) return;
@@ -109,18 +139,39 @@ void npcbody_rescan(void) {
     DIR *d = opendir(dir);
     if (d) { const struct dirent *e; while ((e = readdir(d))) add_body(e->d_name); closedir(d); }
 #endif
+    /* sorted by name, as listed */
+    for (int i = 1; i < g_nbodies; i++)
+        for (int k = i; k > 0 && strcmp(g_bodies[k - 1], g_bodies[k]) > 0; k--) {
+            char t[48];
+            memcpy(t, g_bodies[k], sizeof t); memcpy(g_bodies[k], g_bodies[k - 1], sizeof t); memcpy(g_bodies[k - 1], t, sizeof t);
+        }
+    read_meta();
+    g_nlive = 0;
+    for (int i = 0; i < NNPCS; i++) {
+        int conv = 0;
+        for (int k = 0; k < g_nbodies && !conv; k++) conv = !strcmp(g_bodies[k], NPCS[i].model);
+        if (!conv) g_live[g_nlive++] = i;
+    }
 }
 
-int npcbody_count(void) { return NNPCS + g_nbodies; }
-const char *npcbody_model(int i) { return i >= 0 && i < NNPCS ? NPCS[i].model : i >= NNPCS && i < NNPCS + g_nbodies ? g_bodies[i - NNPCS] : ""; }
+/* the list: the hub NPCs worn where they are loaded (g_live), then the converted bodies */
+int npcbody_count(void) { return g_nlive + g_nbodies; }
+const char *npcbody_model(int i) { return i >= 0 && i < g_nlive ? NPCS[g_live[i]].model : i >= g_nlive && i < g_nlive + g_nbodies ? g_bodies[i - g_nlive] : ""; }
 const char *npcbody_name(int i) {
-    if (i >= 0 && i < NNPCS) return NPCS[i].name;
+    if (i >= 0 && i < g_nlive) return NPCS[g_live[i]].name;
     const char *m = npcbody_model(i);
     for (size_t k = 0; k < sizeof BODY_NAMES / sizeof BODY_NAMES[0]; k++) if (!strcmp(m, BODY_NAMES[k].model)) return BODY_NAMES[k].name;
-    return m;
+    for (int k = 0; k < NNPCS; k++) if (!strcmp(m, NPCS[k].model)) return NPCS[k].name;   /* a hub NPC, converted */
+    const int t = meta_of(m);
+    return t >= 0 && g_meta[t].name[0] ? g_meta[t].name : m;
 }
-const char *npcbody_area(int i) { return i >= 0 && i < NNPCS ? NPCS[i].area : ""; }
-const char *npcbody_kind(int i) { return i >= 0 && i < NNPCS ? "Clad 6 NPC" : i < NNPCS + g_nbodies ? "Enemy" : ""; }
+const char *npcbody_area(int i) { return i >= 0 && i < g_nlive ? NPCS[g_live[i]].area : ""; }
+const char *npcbody_kind(int i) {
+    if (i >= 0 && i < g_nlive) return "Clad 6 NPC";
+    if (i < g_nlive || i >= g_nlive + g_nbodies) return "";
+    const int t = meta_of(g_bodies[i - g_nlive]);
+    return t >= 0 && g_meta[t].cat[0] ? g_meta[t].cat : "Enemy";
+}
 int npcbody_current(void) {
     for (int i = 0; i < npcbody_count(); i++) if (g_want[0] && !strcmp(g_want, npcbody_model(i))) return i;
     return -1;

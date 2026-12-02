@@ -83,6 +83,95 @@ MGOB = {'names': SHARK['names'][:22], 'map': {e: v for e, v in SHARK['map'].item
 SAME_MOVES = {0: 1, 2: 1, 11: 10, 18: 17, 23: 22, 27: 1}
 SAME = {'names': [f'node{i}' for i in range(28)], 'same': True,
         'map': {e: (SAME_MOVES.get(e, e), f'at:{e}') for e in range(28)}, 'bones': {}}
+# ---- maps made from the game's own joint names (the model's .una, unpacked from the disc next to it)
+def una_names(path):
+    """{node index: name} from a .una (NUNN: {node, name} pairs; its .ptr lists the name pointers)."""
+    d = open(path, 'rb').read()
+    p = open(path + '.ptr', 'rb').read() if os.path.exists(path + '.ptr') else b''
+    out = {}
+    for (q,) in struct.iter_unpack('<I', p):
+        if q < 4 or q + 4 > len(d): continue
+        v = struct.unpack_from('<I', d, q)[0]
+        if v >= len(d): continue
+        nm = d[v:d.find(b'\0', v)]
+        if nm and all(32 <= c < 127 for c in nm): out[struct.unpack_from('<I', d, q - 4)[0]] = nm.decode()
+    return out
+
+PLAYER_NAMES = ['navel', 'pelvis', 'l_thigh', 'l_calf', 'l_foot', 'r_thigh', 'r_calf', 'r_foot', 'spine', 'spine1',
+                'neck_root', 'neck', 'head', 'l_clavicle', 'l_upperarm', 'l_forearm', 'l_hand', 'l_weapon',
+                'r_clavicle', 'r_upperarm', 'r_forearm', 'r_hand', 'r_weapon', 'l_breast', 'r_breast', 'belly']   # joints 1..26
+
+def auto_spec(names, parents):
+    """A joint map from the joint names: (spec, kind) -- kind 'same' (the player's skeleton: NPCs, human
+    enemies) or 'biped' (the enemies' Pelvis / Waist / Chest / Neck / Head / L_Clavicle .. R_Foot) -- or
+    (None, why). Joints with other names (tails, fingers, weapons) move with their nearest mapped parent."""
+    n = len(parents)
+    low = [names.get(i, '').lower() for i in range(n)]
+    def alias_rest(m):
+        alias = {}
+        for e in range(n):
+            if e in m: continue
+            a = parents[e]
+            while a >= 0 and a not in m: a = parents[a]
+            if a < 0: m[e] = (1, 'keep')
+            else: alias[e] = a
+        return alias
+    if n >= 27 and low[1:27] == PLAYER_NAMES:
+        m = {e: (SAME_MOVES.get(e, e), f'at:{e}') for e in range(28) if e < n}
+        return {'names': [names.get(i, f'node{i}') for i in range(n)], 'same': True, 'map': m, 'bones': {},
+                'alias': alias_rest(m)}, 'same'
+    idx = {}
+    for i, nm in enumerate(low):
+        idx.setdefault(nm, i)
+    for a_, b_ in (('neck', 'neck01'), ('neck', 'neck1'), ('waist', 'spine'), ('chest', 'spine1')):
+        if a_ not in idx and b_ in idx: idx[a_] = idx[b_]   # other spellings
+    J = lambda k: idx.get(k)
+    need = ['l_thigh', 'l_calf', 'r_thigh', 'r_calf', 'l_upperarm', 'l_forearm', 'r_upperarm', 'r_forearm', 'head']
+    miss = [k for k in need if J(k) is None]
+    if miss: return None, 'no ' + ', '.join(miss)
+    m, bones = {0: (1, 'keep')}, {}
+    if J('pelvis') is not None: m[J('pelvis')] = (1, 'keep')
+    spine = [J(k) for k in ('waist', 'chest') if J(k) is not None]
+    top = J('neck') if J('neck') is not None else J('head')
+    if len(spine) == 2:
+        m[spine[0]] = (9, 'turn:spine'); bones['spine'] = (spine[0], spine[1])
+        m[spine[1]] = (10, 'turn:spine1'); bones['spine1'] = (spine[1], top)
+    elif spine:
+        m[spine[0]] = (10, 'turn:spine1'); bones['spine1'] = (spine[0], top)
+    if J('neck') is not None:
+        m[J('neck')] = (12, 'turn:neck'); bones['neck'] = (J('neck'), J('head'))
+    m[J('head')] = (13, 'keep')
+    if J('jaw') is not None: m[J('jaw')] = (13, 'keep')
+    for side, (clav, up, fore, hand, th, ca, ft) in (('l', (14, 15, 16, 17, 3, 4, 5)), ('r', (19, 20, 21, 22, 6, 7, 8))):
+        c, u, f, h = J(side + '_clavicle'), J(side + '_upperarm'), J(side + '_forearm'), J(side + '_hand')
+        if c is not None: m[c] = (clav, side + '_clav'); bones[side + '_clav'] = (c, u)
+        m[u] = (up, side + '_upper'); bones[side + '_upper'] = (u, f)
+        end = h
+        if end is None:                                   # no hand: the forearm's first child, else itself
+            kids = [k for k in range(n) if parents[k] == f]
+            end = kids[0] if kids else None
+        if end is not None:
+            m[f] = (fore, side + '_fore'); bones[side + '_fore'] = (f, end)
+            if h is not None: m[h] = (hand, f'as:{f}')
+        else:
+            m[f] = (fore, f'turn:{side}_upper')
+        t, cv, fo = J(side + '_thigh'), J(side + '_calf'), J(side + '_foot')
+        m[t] = (th, side + '_thigh'); bones[side + '_thigh'] = (t, cv)
+        if fo is not None:
+            m[cv] = (ca, side + '_calf'); bones[side + '_calf'] = (cv, fo)
+            m[fo] = (ft, 'foot')
+        else:
+            m[cv] = (ca, 'keep')
+    return {'names': [names.get(i, f'node{i}') for i in range(n)], 'map': m, 'bones': bones,
+            'alias': alias_rest(m)}, 'biped'
+
+def glb_parents(j):
+    joints = j['skins'][0]['joints']
+    par = {}
+    for i, nd in enumerate(j['nodes']):
+        for c in nd.get('children', []): par[c] = i
+    return [joints.index(par[n]) if par.get(n) in joints else -1 for n in joints]
+
 MAPS = {'en_xxx_1uevi': SHARK, 'en_xxx_2upal': SHARK, 'en_xxx_1pgob': PGOB, 'en_xxx_1nsha': SHARK,
         'en_xxx_4mudel': SHARK, 'en_xxx_1mgob': MGOB, 'en_xxx_067_mn': SAME}
 
@@ -272,8 +361,11 @@ def convert(enemy_path, player_path, spec, out_path, uvr_png, girth_pow, scale, 
     _, S = joint_positions(ej)
     pjoints, P = joint_positions(pj)
     if spec.get('same'): scale *= P[13][1] / S[13][1]      # the player's skeleton: fitted to its height
+    alias = spec.get('alias', {})                          # joints that move with another (tails, fingers)
     nE = len(ej['skins'][0]['joints'])
     if nE != len(spec['names']): sys.exit(f'{enemy_path}: {nE} joints, the map has {len(spec["names"])}')
+    for e in range(nE):
+        if e not in spec['map'] and e not in spec.get('alias', {}): sys.exit(f'{enemy_path}: joint {e} ({spec["names"][e]}) has no place in the map')
     groundE = min(0.0, min(p[1] for p in S))     # the ground: y 0 (or a joint below it)
     # each enemy joint: rotation, scale along the bone (axis in player space), girth
     xf = {}
@@ -305,7 +397,9 @@ def convert(enemy_path, player_path, spec, out_path, uvr_png, girth_pow, scale, 
         for c in nd.get('children', []): epar[c] = i
     ejoints = ej['skins'][0]['joints']
     def eparent(e):
-        n = epar.get(ejoints[e]); return ejoints.index(n) if n in ejoints else -1
+        n = epar.get(ejoints[e]); pe = ejoints.index(n) if n in ejoints else -1
+        while pe in alias: pe = alias[pe]                  # a joint that moves with another: that one
+        return pe
     def place(e, v):
         R, axis, k, g, p, _ = xf[e]
         d = mat3v(R, sub(v, S[e]))
@@ -333,7 +427,7 @@ def convert(enemy_path, player_path, spec, out_path, uvr_png, girth_pow, scale, 
         for pr in mesh['primitives']:
             if 'JOINTS_0' in pr['attributes']:
                 for jn, wt in zip(accessor(ej, eb, pr['attributes']['JOINTS_0']), accessor(ej, eb, pr['attributes']['WEIGHTS_0'])):
-                    used.update(j for j, w in zip(jn, wt) if w > 0)
+                    used.update(spec.get('alias', {}).get(j, j) for j, w in zip(jn, wt) if w > 0)
     W = Writer()
     out = {'asset': {'version': '2.0', 'generator': 'PSP2i body_convert.py'}, 'scene': 0}
     nodes = [dict(n) for n in pj['nodes'][:len(pjoints)]]   # the player's skeleton, as extracted (node0..)
@@ -352,6 +446,7 @@ def convert(enemy_path, player_path, spec, out_path, uvr_png, girth_pow, scale, 
                 uv = [(ox + u * sx, oy + v * sy) for u, v in uv]
             if 'JOINTS_0' in at:
                 jn = accessor(ej, eb, at['JOINTS_0']); wt = accessor(ej, eb, at['WEIGHTS_0'])
+                if alias: jn = [tuple(alias.get(x, x) for x in v) for v in jn]
             else:
                 c = mulv([sum(v[k] for v in pos) for k in range(3)], 1 / max(len(pos), 1))
                 near = min(used or xf, key=lambda e: length(sub(S[e], c)))
@@ -423,15 +518,24 @@ def main():
     ap.add_argument('--arm-length', choices=('player', 'own'), default='player',
                     help='the arms fitted to the player\'s length, or the enemy\'s own (player)')
     ap.add_argument('--exact', action='store_true',
-                    help='the enemy\'s exact size: --chest 1 --scale 1 --girth 0 --forearm 1 --arm-length own, arms held out 10 degrees unless --arm-spread says')
+                    help='the enemy\'s own shape: --chest 1 --forearm 1 --arm-length own (its size unless --scale says), arms held out 10 degrees unless --arm-spread says')
     ap.add_argument('--girth', type=float, default=0.0, help='how girth follows a bone\'s length change (0 none: the enemy\'s own thickness, 1 the same; 0)')
+    ap.add_argument('--una', help="the model's joint names (.una from tools/fpb_unpack.py); default: Data/unpacked/<name>.una "
+                    "next to the model's Data folder. Used when the model has no hand-made map (or with --auto)")
+    ap.add_argument('--auto', action='store_true', help='map by the joint names even when a hand-made map exists')
     a = ap.parse_args()
     if a.exact:
-        a.chest, a.scale, a.girth, a.forearm, a.arm_length = 1.0, 1.0, 0.0, 1.0, 'own'
+        a.chest, a.forearm, a.arm_length = 1.0, 1.0, 'own'          # (--scale / --girth given: kept)
         if a.arm_spread == ap.get_default('arm_spread'): a.arm_spread = 10.0
     stem = os.path.splitext(os.path.basename(a.enemy))[0]
-    spec = MAPS.get(stem)
-    if not spec: sys.exit(f'{stem}: no joint map for this model yet (known: {", ".join(sorted(MAPS))})')
+    spec = None if a.auto else MAPS.get(stem)
+    if not spec:
+        una = a.una or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(a.enemy))), 'unpacked', stem + '.una')
+        if not os.path.exists(una): sys.exit(f'{stem}: no joint map and no {una} (tools/fpb_unpack.py writes it)')
+        ej, _ = glb_read(a.enemy)
+        spec, kind = auto_spec(una_names(una), glb_parents(ej))
+        if not spec: sys.exit(f'{stem}: not built like a person ({kind})')
+        print(f'{stem}: mapped by joint names ({kind})')
     os.makedirs(a.out, exist_ok=True)
     tex, uvmap = None, None
     if not a.texture:                  # the texture saved in the model (EXTRACT MODELS), if any

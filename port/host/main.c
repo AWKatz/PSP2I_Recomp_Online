@@ -27,6 +27,8 @@
  *   --eboot     the decrypted EBOOT.BIN; default: EBOOT.BIN next to the
  *               executable, else the disc's PSP_GAME/SYSDIR/EBOOT.BIN
  *   --headless  no window
+ *   --convert-models DIR  convert the models unpacked from the disc into DIR (tools/fpb_unpack.py)
+ *               to Data/<group>/*.glb next to the executable, then exit (--force: replace existing)
  *   --seconds   stop after N seconds of game time and print the report
  *   --capture-every / --capture-dir  dump the framebuffer as PPM every N vblanks
  *   --fps 30|60|120  initial frame rate through the game's own frame-rate API
@@ -2731,6 +2733,8 @@ int main(int argc, char **argv) {
     const char *renderer = NULL;            /* --renderer; else psp2i_display.ini */
     int res_arg = -1;                       /* --resolution; else psp2i_display.ini */
     int oracle_all = 0;
+    const char *convert_dir = NULL;   /* --convert-models DIR (--force: write over existing GLBs) */
+    int convert_force = 0;
     int want_sdl = -1;                     /* -1: default (with a window) */
     int want_audio = -1;
     int fps = 30, fps_arg = 0;
@@ -2851,8 +2855,14 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--seconds") && i + 1 < argc)       g_seconds = atof(argv[++i]);
         else if (!strcmp(argv[i], "--capture-every") && i + 1 < argc) g_capture_every = (uint32_t)atoi(argv[++i]);
         else if (!strcmp(argv[i], "--capture-dir") && i + 1 < argc)   snprintf(g_capture_dir, sizeof g_capture_dir, "%s", argv[++i]);
+        else if (!strcmp(argv[i], "--convert-models") && i + 1 < argc) convert_dir = argv[++i];
+        else if (!strcmp(argv[i], "--force"))                         convert_force = 1;
         else { fprintf(stderr, "usage: %s [--root DIR] [--iso FILE | --extracted] [--eboot FILE] [--headless] [--seconds N] "
                                "[--capture-every N] [--capture-dir DIR]\n", argv[0]); return 2; }
+    }
+    if (convert_dir) {   /* CONVERT MODELS: unpacked model files to Data/<group>/*.glb, then out (no game) */
+        if (psp_mem_init() != 0) { fprintf(stderr, "psp2i: psp_mem_init failed\n"); return 1; }
+        return modelx_convert_dir(convert_dir, dir, convert_force) >= 0 ? 0 : 1;
     }
 #ifdef PSP2I_PROD
     if (prod_check(dir, root, sizeof root, eboot, sizeof eboot, iso, sizeof iso) != 0) return 1;

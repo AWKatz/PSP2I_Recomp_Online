@@ -9,7 +9,8 @@ void npcbody_init(const char *base_dir);
 void npcbody_set(const char *model);
 /* The wearable bodies (the F2 menu's CHARACTER tab): the hub NPCs, then the converted bodies in
  * <base>/Data/body (tools/body_convert.py; worn anywhere). Name ("Naia", "Evil Shark"), the
- * area an NPC is loaded in ("Clad 6"; "" for a converted body), what it is ("Clad 6 NPC", "Enemy"),
+ * area an NPC is loaded in ("Clad 6"; "" for a converted body), what it is ("Clad 6 NPC"; a converted
+ * body's category from Data/body/bodies.tsv: "NPC", "Human", "Creature", "Beast", "Large"; else "Enemy"),
  * model name; the one chosen, or -1. The choice is kept across restarts. npcbody_rescan: Data/body
  * read again (the menu opening). */
 int npcbody_count(void);

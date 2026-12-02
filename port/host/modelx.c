@@ -274,6 +274,69 @@ static uint8_t *decode_uvr(uint32_t a, int *pw, int *ph) {
     return rgba;
 }
 
+/* A GIM image ("MIG.00.1PSP": the PSP SDK's format; some models' textures) at `a` as RGBA
+ * (malloc'd), or NULL. Blocks {type u16, ?, length (with its children), children's offset, data
+ * offset}: 2 file and 3 picture hold the others; 4 the image, 5 its palette. An image's header:
+ * +4 format (0 RGB565, 1 RGBA5551, 2 RGBA4444, 3 RGBA8888, 4 / 5 4- / 8-bit indices), +6 order
+ * (1: swizzled in 16-byte x 8-row blocks), +8 width, +0xA height, +0x1C its pixels' offset. */
+static int gim_image(uint32_t img, int *fmt, int *swz, int *w, int *h, uint32_t *px) {
+    *fmt = psp_read16(img + 4); *swz = psp_read16(img + 6);
+    *w = psp_read16(img + 8); *h = psp_read16(img + 10);
+    *px = img + psp_read32(img + 0x1C);
+    return *w > 0 && *h > 0 && *w <= 1024 && *h <= 1024 && *fmt <= 5;
+}
+static uint8_t *decode_gim(uint32_t a, int *pw, int *ph) {
+    if (psp_read32(a) != 0x2E47494Du) return NULL;                    /* "MIG." */
+    uint32_t img = 0, pal = 0, end = a + 0x10, o = a + 0x10;
+    for (int guard = 0; guard < 64; guard++) {
+        const uint32_t type = psp_read16(o), len = psp_read32(o + 4), kids = psp_read32(o + 8), data = psp_read32(o + 12);
+        if (!len || !psp_mem_ptr(o, 16)) break;
+        if (type == 2 || type == 3) { if (o + len > end) end = o + len; o += kids; continue; }
+        if (type == 4 && !img) img = o + data;
+        else if (type == 5 && !pal) pal = o + data;
+        o += len;
+        if (o >= end) break;
+    }
+    int fmt, swz, w, h;
+    uint32_t px;
+    if (!img || !gim_image(img, &fmt, &swz, &w, &h, &px)) return NULL;
+    const int bpp = fmt == 3 ? 32 : fmt <= 2 ? 16 : fmt == 4 ? 4 : 8;
+    uint8_t cols[256][4];
+    if (bpp <= 8) {                                   /* the palette: a 16- or 32-bit image */
+        int pf, ps, pw_, ph_;
+        uint32_t pp;
+        if (!pal || !gim_image(pal, &pf, &ps, &pw_, &ph_, &pp) || pf > 3) return NULL;
+        const int n = bpp == 4 ? 16 : 256;
+        for (int i = 0; i < n; i++) {
+            if (i >= pw_ * ph_) { memset(cols[i], 0, 4); continue; }
+            if (pf == 3) for (int c = 0; c < 4; c++) cols[i][c] = psp_read8(pp + (uint32_t)(i * 4 + c));
+            else colour16(psp_read16(pp + (uint32_t)i * 2), pf, cols[i]);
+        }
+    }
+    const int rowb = ((w * bpp / 8) + 15) & ~15, hh = swz ? (h + 7) & ~7 : h;
+    const uint8_t *src = (const uint8_t *)psp_mem_ptr(px, (uint32_t)(rowb * hh));
+    if (!src) return NULL;
+    uint8_t *lin = (uint8_t *)malloc((size_t)rowb * hh), *rgba = (uint8_t *)malloc((size_t)w * h * 4);
+    if (!lin || !rgba) { free(lin); free(rgba); return NULL; }
+    if (swz)
+        for (int by = 0, i = 0; by < hh / 8; by++)
+            for (int bx = 0; bx < rowb / 16; bx++)
+                for (int r = 0; r < 8; r++, i += 16) memcpy(lin + (size_t)(by * 8 + r) * rowb + bx * 16, src + i, 16);
+    else memcpy(lin, src, (size_t)rowb * hh);
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++) {
+            uint8_t *q = rgba + ((size_t)y * w + x) * 4;
+            const uint8_t *row = lin + (size_t)y * rowb;
+            if (bpp == 4) memcpy(q, cols[(row[x / 2] >> (4 * (x & 1))) & 15], 4);
+            else if (bpp == 8) memcpy(q, cols[row[x]], 4);
+            else if (bpp == 16) colour16((uint16_t)(row[2 * x] | row[2 * x + 1] << 8), fmt, q);
+            else memcpy(q, row + 4 * x, 4);
+        }
+    free(lin);
+    *pw = w; *ph = h;
+    return rgba;
+}
+
 /* ---- the texture registry ----------------------------------------------------
  * Textures do not come through the package loader: the game's texture
  * registry keeps, per texture, its name (32 bytes) followed by a pointer to
@@ -668,7 +731,7 @@ static int export_model(const rec *r, uint32_t obj, const char *path) {
                     tex_image[ti] = -1;
                     const uint32_t td = texture_data(tnames[ti]);
                     int w, h;
-                    uint8_t *rgba = td ? decode_uvr(td, &w, &h) : NULL;
+                    uint8_t *rgba = !td ? NULL : psp_read32(td) == 0x2E47494Du ? decode_gim(td, &w, &h) : decode_uvr(td, &w, &h);
                     if (rgba) {
                         buf png = { 0 };
                         png_rgba(&png, rgba, w, h);
@@ -2150,4 +2213,190 @@ uint32_t modelx_build_body(const char *path, uint32_t tmpl, const uint64_t *mask
     if (moved) *moved = g_last_moved;
     if (tris) *tris = g_part_tris;
     return o;
+}
+
+/* ---- CONVERT MODELS: unpacked files -> GLB (psp2i --convert-models DIR) ---------------------
+ *
+ * tools/fpb_unpack.py writes the game's files as they are in its packages: a model (.unj), its
+ * texture list (.unt), textures (.uvr), each with <name>.ptr, the offsets of the pointers in it
+ * (stored as offsets from the file's start; the game adds the file's address when it loads one).
+ * Here each model is loaded the same way into host memory, with its texture list and textures,
+ * recorded as the package hook records loaded files, and written by export_model as EXTRACT
+ * MODELS writes a loaded one. Its memory is given back after each model. */
+
+static uint8_t *read_whole(const char *path, size_t *n) {
+    FILE *f = fopen(path, "rb");
+    if (!f) return NULL;
+    fseek(f, 0, SEEK_END);
+    const long sz = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    uint8_t *p = sz > 0 ? (uint8_t *)malloc((size_t)sz) : NULL;
+    if (p && fread(p, 1, (size_t)sz, f) != (size_t)sz) { free(p); p = NULL; }
+    fclose(f);
+    if (p) *n = (size_t)sz;
+    return p;
+}
+
+/* <dir>/<name> in host memory, its pointers made addresses: the address, 0 if missing. */
+static uint32_t load_unpacked(const char *dir, const char *name, uint32_t *size) {
+    char path[900];
+    snprintf(path, sizeof path, "%s/%s", dir, name);
+    size_t n = 0;
+    uint8_t *data = read_whole(path, &n);
+    if (!data || n > 0x800000u) { free(data); return 0; }
+    const uint32_t a = pool_alloc((uint32_t)n + 16);
+    uint8_t *dst = a ? (uint8_t *)psp_mem_ptr(a, (uint32_t)n) : NULL;
+    if (!dst) { free(data); return 0; }
+    memcpy(dst, data, n);
+    free(data);
+    snprintf(path, sizeof path, "%s/%s.ptr", dir, name);
+    size_t pn = 0;
+    uint8_t *ptrs = read_whole(path, &pn);
+    for (size_t k = 0; ptrs && k + 4 <= pn; k += 4) {
+        uint32_t off;
+        memcpy(&off, ptrs + k, 4);
+        if (off + 4 <= n) psp_write32(a + off, psp_read32(a + off) + a);
+    }
+    free(ptrs);
+    if (size) *size = (uint32_t)n;
+    return a;
+}
+
+/* A file recorded as the package hook records it: a resource {?, tag, ?, data, object}. */
+static const rec *record_unpacked(const char *name, uint32_t tag, uint32_t data, uint32_t obj) {
+    const uint32_t res = pool_alloc(0x20);
+    if (!res) return NULL;
+    psp_write32(res + 4, tag);
+    psp_write32(res + 0x0C, data);
+    psp_write32(res + 0x10, obj);
+    if (g_nrec == g_caprec) {
+        const int cap = g_caprec ? g_caprec * 2 : 4096;
+        rec *p = (rec *)realloc(g_rec, (size_t)cap * sizeof *p);
+        if (!p) return NULL;
+        g_rec = p; g_caprec = cap;
+    }
+    rec *r = &g_rec[g_nrec++];
+    r->res = res; r->tag = tag; r->pkg = 1;
+    snprintf(r->name, sizeof r->name, "%s", name);
+    return r;
+}
+
+static int convert_one(const char *src, const char *file, const char *out_dir, int force) {
+    char stem[48], path[900];
+    snprintf(stem, sizeof stem, "%s", file);
+    char *dot = strrchr(stem, '.');
+    if (dot) *dot = 0;
+    const char *grp = group_of(stem);
+    snprintf(path, sizeof path, "%s/%s", out_dir, grp);
+    mkdir_one(path);
+    snprintf(path, sizeof path, "%s/%s/%s.glb", out_dir, grp, stem);
+    if (!force && file_exists(path)) return 2;
+    const uint32_t mark = g_pool;
+    const int nrec = g_nrec;
+    texent *tex = g_tex;
+    const int ntex = g_ntex;
+    int rc = -1;
+    const uint32_t unj = load_unpacked(src, file, NULL);
+    if (unj && psp_read32(unj) == 0x424F554Eu) {                          /* "NUOB" */
+        const uint32_t obj = unj + psp_read32(unj + 8);
+        char name[48];
+        snprintf(name, sizeof name, "%s.unt", stem);
+        uint32_t unt = load_unpacked(src, name, NULL);
+        if (!unt) {                     /* only colour variants (<stem>_aka.unt ...): the first by name */
+            char best[64] = "";
+#ifdef _WIN32
+            char pat[900];
+            snprintf(pat, sizeof pat, "%s/%s_*.unt", src, stem);
+            WIN32_FIND_DATAA fd;
+            HANDLE h = FindFirstFileA(pat, &fd);
+            if (h != INVALID_HANDLE_VALUE) {
+                do if (!best[0] || strcmp(fd.cFileName, best) < 0) snprintf(best, sizeof best, "%s", fd.cFileName);
+                while (FindNextFileA(h, &fd));
+                FindClose(h);
+            }
+#else
+            DIR *d = opendir(src);
+            const size_t sl = strlen(stem);
+            for (struct dirent *e; d && (e = readdir(d)) != NULL;) {
+                const size_t l = strlen(e->d_name);
+                if (l > sl + 5 && !strncmp(e->d_name, stem, sl) && e->d_name[sl] == '_' && !strcmp(e->d_name + l - 4, ".unt") &&
+                    (!best[0] || strcmp(e->d_name, best) < 0) && l < sizeof best) snprintf(best, sizeof best, "%s", e->d_name);
+            }
+            if (d) closedir(d);
+#endif
+            if (best[0]) { snprintf(name, sizeof name, "%s", best); unt = load_unpacked(src, name, NULL); }
+        }
+        const rec *r = record_unpacked(file, TAG_UNJ, unj, obj);
+        if (unt) record_unpacked(name, TAG_UNT, unt, 0);
+        /* its textures: <stem>.uvr for each name in the list (it names them .gim), else that .gim */
+        static char names[MAXTEX][48];
+        const int nt = unt ? texture_names(unt, names, MAXTEX) : 0;
+        texent *own = nt ? (texent *)calloc((size_t)nt, sizeof *own) : NULL;
+        int no = 0;
+        for (int i = 0; i < nt && own; i++) {
+            char t[64];
+            snprintf(t, sizeof t, "%s", names[i]);
+            char *d = strrchr(t, '.');
+            if (d) strcpy(d, ".uvr"); else strcat(t, ".uvr");
+            uint32_t a = load_unpacked(src, t, NULL);
+            if (!a) a = load_unpacked(src, names[i], NULL);                  /* a GIM image, under its own name */
+            if (!a) { fprintf(stderr, "models: %s: texture %s not unpacked\n", file, names[i]); continue; }
+            snprintf(own[no].name, sizeof own[no].name, "%s", names[i]);
+            own[no].data = a; own[no].at = 0;
+            no++;
+        }
+        if (no) qsort(own, (size_t)no, sizeof *own, texent_cmp);
+        g_tex = own; g_ntex = no;
+        rc = r ? export_model(r, obj, path) : -1;
+        free(own);
+    } else
+        fprintf(stderr, "models: %s: not a model (NUOB)\n", file);
+    g_tex = tex; g_ntex = ntex;
+    g_nrec = nrec;
+    g_pool = mark;
+    return rc;
+}
+
+int modelx_convert_dir(const char *src, const char *base_dir, int force) {
+    char out[760];
+    snprintf(out, sizeof out, "%s/Data", base_dir);
+    mkdir_one(out);
+    int written = 0, kept = 0, failed = 0;
+    char (*list)[64] = NULL;
+    int n = 0, cap = 0;
+#ifdef _WIN32
+    char pat[800];
+    snprintf(pat, sizeof pat, "%s/*.unj", src);
+    WIN32_FIND_DATAA fd;
+    HANDLE h = FindFirstFileA(pat, &fd);
+    if (h != INVALID_HANDLE_VALUE) {
+        do {
+            if (n == cap) { cap = cap ? cap * 2 : 256; void *q = realloc(list, sizeof *list * (size_t)cap); if (!q) break; list = (char (*)[64])q; }
+            snprintf(list[n++], 64, "%s", fd.cFileName);
+        } while (FindNextFileA(h, &fd));
+        FindClose(h);
+    }
+#else
+    DIR *d = opendir(src);
+    if (d) {
+        struct dirent *e;
+        while ((e = readdir(d)) != NULL) {
+            const size_t l = strlen(e->d_name);
+            if (l < 5 || l >= 48 || strcmp(e->d_name + l - 4, ".unj")) continue;
+            if (n == cap) { cap = cap ? cap * 2 : 256; void *q = realloc(list, sizeof *list * (size_t)cap); if (!q) break; list = (char (*)[64])q; }
+            snprintf(list[n++], 64, "%s", e->d_name);
+        }
+        closedir(d);
+    }
+#endif
+    if (!n) { fprintf(stderr, "models: no .unj files in %s (tools/fpb_unpack.py writes them)\n", src); free(list); return 0; }
+    for (int i = 0; i < n; i++) {
+        const int rc = convert_one(src, list[i], out, force);
+        if (rc == 1) written++;
+        else if (rc == 2) kept++;
+        else { failed++; if (rc == 0) fprintf(stderr, "models: %s: no geometry read\n", list[i]); }
+    }
+    free(list);
+    fprintf(stderr, "models: %d models in %s: %d written, %d already there, %d failed -> %s\n", n, src, written, kept, failed, out);
+    return written;
 }

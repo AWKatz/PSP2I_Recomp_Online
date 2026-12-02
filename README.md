@@ -18,7 +18,7 @@ Online features:
 - **Party finder**: pick a party being hosted on the server, or start your own, from the Matching Counter.
 - **Lobby warps**: the party leader takes the whole party to any of ten rooms of the Multi Mode lobby (Bridge, Cafe, Battle Shop, Style Shop, Little Wing and more).
 - **Weapons in the lobby**: draw your weapons in the lobby to show off your gear, models/animations and all, or keep the original game's look. In Multi Mode it's the party leader's choice for the party; in Internet Multi Mode each player's own choice to toggle.
-- **Character looks**: wear the look of any of the game's 87 partner characters (Emilia, Ethan, Nagisa and the other story characters, and the GH-series presets), and switch back to your own at any time. Or wear a hub NPC's body: 17 of Clad 6's NPCs, from Naia and Curtz to the shop staff, or an enemy's: the Evil Shark, Pal Shark and Vahra, anywhere, missions included (Windows and macOS).
+- **Character looks**: wear the look of any of the game's 87 partner characters (Emilia, Ethan, Nagisa and the other story characters, and the GH-series presets), and switch back to your own at any time. Or wear one of **202 bodies** made from the game's own models: 71 NPCs, 28 human enemies, 44 creatures, 31 beasts and 28 large enemies and bosses, anywhere, missions included, chosen by category in the F2 menu (Windows and macOS).
 - **Enemy health bar**: the targeted enemy's HP as a bar under its name card, green to yellow to red, an option in the Party tab (Windows and macOS).
 - **Player limits as on the original servers**: Internet Multi Mode lobby rooms hold 12 players and Multi Mode parties hold 4, 1:1 with the original game servers. The server runs several lobby rooms side by side to reach its total.
 - **Your own server**: stands in for the original PSN and SEGA services for up to 12 players, with server-side loot, SQLite persistence and a simple web admin panel.
@@ -245,7 +245,7 @@ Config files:
 
 - **SETTINGS:** graphics, sound, controls and the rest (F1, R3 or Guide; MENU on Android).
 - **PARTY:** the party finder, warping the party between the lobby's rooms, lobby weapons, and the enemy health bar (F2, L3; the cyan button on Android).
-- **CHARACTER:** My own character, the 87 partner characters with their race and sex, then the hub NPCs' bodies and the enemies' (Windows and macOS).
+- **CHARACTER:** My own character, the 87 partner characters with their race and sex, then the bodies (NPCs, human enemies, creatures, beasts, large enemies), under a **Show:** row that picks the category (Windows and macOS).
 
 L and R (Q and W on the keyboard) move between the tabs, wrapping round; on a touch screen, tap a tab. The key that opened the menu closes it, as does Cross. Rows that don't apply where you are, such as the rooms outside the Multi Mode lobby, are greyed out, and the selected one says why. On the Party tab the cursor starts where it's most useful: on the rooms in the Multi Mode lobby, on lobby weapons in Internet Multi Mode's lobby, else on the party finder.
 
@@ -254,6 +254,7 @@ L and R (Q and W on the keyboard) move between the tabs, wrapping round; on a to
 | Move | Arrow keys or I / K (hold to repeat) | D-pad or left stick | the touch D-pad or stick, or tap a row |
 | Tab | Q / W (L / R) | L / R | tap the tab |
 | Page (Character tab) | Left / Right | Left / Right | the touch D-pad |
+| Category (Character tab, on Show:) | Left / Right, or X (Circle) for the list | Left / Right, or B / Circle | tap Show:, then a category |
 | Choose | X (Circle) | B / Circle (east) | tap the selected row again |
 | Close | Z (Cross), or the key that opened it | A / Cross (south) | the button that opened it |
 
@@ -266,24 +267,42 @@ While the menu is open the game gets no input.
 - Pick a character of another race and you play as that race's body. Race may also change your stats; switch back if you'd rather not.
 - The partner characters are part of the game's data once it's loaded (the lobby, missions). On the title screen the list is empty and says so.
 
-**NPC bodies** (Windows and macOS). After the partners, the CHARACTER tab lists 17 of Clad 6's NPCs: Naia, Ilias, Pit, Laurette, Vanque, Fit, Grande, Ravence, Curtz, and the weapon, shield, item, type counter, costume, salon, design shop and cafe staff. Pick one and your character is drawn with that NPC's body and textures, moving with your own animations. It shows within half a second, with no area reload.
+**Bodies** (Windows and macOS). After the partners, the CHARACTER tab lists bodies made from the game's own models. Pick one and your character is drawn with that body and its textures, moving with your own animations. It shows within half a second, with no area reload, everywhere, missions included. Only the drawing changes: your character, save and stats stay as they are, and other players still see your own look. The choice is kept across restarts in `npc_body.txt` in the game folder; **My own character**, or picking a partner, takes it off.
 
-- It works where that NPC is loaded: in Clad 6. Elsewhere, missions included, you look like yourself, and back in Clad 6 the NPC's body comes back by itself.
-- Only the drawing changes: your character, save and stats stay as they are. Other players still see your own look.
-- The choice is kept across restarts in `npc_body.txt` in the game folder. **My own character**, or picking a partner, takes it off.
-- Grande is bigger than a player and is shown at your size. Sayo the Mystic (in the salon) is built on a different skeleton and isn't offered yet. The models and names are listed in [docs/npc_bodies.tsv](docs/npc_bodies.tsv).
+The list's top row, **Show:**, picks a category: Circle opens the list of categories with how many bodies each holds, Left / Right steps through them. My own character stays in every category. With all the bodies made (below) there are **202**:
 
-**Enemy bodies** (Windows and macOS). Enemies built like a person can be worn too: they're listed after the NPCs on a red background (the Evil Shark, Pal Shark and Vahra so far). Unlike an NPC's, an enemy body shows everywhere, missions included, at the enemy's own size, moving with your own animations; only you see it. Enemy bodies are made from the game's own models, so they aren't in this repository; make them once:
+| Category | Bodies | For example |
+| --- | --- | --- |
+| NPC | 71 | Naia, Curtz and Clad 6's shop staff, Sayo the Mystic, and the NPCs of the other areas |
+| Human | 28 | the human enemies: Grarl Basta, Rogues Mazzu, Endrum Spada, SEED Guardians, AMF soldiers, Vivienne |
+| Creature | 44 | Booma, Vanda, Zeulmon, Evil Shark, Pal Shark, Gohmon, Zoona |
+| Beast | 31 | four-legged builds, standing up: Shield Rhino, Jishagara, Komainu, Ooze |
+| Large | 28 | big enemies and bosses at your size: Sand Gargoil, Bil De Vear, Dai Gyaos, Death Angel, Olga Flow |
 
-1. In a mission with that enemy, open SETTINGS and choose **EXTRACT MODELS**. The enemy's model lands in `Data/creature/` in the game folder (for example `en_xxx_1uevi.glb`, the Evil Shark).
-2. Convert it onto the player skeleton with [tools/body_convert.py](tools/body_convert.py) (Python 3; Pillow for PNG textures). It takes the texture saved in the model; if EXTRACT MODELS didn't save one, give it with `--texture` (a `.uvr` from the game, or a `.png` of 256 colours or fewer):
+Enemies are listed on a red background. Names are the game's own (from each enemy's data), so a few are its internal names rather than the ones shown in battle; those seen in game are corrected in [port/host/npcbody.c](port/host/npcbody.c). Bodies much bigger or smaller than a player are brought to your size. Four-legged enemies move with your two-legged animations, so they stand upright. Without the bodies made, the list still has 17 of Clad 6's NPCs, drawn from the game's own model where it's loaded (in Clad 6 only; the names are in [docs/npc_bodies.tsv](docs/npc_bodies.tsv)).
+
+**Making the bodies.** They're made from the game's files on your machine, so they aren't in this repository. Once, from the game folder (Python 3 with Pillow):
+
+1. Unpack the character, NPC and enemy files from your disc image into `Data/unpacked` with [tools/fpb_unpack.py](tools/fpb_unpack.py). It reads `PSP_GAME/INSDIR/MEDIA.FPB` inside the `.iso` directly (the packages' encryption and compression included) and needs your decrypted `EBOOT.BIN` next to the `.iso`:
 
    ```
-   python3 tools/body_convert.py Data/creature/en_xxx_2upal.glb --player-dir Data/player --out Data/body --exact
+   python3 tools/fpb_unpack.py --iso game.iso --out Data/unpacked --only en_,np_,pl_
    ```
 
-   `--exact` keeps the enemy's own size and proportions; without it the body is fitted to the player's (narrower torso, shorter arms). `--arm-spread` (degrees) holds the arms out from the body so they clear it.
-3. It appears in the CHARACTER tab the next time the menu opens. The converter knows the Evil Shark and Pal Shark (`en_xxx_1uevi`, `en_xxx_2upal`) and Vahra (`en_xxx_1pgob`); another enemy needs its joint map added.
+2. Convert those models to `Data/<group>/*.glb` with the game itself, which needs no window and doesn't start the game (`psp2i.exe` on Windows; `--force` writes over models already there):
+
+   ```
+   ./psp2i --convert-models Data/unpacked
+   ```
+
+3. Make every body that's built like a person with [tools/body_batch.py](tools/body_batch.py). It reads each model's own joint names, puts it on the player skeleton with [tools/body_convert.py](tools/body_convert.py), writes `Data/body/` and the names and categories in `Data/body/bodies.tsv`:
+
+   ```
+   python3 tools/body_batch.py --game .
+   python3 tools/body_batch.py --game . --sheet     (optional: Data/body/sheets/*.png, every body drawn, to look them over)
+   ```
+
+They appear in the CHARACTER tab the next time the menu opens. One model can still be converted by hand: `python3 tools/body_convert.py Data/creature/en_xxx_2upal.glb --player-dir Data/player --out Data/body --exact` (`--exact` keeps the enemy's own shape, `--arm-spread` holds the arms out, `--scale` resizes it). A model from **EXTRACT MODELS** in SETTINGS works too; it needs the joint names from step 1 (`--una`).
 
 **Enemy health bar.** The Party tab's **Enemy health bars** row (your own setting, kept in `enemy_hp_bars.txt`) shows the targeted enemy's HP as a bar under its name card at the top left: green, yellow below half, red below a quarter. It appears and goes with the card and follows the enemy the targeting is locked onto.
 

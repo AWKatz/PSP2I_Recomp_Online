@@ -1229,7 +1229,20 @@ static uint8_t *find_game(const char *root, size_t *len) {
 }
 
 int main(int argc, char **argv) {
-    (void)argc; (void)argv;
+    {   /* --convert-models DIR [--force]: the models unpacked from the disc (tools/fpb_unpack.py)
+         * to Data/<group>/*.glb in the game folder, then out: no window, no game */
+        const char *conv = NULL;
+        int force = 0;
+        for (int i = 1; i < argc; i++) {
+            if (!strcmp(argv[i], "--convert-models") && i + 1 < argc) conv = argv[++i];
+            else if (!strcmp(argv[i], "--force")) force = 1;
+        }
+        if (conv) {
+            find_base();
+            if (psp_mem_init() != 0) { fprintf(stderr, "psp2i: out of memory\n"); return 1; }
+            return modelx_convert_dir(conv, g_base, force) >= 0 ? 0 : 1;
+        }
+    }
     SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");       /* Back must not quit the game mid-save */
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD)) {
         fprintf(stderr, "psp2i: SDL_Init: %s\n", SDL_GetError());

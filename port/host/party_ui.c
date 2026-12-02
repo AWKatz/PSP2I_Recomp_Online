@@ -14,6 +14,7 @@
 #include <psprecomp/net_proto.h>
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define P_DOWN   0x0040u
@@ -63,6 +64,8 @@ static struct {
     int fresh;                   /* opened since the last update: what is held came from before (the
                                     caller's L / R, F2) and is not a press here */
     int nchars, cur_char;        /* characters: records found, the one worn (-1: your own) */
+    char cat[20];                /* the CHARACTER tab's category shown ("" = All) */
+    int drop, dsel;              /* its dropdown: open, the category under the cursor */
     int hold;                    /* vblanks Up/Down has been held, for auto-repeat */
     psp_net_mmo_party parties[PSP_MMO_PARTY_LIST_MAX];
     int nparties, players;
@@ -136,6 +139,86 @@ static int char_rows(void) { return U.nchars + 1 + npc_rows(); }
 static int npc_row(int row) { return row > U.nchars ? row - U.nchars - 1 : -1; }   /* an NPC's index, else -1 */
 /* the row worn: an NPC's, a partner's, or MY OWN CHARACTER */
 static int worn_row(void) { return npc_worn() >= 0 ? U.nchars + 1 + npc_worn() : U.cur_char + 1; }
+static const char *row_kind(int row) {
+#ifdef PSP2I_NPCBODY
+    if (npc_row(row) >= 0) return npcbody_kind(npc_row(row));
+#endif
+    return "";
+}
+
+/* The CHARACTER tab's categories: All, Characters (yours and the partners), then the bodies' kinds
+ * (NPC, Human, Creature, ...: host/npcbody.c), in this order, then any other. The list shows the
+ * category's rows under a "Show:" row (display row 0) that opens the dropdown. MY OWN CHARACTER is
+ * in every category (taking a body off). */
+#define MAXCAT 16
+static char g_cats[MAXCAT][20];
+static int g_ncat, g_catn[MAXCAT];
+static int *g_vis, g_nvis, g_capvis;           /* the rows shown (full row indices) */
+static int cat_index(void) {
+    for (int i = 0; i < g_ncat; i++) if (!strcmp(g_cats[i], U.cat[0] ? U.cat : "All")) return i;
+    return 0;
+}
+static int in_cat(int row, int c) {
+    if (row == 0 || c == 0) return 1;
+    if (!strcmp(g_cats[c], "Characters")) return npc_row(row) < 0;
+    return npc_row(row) >= 0 && !strcmp(row_kind(row), g_cats[c]);
+}
+static void build_cats(void) {
+    static const char *const ORDER[] = { "Characters", "NPC", "Clad 6 NPC", "Human", "Creature", "Beast", "Large", "Enemy" };
+    const int n = char_rows();
+    g_ncat = 0;
+    snprintf(g_cats[g_ncat++], sizeof g_cats[0], "All");
+    for (size_t o = 0; o < sizeof ORDER / sizeof ORDER[0] && g_ncat < MAXCAT; o++) {
+        int any = !strcmp(ORDER[o], "Characters");
+        for (int r = 1; r < n && !any; r++) any = npc_row(r) >= 0 && !strcmp(row_kind(r), ORDER[o]);
+        if (any) snprintf(g_cats[g_ncat++], sizeof g_cats[0], "%s", ORDER[o]);
+    }
+    for (int r = 1; r < n && g_ncat < MAXCAT; r++) {          /* kinds not in the order above */
+        const char *k = row_kind(r);
+        int known = !k[0];
+        for (int c = 0; c < g_ncat && !known; c++) known = !strcmp(g_cats[c], k);
+        if (!known) snprintf(g_cats[g_ncat++], sizeof g_cats[0], "%s", k);
+    }
+    for (int c = 0; c < g_ncat; c++) {
+        g_catn[c] = 0;
+        for (int r = 1; r < n; r++) g_catn[c] += in_cat(r, c);
+    }
+}
+static void build_vis(void) {
+    const int n = char_rows(), c = cat_index();
+    if (g_capvis < n) {
+        int *p = (int *)realloc(g_vis, sizeof *p * (size_t)(n + 16));
+        if (!p) { g_nvis = 0; return; }
+        g_vis = p; g_capvis = n + 16;
+    }
+    g_nvis = 0;
+    for (int r = 0; r < n; r++) if (in_cat(r, c)) g_vis[g_nvis++] = r;
+}
+static int disp_rows(void) { return 1 + g_nvis; }                 /* the Show: row, then the rows */
+static int disp_full(int d) { return d >= 1 && d <= g_nvis ? g_vis[d - 1] : -1; }
+static int disp_of(int full) {
+    for (int i = 0; i < g_nvis; i++) if (g_vis[i] == full) return i + 1;
+    return 1;
+}
+/* Show: stays at the top; the rows under it scroll: rtop = the first shown (display row 1..) */
+#define LIST_ROWS (CHAR_ROWS - 1)
+static void char_scroll(void) {   /* the chosen row in view, the list's end at the bottom */
+    const int n = disp_rows();
+    if (U.rsel >= n) U.rsel = n - 1;
+    if (U.rsel >= 1 && U.rsel < U.rtop) U.rtop = U.rsel;
+    if (U.rsel >= U.rtop + LIST_ROWS) U.rtop = U.rsel - LIST_ROWS + 1;
+    if (U.rtop > n - LIST_ROWS) U.rtop = n - LIST_ROWS;
+    if (U.rtop < 1) U.rtop = 1;
+}
+static void set_cat(int c) {
+    snprintf(U.cat, sizeof U.cat, "%s", c > 0 && c < g_ncat ? g_cats[c] : "");
+    build_vis();
+    U.rsel = 0; U.rtop = 1;
+    const int w = worn_row();                       /* the look worn, if it is in this category */
+    for (int i = 0; i < g_nvis; i++) if (g_vis[i] == w && w != 0) { U.rsel = i + 1; break; }
+    U.rtop = U.rsel - LIST_ROWS / 2;
+    char_scroll();
+}
 
 static void open_panel(void);
 
@@ -149,10 +232,12 @@ void party_ui_open_tab(int tab) {
 #endif
     U.nchars = charswap_count();
     U.cur_char = U.nchars ? charswap_current() : -1;
-    U.rsel = worn_row();
-    U.rtop = U.rsel - CHAR_ROWS / 2;
-    if (U.rtop > char_rows() - CHAR_ROWS) U.rtop = char_rows() - CHAR_ROWS;
-    if (U.rtop < 0) U.rtop = 0;
+    U.drop = 0;
+    build_cats();
+    build_vis();
+    U.rsel = disp_of(worn_row());
+    U.rtop = U.rsel - LIST_ROWS / 2;
+    char_scroll();
     if (tab == TAB_CHARACTER) { U.state = ST_CHARS; return; }
     U.state = ST_PARTY;
     U.lsel = lobby_internet_lobby() ? L_WEAPONS : in_lobby() ? L_ROOM0 : L_FINDER;
@@ -379,19 +464,28 @@ int party_ui_update(uint32_t held, uint32_t latched, uint32_t *inject) {
         if (pressed & MI_BACK) U.state = ST_HIDDEN;
         else if (pressed & MI_CONFIRM) choose_left(U.lsel, &st, role);
     }
+    else if (!switched && U.state == ST_CHARS && U.drop) {      /* the category dropdown */
+        if (nav & MI_UP) U.dsel = (U.dsel + g_ncat - 1) % g_ncat;
+        if (nav & MI_DOWN) U.dsel = (U.dsel + 1) % g_ncat;
+        if (pressed & MI_BACK) U.drop = 0;
+        else if (pressed & MI_CONFIRM) { set_cat(U.dsel); U.drop = 0; }
+    }
     else if (!switched && U.state == ST_CHARS) {
-        const int n = char_rows();
+        const int n = disp_rows();
         if (nav & MI_UP) U.rsel = (U.rsel + n - 1) % n;
         if (nav & MI_DOWN) U.rsel = (U.rsel + 1) % n;
-        if (pressed & MI_LEFT) U.rsel = U.rsel > CHAR_ROWS ? U.rsel - CHAR_ROWS : 0;          /* a page */
-        if (pressed & MI_RIGHT) U.rsel = U.rsel + CHAR_ROWS < n ? U.rsel + CHAR_ROWS : n - 1;
-        /* the scroll: the chosen row in view, the list's end at the bottom */
-        if (U.rsel < U.rtop) U.rtop = U.rsel;
-        if (U.rsel >= U.rtop + CHAR_ROWS) U.rtop = U.rsel - CHAR_ROWS + 1;
-        if (U.rtop > n - CHAR_ROWS) U.rtop = n - CHAR_ROWS;
-        if (U.rtop < 0) U.rtop = 0;
+        if (U.rsel == 0 && (pressed & (MI_LEFT | MI_RIGHT)))        /* on Show: the category */
+            set_cat((cat_index() + ((pressed & MI_RIGHT) ? 1 : g_ncat - 1)) % g_ncat), U.rsel = 0, U.rtop = 1;
+        else {
+            if (pressed & MI_LEFT) U.rsel = U.rsel > LIST_ROWS + 1 ? U.rsel - LIST_ROWS : 1;          /* a page */
+            if (pressed & MI_RIGHT) U.rsel = U.rsel + LIST_ROWS < n ? U.rsel + LIST_ROWS : n - 1;
+        }
+        char_scroll();
         if (pressed & MI_BACK) U.state = ST_HIDDEN;
-        else if (pressed & MI_CONFIRM) choose_char(U.rsel);
+        else if (pressed & MI_CONFIRM) {
+            if (U.rsel == 0) { U.drop = 1; U.dsel = cat_index(); }
+            else choose_char(disp_full(U.rsel));
+        }
     }
 
     if (!switched && U.state == ST_LIST) {
@@ -449,6 +543,8 @@ static int party_row_y(int y, int i) {   /* the PARTY tab's rows, in groups */
     return y + MENU_ROWS_Y + i * 12 + (i >= L_ROOM0 ? 4 : 0) + (i >= L_WEAPONS ? 4 : 0) + (i >= L_CLOSE ? 4 : 0);
 }
 static int char_row_y(int y, int r) { return y + MENU_ROWS_Y + r * 12; }
+#define DROP_W 170                                          /* the category dropdown, under Show: */
+static int drop_row_y(int y, int c) { return char_row_y(y, 1) + 2 + c * 12; }
 static int list_rows(void) { return nrows() < MAX_ROWS ? nrows() : MAX_ROWS; }
 static void list_geom(int *x, int *y, int *w, int *h) {
     *w = MENU_W; *h = MENU_ROWS_Y + 14 + list_rows() * 12 + 20; *x = (W_ - *w) / 2; *y = (H_ - *h) / 2;
@@ -480,11 +576,17 @@ int party_ui_touch(int tx, int ty) {
             else U.lsel = i;
             break;
         }
+    } else if (U.state == ST_CHARS && U.drop) {
+        for (int c = 0; c < g_ncat; c++)
+            if (on_row(ty, drop_row_y(y, c)) && tx >= x + 12 && tx < x + 12 + DROP_W) { set_cat(c); break; }
+        U.drop = 0;
     } else if (U.state == ST_CHARS) {
-        for (int r = 0; r < CHAR_ROWS && U.rtop + r < char_rows(); r++) {
-            const int i = U.rtop + r;
+        for (int r = 0; r < CHAR_ROWS; r++) {
+            const int i = r == 0 ? 0 : U.rtop + r - 1;
+            if (i >= disp_rows()) break;
             if (!on_row(ty, char_row_y(y, r))) continue;
-            if (U.rsel == i) choose_char(i);
+            if (i == 0) { U.rsel = 0; U.drop = 1; U.dsel = cat_index(); }
+            else if (U.rsel == i) choose_char(disp_full(i));
             else U.rsel = i;
             break;
         }
@@ -545,11 +647,22 @@ int party_ui_draw(menu_image *img, int *bx, int *by, int *bw, int *bh) {
         int x, y, w, h;
         tab_geom(&x, &y, &w, &h);
         menu_panel(img, x, y, w, h);
-        snprintf(line, sizeof line, "%d / %d", U.rsel + 1, char_rows());
+        if (U.rsel > 0) snprintf(line, sizeof line, "%d / %d", U.rsel, g_nvis);
+        else snprintf(line, sizeof line, "%d", g_nvis);
         menu_tabs_draw(img, x, y, w, TAB_CHARACTER, line);
-        const int n = char_rows();
-        for (int r = 0; r < CHAR_ROWS && U.rtop + r < n; r++) {
-            const int i = U.rtop + r, ly = char_row_y(y, r);
+        const int n = disp_rows();
+        for (int r = 0; r < CHAR_ROWS; r++) {
+            const int d = r == 0 ? 0 : U.rtop + r - 1, ly = char_row_y(y, r);
+            if (d >= n) break;
+            if (d == 0) {                                       /* Show: the category */
+                const int c = cat_index();
+                snprintf(line, sizeof line, "Show: %s (%d)  %s", g_cats[c], g_catn[c], U.drop ? "^" : "v");
+                fill(img, x + 6, ly - 2, w - 12, 11, U.rsel == 0 ? MENU_C_BAR : MENU_C_BAR_DIM);
+                menu_text(img, x + 12, ly, line, U.rsel == 0 ? YELLOW : CYAN);
+                menu_text(img, x + w - 12 - menu_text_width("Left / Right: category"), ly, "Left / Right: category", GREY);
+                continue;
+            }
+            const int i = disp_full(d);
             const int worn = i == worn_row(), npc = npc_row(i);
             uint32_t col = WHITE;
             char kind[48] = "";
@@ -562,15 +675,30 @@ int party_ui_draw(menu_image *img, int *bx, int *by, int *bw, int *bh) {
 #endif
             else { snprintf(line, sizeof line, "%s%s", worn ? "* " : "  ", charswap_name(i - 1)); snprintf(kind, sizeof kind, "%s", charswap_kind(i - 1)); }
             (void)npc;
-            if (i == U.rsel) { fill(img, x + 6, ly - 2, w - 12, 11, MENU_C_BAR); col = YELLOW; }
-            else if (!strcmp(kind, "Enemy")) fill(img, x + 6, ly - 2, w - 12, 11, C_ENEMY_ROW);   /* enemies: a red tint */
+            if (d == U.rsel) { fill(img, x + 6, ly - 2, w - 12, 11, MENU_C_BAR); col = YELLOW; }
+            else if (npc >= 0 && strcmp(kind, "NPC") && strcmp(kind, "Clad 6 NPC"))
+                fill(img, x + 6, ly - 2, w - 12, 11, C_ENEMY_ROW);   /* enemies: a red tint */
             menu_text(img, x + 12, ly, line, col);
             if (kind[0]) menu_text(img, x + w - 12 - menu_text_width(kind), ly, kind, GREY);
         }
         if (!U.nchars && !npc_rows()) {
             menu_text(img, x + 12, char_row_y(y, 2), "The partner characters load in the lobby and in missions.", GREY);
         }
-        menu_text(img, x + 10, y + h - 12, "Circle: wear   Cross: close   Left / Right: page   L / R: tab", GREY);
+        if (U.drop) {                                         /* the dropdown, over the list */
+            const int dy = drop_row_y(y, 0) - 3;
+            fill(img, x + 10, dy - 1, DROP_W + 4, g_ncat * 12 + 4, MENU_C_EDGE);
+            fill(img, x + 11, dy, DROP_W + 2, g_ncat * 12 + 2, MENU_C_PANEL);
+            for (int c = 0; c < g_ncat; c++) {
+                const int ly = drop_row_y(y, c);
+                if (c == U.dsel) fill(img, x + 12, ly - 2, DROP_W, 11, MENU_C_BAR);
+                snprintf(line, sizeof line, "%s%s", c == cat_index() ? "* " : "  ", g_cats[c]);
+                menu_text(img, x + 14, ly, line, c == U.dsel ? YELLOW : WHITE);
+                snprintf(line, sizeof line, "%d", g_catn[c]);
+                menu_text(img, x + 12 + DROP_W - 4 - menu_text_width(line), ly, line, GREY);
+            }
+            menu_text(img, x + 10, y + h - 12, "Circle: show   Cross: back   Up / Down: category", GREY);
+        } else
+            menu_text(img, x + 10, y + h - 12, "Circle: wear   Cross: close   Left / Right: page   L / R: tab", GREY);
         *bx = x; *by = y; *bw = w; *bh = h;
         return 1;
     }

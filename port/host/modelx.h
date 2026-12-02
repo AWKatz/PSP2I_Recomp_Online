@@ -7,6 +7,11 @@
  * number written; `summary` gets a short line for the menu. */
 void modelx_init(void);
 int  modelx_extract(const char *base_dir, char *summary, size_t cap);
+/* CONVERT MODELS (psp2i --convert-models DIR): every model unpacked from the disc into DIR
+ * (tools/fpb_unpack.py: .unj, .unt, .uvr and their .ptr pointer lists) to
+ * <base_dir>/Data/<group>/<name>.glb, as EXTRACT MODELS writes them; existing files kept unless
+ * `force`. Needs only guest memory (no game running). Returns the number written. */
+int  modelx_convert_dir(const char *src, const char *base_dir, int force);
 #include <stdint.h>
 /* LOAD MODELS: models in <base_dir>/Data replace the game's as they load
  * (when `load`); textures named after the game's replace those in the
