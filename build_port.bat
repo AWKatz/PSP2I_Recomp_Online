@@ -4,8 +4,8 @@ rem in build\PSP2i_Windows\; put your EBOOT.BIN, game .iso and NPJH50332\ save f
 rem
 rem   build_port.bat           compile (what you want most of the time)
 rem   build_port.bat regen     first build the recompiler and generate build\gen from EBOOT.BIN
-rem                            (needed the first time, and after changing port\hooks.txt,
-rem                            port\fixes.txt or the recompiler)
+rem                            (needed after changing the recompiler; the first build, and a changed
+rem                            port\hooks.txt, fixes.txt or switches.txt, regenerate by themselves)
 rem
 rem Needs Visual Studio (C++ workload, which includes CMake) or CMake on the PATH.
 rem Nothing here copies into build\dist or prod; see build_finalbuild.bat / build_prod.bat.
@@ -39,6 +39,12 @@ set "OPTS=-DENABLE_MMO_NET=ON -DBUILD_DEDICATED_SERVER=ON"
 set "TARGETS=psp2i psp2i_server"
 for %%A in (%*) do if /i "%%~A"=="regen" set "REGEN=1"
 if not defined REGEN if not exist "build\gen\recomp_funcs.c" set "REGEN=1"
+rem The game code is generated again when its inputs changed: a copy of each, as last used, is kept in
+rem build\gen (a hook added to port\hooks.txt does nothing until then; build_macos.sh does the same by date).
+if not defined REGEN for %%F in (hooks fixes switches) do (
+    if not exist "build\gen\%%F.txt.used" (set "REGEN=2") else (fc /b "port\%%F.txt" "build\gen\%%F.txt.used" >nul 2>nul || set "REGEN=2")
+)
+if "%REGEN%"=="2" if exist "build\gen\recomp_funcs.c" echo == port\hooks.txt, fixes.txt or switches.txt changed: generating the game code again ==
 if not defined REGEN goto build
 
 rem ---- the game code, generated from EBOOT.BIN ----
@@ -57,6 +63,7 @@ echo == Generating build\gen from %EBOOT% ==
 if not exist "build\gen" mkdir "build\gen"
 "%RECOMP%" emit "%EBOOT%" build\gen recomp --hooks port\hooks.txt --fixes port\fixes.txt --switches port\switches.txt
 if errorlevel 1 goto failed
+for %%F in (hooks fixes switches) do copy /y "port\%%F.txt" "build\gen\%%F.txt.used" >nul
 
 :build
 echo == Building the game (%OUT%) ==

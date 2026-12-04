@@ -538,14 +538,36 @@ function renderSpawnItems() {
   rows.sort((x, y) => gameOrder(x.code).localeCompare(gameOrder(y.code)));
   const kindOf = (x) => cat === '01' ? `${subName(x.code)} · ${MAKERS[x.code.slice(6, 8)] || ''}` : x.kind || subName(x.code);
   $('spawn-count-n').textContent = `${rows.length} item${rows.length === 1 ? '' : 's'}`;
-  $('spawn-items').replaceChildren(...(rows.length ? rows.map((x) => el('tr', { class: 'pick', onclick: () => {
-      $('spawn-code').value = x.code; $('spawn-msg').textContent = `${x.name} (${kindOf(x)})`; $('spawn-msg').className = 'note'; } },
+  const pick = (x) => pickSpawnItem(x.code, `${x.name} (${kindOf(x)})`);
+  $('spawn-items').replaceChildren(...(rows.length ? rows.map((x) => el('tr', {
+      class: 'pick' + (x.code === $('spawn-code').value.toUpperCase() ? ' picked' : ''), 'data-code': x.code, tabindex: '0',
+      title: `Use ${x.name}: puts ${x.code} in Item code`,
+      onclick: () => pick(x), onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(x); } } },
     el('td', { class: 'thumbcell' }, itemThumb(x.code)), el('td', {}, x.name), el('td', {}, kindOf(x)),
     el('td', {}, itemInfo(x.code) && itemInfo(x.code).rarity ? '★' + itemInfo(x.code).rarity : ''),
     el('td', { title: 'Required level: normal / extended / infinity' }, itemInfo(x.code) ? itemInfo(x.code).lv.filter((v) => v != null).join(' / ') : ''),
     el('td', { class: 'muted' }, x.from || 'Game data'),
-    el('td', { class: 'mono' }, x.code))) : [el('tr', {}, el('td', { colspan: '7', class: 'muted' }, 'No items match.'))]));
+    el('td', {}, el('span', { class: 'mono codechip' }, x.code)),
+    el('td', { class: 'usecell' }, el('button', { type: 'button', class: 'use', tabindex: '-1',
+      onclick: (e) => { e.stopPropagation(); pick(x); } }, 'Use')))) :
+    [el('tr', {}, el('td', { colspan: '8', class: 'muted' }, 'No items match.'))]));
 }
+// A row picked: its code in Item code (which flashes), the row marked, the Drop button next.
+function pickSpawnItem(code, label) {
+  const f = $('spawn-code');
+  f.value = code;
+  f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash');
+  for (const r of $('spawn-items').querySelectorAll('tr.picked')) r.classList.remove('picked');
+  const row = $('spawn-items').querySelector(`tr[data-code="${code}"]`);
+  if (row) row.classList.add('picked');
+  $('spawn-msg').textContent = `Picked ${label}: ${code}. Choose the player and press Drop.`;
+  $('spawn-msg').className = 'note ok';
+}
+$('spawn-code').addEventListener('input', () => {   // typed by hand: the mark follows the code
+  for (const r of $('spawn-items').querySelectorAll('tr.picked')) r.classList.remove('picked');
+  const row = $('spawn-items').querySelector(`tr[data-code="${$('spawn-code').value.toUpperCase()}"]`);
+  if (row) row.classList.add('picked');
+});
 $('spawn-cat').addEventListener('change', renderSpawnItems);
 $('spawn-sub').addEventListener('change', renderSpawnItems);
 $('spawn-q').addEventListener('input', renderSpawnItems);

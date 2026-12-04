@@ -118,7 +118,20 @@ dialog::backdrop { background: rgba(0,0,0,.6); }
 }
 .grid tr.area td { background: var(--panel2); padding-top: 10px; }
 label.check { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-tr.pick { cursor: pointer; } tr.pick:hover td { background: var(--panel2); }
+tr.pick { cursor: pointer; } tr.pick:hover td, tr.pick:focus td { background: var(--panel2); }
+tr.pick td:first-child { box-shadow: inset 3px 0 0 transparent; }
+tr.pick:hover td:first-child, tr.pick:focus td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+tr.pick:focus { outline: none; }
+tr.pick.picked td { background: rgba(76, 141, 255, .16); } tr.pick.picked td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.codechip { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+tr.pick:hover .codechip, tr.pick.picked .codechip { border-color: var(--accent); }
+td.usecell { text-align: right; white-space: nowrap; }
+button.use { padding: 3px 10px; font-size: 12px; border-color: var(--accent); color: var(--accent); background: transparent; opacity: .55; }
+tr.pick:hover button.use, tr.pick:focus button.use, tr.pick.picked button.use { opacity: 1; background: var(--accent); color: #fff; }
+.pick-hint { margin: 10px 0 4px; padding: 8px 12px; border: 1px dashed var(--accent); border-radius: 8px; background: rgba(76, 141, 255, .08); }
+.pick-hint-i { display: inline-block; width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; }
+#spawn-code.flash { animation: codeflash 1s ease-out; }
+@keyframes codeflash { 0% { outline: 2px solid var(--accent); box-shadow: 0 0 0 6px rgba(76, 141, 255, .35); } 100% { outline: 2px solid transparent; box-shadow: 0 0 0 0 rgba(76, 141, 255, 0); } }
 .rate.off input { opacity: .45; cursor: not-allowed; }
 
 /* Tall pages (Item Spawner, Drop Tables, Audit Log): the page fills the window, its controls stay
