@@ -416,10 +416,10 @@ static uint32_t g_party_inject;            /* buttons the automation presses thi
 #ifdef PSPRECOMP_MMO_NET
 /* Enemy health bars (F2 > PARTY): the target's bar drawn into a 480x272 picture; 1 if drawn. */
 static int draw_enemy_bar(uint32_t *pic) {
-    float frac;
-    if (!enemyhp_target(&frac)) return 0;
+    uint32_t hp, max;
+    if (!enemyhp_target(&hp, &max)) return 0;
     uint32_t bar[ENEMYHP_W * ENEMYHP_H];
-    enemyhp_draw_bar(bar, ENEMYHP_W, ENEMYHP_H, frac);
+    enemyhp_draw(bar, hp, max);
     for (int y = 0; y < ENEMYHP_H; y++)
         memcpy(pic + (ENEMYHP_Y + y) * SCREEN_W + ENEMYHP_X, bar + y * ENEMYHP_W, ENEMYHP_W * 4);
     return 1;

@@ -578,12 +578,12 @@ static void draw_menu(void) {
 #ifdef PSPRECOMP_MMO_NET
 /* Enemy health bars (F2 > PARTY): the target's, under its name at the top left, below the menus. */
 static void draw_enemy_bars(void) {
-    float frac;
-    if (g_vw <= 0 || !enemyhp_target(&frac)) return;
+    uint32_t hp, max;
+    if (g_vw <= 0 || !enemyhp_target(&hp, &max)) return;
     int cw = 0, ch = 0;
     SDL_GetWindowSizeInPixels(g_win, &cw, &ch);
     static uint32_t px[ENEMYHP_W * ENEMYHP_H];
-    enemyhp_draw_bar(px, ENEMYHP_W, ENEMYHP_H, frac);
+    enemyhp_draw(px, hp, max);
     gl_draw_overlay(px, ENEMYHP_W, ENEMYHP_H, g_vx + ENEMYHP_X * g_vw / SCREEN_W, g_vy + ENEMYHP_Y * g_vh / SCREEN_H,
                     ENEMYHP_W * g_vw / SCREEN_W, ENEMYHP_H * g_vh / SCREEN_H, cw, ch);
 }
