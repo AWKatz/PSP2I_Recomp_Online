@@ -449,6 +449,13 @@ static void spawn_step(void) {
     g_force = 0;
     psp_cpu = saved;
     g_spawning.done += rolled;
+    if (!rolled && !psp_hook_entered(FN_DROP_ROLL)) {
+        static int told;
+        if (!told++)
+            psp_net_log("rewards: spawn: the drop roll (0x%08X) has no hook in this build's game code, so the area's own drop "
+                        "came out instead of the item: the game code predates port/hooks.txt; rebuild it "
+                        "(on Windows: build_port.bat regen)", FN_DROP_ROLL);
+    }
     if (--g_spawning.left == 0) {
         float pos[3];
         memcpy(pos, bits, sizeof pos);

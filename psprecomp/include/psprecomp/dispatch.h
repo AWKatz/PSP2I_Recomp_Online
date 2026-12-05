@@ -70,6 +70,9 @@ void        psp_hook_set(uint32_t addr, psp_hook_fn fn);
  * sets them; all start off. */
 extern uint8_t psp_switch[32];
 psp_hook_fn psp_hook_find(uint32_t addr);
+/* Whether the game code ever looked up the hook on addr (0: never called, or no wrapper:
+ * the game code predates the hook's line in port/hooks.txt). */
+int psp_hook_entered(uint32_t addr);
 void psp_trace_loop(uint32_t addr);
 void psp_trace_mark(uint32_t addr);
 void psp_trace_sp(uint32_t fn, uint32_t sp_in, uint32_t sp_out);

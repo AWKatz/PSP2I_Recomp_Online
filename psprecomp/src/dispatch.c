@@ -112,7 +112,7 @@ static void (*g_watch_fn)(uint32_t);
 /* Function hooks (dispatch.h). Few, looked up only by hooked functions. A hook past the
  * table's end would silently not run: it is reported instead. */
 #define MAX_HOOKS 256
-static struct { uint32_t addr; psp_hook_fn fn; } g_hooks[MAX_HOOKS];
+static struct { uint32_t addr; psp_hook_fn fn; uint32_t entered; } g_hooks[MAX_HOOKS];
 static int g_nhooks;
 
 uint8_t psp_switch[32];
@@ -125,8 +125,15 @@ void psp_hook_set(uint32_t addr, psp_hook_fn fn) {
 }
 
 psp_hook_fn psp_hook_find(uint32_t addr) {
-    for (int i = 0; i < g_nhooks; i++) if (g_hooks[i].addr == addr) return g_hooks[i].fn;
+    for (int i = 0; i < g_nhooks; i++) if (g_hooks[i].addr == addr) { g_hooks[i].entered++; return g_hooks[i].fn; }
     return NULL;
+}
+
+/* Only the generated wrapper of a function named in port/hooks.txt looks its hook up: a hook
+ * set on a function whose game code was generated before it was listed never runs. */
+int psp_hook_entered(uint32_t addr) {
+    for (int i = 0; i < g_nhooks; i++) if (g_hooks[i].addr == addr) return g_hooks[i].entered != 0;
+    return 0;
 }
 
 void psp_trace_watch(uint32_t addr, void (*fn)(uint32_t)) {
