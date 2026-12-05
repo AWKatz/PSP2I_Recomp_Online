@@ -20,7 +20,7 @@ cmake -S port/macos -B $OUT -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_P
 cmake --build $OUT -j 4
 
 # The game folder: the programs; the server and its config/ (Terms of Use, Notices, rates, drop
-# tables: defaults copied once, edited ones kept).
+# tables: defaults copied once, edited ones kept; the item spawner's pictures, generated, always updated).
 DIST=build/PSP2i_macOS
 mkdir -p $DIST
 cp $OUT/psp2i $OUT/libpsp2i_atrac.dylib $DIST/
@@ -29,5 +29,6 @@ if [[ -f $OUT/server/psp2i_server ]]; then
     mkdir -p $DIST/server/config
     cp $OUT/server/psp2i_server $DIST/server/
     for f in server/config/*; do [[ -f $DIST/server/config/${f:t} ]] || cp $f $DIST/server/config/; done
+    cp server/config/item_icons.json server/config/item_icons.jpg server/config/item_previews_*.jpg(N) $DIST/server/config/   # generated: always the latest
 fi
 echo "Built $DIST: run $DIST/psp2i$([[ -f $DIST/server/psp2i_server ]] && echo " (server: cd $DIST/server && ./psp2i_server)")"

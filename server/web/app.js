@@ -506,21 +506,64 @@ function renderSpawnCats() {
 }
 // Thumbnails, rarity and level requirements (config/item_icons.json and item_icons.jpg on the server: the
 // guidebook's rare weapons pages, matched to the game's items). {cell: [w, h], cols, items: {code: {i, jp, rarity, lv}}}
+// Weapons, clothes and parts pictures from psp2i.wiki (tools/item_previews.py): one sheet per item type,
+// previews: {source, sheets: {type: {file, cell, cols}}}, and items[code].p: [[cell, sex], ...] (sex m, f
+// or ''), in the sheet of the code's type. The wiki's picture is shown where there is one, else the guidebook's.
 let ITEM_ICONS = null;
 fetch('/item_icons.json').then((r) => (r.ok ? r.json() : null)).then((x) => { if (x && x.items) { ITEM_ICONS = x; renderSpawnItems(); } }).catch(() => {});
-const THUMB_SCALE = 0.5;
+const THUMB_SCALE = 0.5, THUMB_H = 42;
+// One cell of a sheet as a background: url, cell [w, h], cols, index, scale.
+function sheetCell(node, url, [w, h], cols, i, k) {
+  node.style.width = w * k + 'px'; node.style.height = h * k + 'px';
+  node.style.backgroundImage = `url(${url})`;
+  node.style.backgroundSize = cols * w * k + 'px auto';
+  node.style.backgroundPosition = `-${(i % cols) * w * k}px -${Math.floor(i / cols) * h * k}px`;
+  return node;
+}
+const SEX = { m: 'male', f: 'female', '': '' };
+const previewSheet = (code) => ITEM_ICONS && ITEM_ICONS.previews && ITEM_ICONS.previews.sheets &&
+  ITEM_ICONS.previews.sheets[code.slice(0, 2)];
 function itemThumb(code) {
   const it = ITEM_ICONS && ITEM_ICONS.items[code];
   const s = el('span', { class: 'thumb' });
   if (!it) return s;
-  const [w, h] = ITEM_ICONS.cell, k = THUMB_SCALE;
-  s.style.width = w * k + 'px'; s.style.height = h * k + 'px';
-  s.style.backgroundImage = 'url(/item_icons.jpg)';
-  s.style.backgroundSize = ITEM_ICONS.cols * w * k + 'px auto';
-  s.style.backgroundPosition = `-${(it.i % ITEM_ICONS.cols) * w * k}px -${Math.floor(it.i / ITEM_ICONS.cols) * h * k}px`;
-  s.title = it.jp || '';
+  const sh = previewSheet(code);
+  if (it.p && sh) {                                     // the wiki's: male and female side by side
+    const box = el('span', { class: 'thumbs' });
+    for (const [i, sex] of it.p.slice(0, 2)) {
+      const t = sheetCell(el('span', { class: 'thumb dark' }), '/' + sh.file, sh.cell, sh.cols, i, THUMB_H / sh.cell[1]);
+      t.title = `${SEX[sex] ? SEX[sex] + ' · ' : ''}${it.jp ? it.jp + ' · ' : ''}picture: ${ITEM_ICONS.previews.source || 'psp2i.wiki'}`;
+      t.addEventListener('mouseenter', (e) => showPreview(sh, it.p, e));
+      t.addEventListener('mousemove', movePreview);
+      t.addEventListener('mouseleave', hidePreview);
+      box.append(t);
+    }
+    return box;
+  }
+  if (it.i != null) {                                   // else the guidebook's (rare weapons)
+    sheetCell(s, '/item_icons.jpg', ITEM_ICONS.cell, ITEM_ICONS.cols, it.i, THUMB_SCALE);
+    s.title = (it.jp ? it.jp + ' · ' : '') + 'picture: official guidebook';
+  }
   return s;
 }
+// The pictures at full size beside the pointer.
+function showPreview(pv, list, e) {
+  let pop = $('thumb-pop');
+  if (!pop) { pop = el('div', { id: 'thumb-pop' }); document.body.append(pop); }
+  pop.replaceChildren(...list.map(([i, sex]) => el('figure', {},
+    sheetCell(el('span', { class: 'thumb dark' }), '/' + pv.file, pv.cell, pv.cols, i, 1),
+    el('figcaption', {}, SEX[sex] || ''))));
+  pop.hidden = false;
+  movePreview(e);
+}
+function movePreview(e) {
+  const pop = $('thumb-pop');
+  if (!pop) return;
+  const r = pop.getBoundingClientRect();
+  pop.style.left = Math.min(e.clientX + 16, innerWidth - r.width - 8) + 'px';
+  pop.style.top = Math.min(e.clientY + 16, innerHeight - r.height - 8) + 'px';
+}
+function hidePreview() { const pop = $('thumb-pop'); if (pop) pop.hidden = true; }
 const itemInfo = (code) => (ITEM_ICONS && ITEM_ICONS.items[code]) || null;
 // The game's order: by class or group, then line (maker), then number.
 const gameOrder = (code) => code.slice(0, 4) + code.slice(6, 8) + code.slice(4, 6);
@@ -545,7 +588,7 @@ function renderSpawnItems() {
       onclick: () => pick(x), onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(x); } } },
     el('td', { class: 'thumbcell' }, itemThumb(x.code)), el('td', {}, x.name), el('td', {}, kindOf(x)),
     el('td', {}, itemInfo(x.code) && itemInfo(x.code).rarity ? '★' + itemInfo(x.code).rarity : ''),
-    el('td', { title: 'Required level: normal / extended / infinity' }, itemInfo(x.code) ? itemInfo(x.code).lv.filter((v) => v != null).join(' / ') : ''),
+    el('td', { title: 'Required level: normal / extended / infinity' }, itemInfo(x.code) && itemInfo(x.code).lv ? itemInfo(x.code).lv.filter((v) => v != null).join(' / ') : ''),
     el('td', { class: 'muted' }, x.from || 'Game data'),
     el('td', {}, el('span', { class: 'mono codechip' }, x.code)),
     el('td', { class: 'usecell' }, el('button', { type: 'button', class: 'use', tabindex: '-1',

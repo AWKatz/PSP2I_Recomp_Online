@@ -86,6 +86,8 @@ if not exist "%DIST%\server\config" mkdir "%DIST%\server\config"
 move /y "%DIST%\psp2i_server.exe" "%DIST%\server\" >nul 2>nul
 copy /y "%SRV%" "%DIST%\server\" >nul
 for %%F in ("%ROOT%server\config\*") do if not exist "%DIST%\server\config\%%~nxF" copy "%%F" "%DIST%\server\config\" >nul
+rem the item spawner's pictures and their index are generated (tools\item_previews.py): always the latest
+for %%F in ("%ROOT%server\config\item_icons.*" "%ROOT%server\config\item_previews_*.jpg") do copy /y "%%~F" "%DIST%\server\config\" >nul
 :done
 echo.
 echo Done: %DIST%\psp2i.exe

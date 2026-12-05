@@ -137,3 +137,8 @@ docker/data/*
 
 # The guidebook scan the item spawner's thumbnails come from (server/config/item_icons.*)
 PSP2i Weapons.pdf
+
+# Asset discovery, local only: reference scans, the psp2i.wiki pull (Asset Reference/psp2i_extractor.py)
+# and what is extracted from them. What the item spawner uses is built from it into server/config/
+# (tools/item_previews.py) and committed there.
+Asset Reference/

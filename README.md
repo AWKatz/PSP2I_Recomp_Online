@@ -186,7 +186,7 @@ Web admin panel:
   - kick, ban and unban players, IPs and accounts, and promote or demote admins;
   - change rates (the event switches are shown but off for now: lobby events don't reach the game yet);
   - see and edit the game's drop tables, by area (enemies, the area's list and breakable objects), with the enemies in the area and every item's English name;
-  - drop any item where a player stands (Item Spawner): every item the game names, by category, with the Visiphone password items marked, and for 855 rare weapons a thumbnail, rarity and required levels (`server/config/item_icons.jpg` / `.json`, from the official guidebook's rare weapons pages, preserved here);
+  - drop any item where a player stands (Item Spawner): every item the game names, by category, with the Visiphone password items marked, and for 855 rare weapons a thumbnail, rarity and required levels (`server/config/item_icons.jpg` / `.json`, from the official guidebook's rare weapons pages, preserved here); for 500 clothes and CAST parts a picture, male and female side by side and larger on hover (`server/config/item_previews.jpg`, from psp2i.wiki, built by `tools/item_previews.py`);
   - send announcements;
   - search the audit log;
   - use a console.

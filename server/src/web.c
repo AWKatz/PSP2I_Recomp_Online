@@ -509,7 +509,8 @@ static void api(web *w, conn *c, const request *r) {
 
 /* Files next to the drop tables (config/ by default): the item spawner's thumbnails
  * (item_icons.jpg, a sheet of them, and item_icons.json: where each is, its rarity and
- * required levels), from the official guidebook's rare weapons pages. 404 without them. */
+ * required levels), from the official guidebook's rare weapons pages; and item_previews_<type>.jpg,
+ * the weapons, clothes and parts pictures from psp2i.wiki (tools/item_previews.py). 404 without them. */
 static void serve_config_file(web *w, conn *c, const char *name, const char *type) {
     const char *dt = w->cfg.admin ? srv_drop_tables_path(w->cfg.admin->s) : NULL;
     char path[600];
@@ -529,6 +530,17 @@ static void serve_config_file(web *w, conn *c, const char *name, const char *typ
     free(buf);
 }
 
+/* "/item_previews_<type>.jpg": one of tools/item_previews.py's sheets (a name of letters,
+ * digits and '_' only, so nothing outside the config folder). */
+static int is_preview_sheet(const char *path) {
+    static const char P[] = "/item_previews_";
+    const size_t n = strlen(path), np = sizeof P - 1;
+    if (strncmp(path, P, np) || n <= np + 4 || n > 64 || strcmp(path + n - 4, ".jpg")) return 0;
+    for (const char *q = path + 1; q < path + n - 4; q++)
+        if (!((*q >= '0' && *q <= '9') || (*q >= 'A' && *q <= 'Z') || (*q >= 'a' && *q <= 'z') || *q == '_')) return 0;
+    return 1;
+}
+
 static void route(web *w, conn *c, const request *r) {
     if (!strncmp(r->path, "/api/", 5)) { api(w, c, r); return; }
     if (strcmp(r->method, "GET")) { respond(c, 405, "text/plain", "", 0); return; }
@@ -537,6 +549,7 @@ static void route(web *w, conn *c, const request *r) {
     else if (!strcmp(r->path, "/app.css")) respond(c, 200, "text/css; charset=utf-8", (const char *)WEB_APP_CSS, WEB_APP_CSS_LEN);
     else if (!strcmp(r->path, "/item_icons.jpg")) serve_config_file(w, c, "item_icons.jpg", "image/jpeg");
     else if (!strcmp(r->path, "/item_icons.json")) serve_config_file(w, c, "item_icons.json", "application/json; charset=utf-8");
+    else if (is_preview_sheet(r->path)) serve_config_file(w, c, r->path + 1, "image/jpeg");
     else respond(c, 404, "text/plain", "not found", 9);
 }
 
