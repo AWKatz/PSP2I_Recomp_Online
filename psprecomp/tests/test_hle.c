@@ -532,6 +532,12 @@ static void test_savedata_roundtrip(void) {
     /* Tidy up the host files. */
     snprintf(path, sizeof path, "%s/ms/PSP/SAVEDATA/NPJH50332/SAVEDATA.BIN", root); remove(path);
     snprintf(path, sizeof path, "%s/ms/PSP/SAVEDATA/NPJH50332/PARAM.SFO", root); remove(path);
+
+    /* The folder is left, empty: a first run with NPJH50332/ already made.
+     * That is no save -- reported as one, PSP2i loaded it, got NO_DATA and
+     * never wrote its first save. */
+    savedata_param(P, 22, 0, 0);
+    CHECK(savedata_run(P) == 0x80110327u, "GETSIZE: an empty save folder is no save (RW_NO_DATA)");
 }
 
 /* sceHttpSendRequest runs the transport on a host worker thread and parks

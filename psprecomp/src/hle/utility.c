@@ -488,6 +488,21 @@ static void write_text(uint32_t at, const char s[8]) {
     for (uint32_t i = 0; i < 8; i++) psp_write8(at + i, (uint8_t)s[i]);
 }
 
+/* Is there a save in this host directory: its PARAM.SFO, or the data file
+ * the request names. A directory alone is not a save -- an empty
+ * NPJH50332/ (a first run, or a save deleted by hand) reported as one made
+ * PSP2i load it, get LOAD_NO_DATA and give up before writing its first
+ * save. */
+static int save_present(const char *host, const char *file) {
+    char f[1100];
+    struct stat fs;
+    snprintf(f, sizeof f, "%s/PARAM.SFO", host);
+    if (stat(f, &fs) == 0) return 1;
+    if (!file || !file[0]) return 0;
+    snprintf(f, sizeof f, "%s/%s", host, file);
+    return stat(f, &fs) == 0;
+}
+
 /* GETSIZE (22): how much space would writing these files need. The
  * firmware fills the size-info block whether or not the save exists, and
  * returns 0 for an existing save or SAVEDATA_RW_NO_DATA for a new one --
@@ -497,8 +512,9 @@ static uint32_t do_getsize(uint32_t p) {
     char guest[64], host[1024];
     savedir(p, guest, sizeof guest);
     psp_io_host_path(guest, host, sizeof host);
-    struct stat st;
-    const int exists = stat(host, &st) == 0;
+    char file[14];
+    psp_str(p + SD_FILENAME, file, sizeof file);
+    const int exists = save_present(host, file);
 
     uint32_t si = psp_read32(p + SD_SIZEINFO);
     if (si) {
@@ -615,7 +631,7 @@ static uint32_t do_sizes(uint32_t p) {
         if (!strcmp(save, "<>")) save[0] = '\0';
         snprintf(guest, sizeof guest, "ms0:/PSP/SAVEDATA/%s%s", game, save);
         psp_io_host_path(guest, host, sizeof host);
-        const int64_t bytes = dir_bytes(host);
+        const int64_t bytes = save_present(host, NULL) ? dir_bytes(host) : -1;
         if (bytes < 0) {
             result = SAVEDATA_SIZES_NO_DATA;
             for (uint32_t i = 0; i < 28; i += 4) psp_write32(msdata + 0x24 + i, 0);
